@@ -8,7 +8,7 @@
 
 > **Why "Sneaky Pete"?** An attacker gets in through the one door nobody guarded, and a tester has to look for that door the same way. Sneaky Pete does, but only through doors the owner has opened for it, and it never hides what it is doing. The name also describes its main feature, sneaky mode: it picks the moment to test by itself, on commits, deploys and new environments. A traditional penetration test is expensive, slow and needs a specialist, so most teams never get one. Sneaky Pete is the baseline every team can afford to run on every change: it looks for the 50 most common ways that agent-written code gets breached.
 
-> **Status (`v0.1`, the foundation):** The engine reads a repository, runs **3 of the 50 checks** and writes a report that can be reproduced byte for byte. Two of the 23 acceptance bars are `checked`. The other 21 are `not built`, and so are the security property graph, the local and live lanes, the scope gate and sneaky mode. A clean report from this version says nothing about the 47 entries it does not test. The five milestones are planned in [VISION.md](./VISION.md), section 8.
+> **Status (`v0.1`, the foundation):** The engine reads a repository, runs **3 of the 50 checks** and writes a report that can be reproduced byte for byte. Two of the 23 acceptance bars are `checked`. The other 21 are `not built`, and so are the security property graph, the local and live lanes, the scope gate and sneaky mode. A clean report from this version says nothing about the 47 entries it does not test. The five milestones are planned in [VISION.md](./VISION.md), section 8, and the [roadmap](#roadmap) below says when each one is done.
 
 > **Scope:** Authorized testing of your own code and systems only. Version 1 contains zero AI/ML models, uses only synthetic fixtures, and gives the same report for the same input every time. Nothing here is legal advice.
 
@@ -159,16 +159,34 @@ The same commands are planned over an HTTP gateway and an MCP adapter, so that p
 
 ---
 
-## Roadmap Status
+## Roadmap
 
-| Stage | Delivers | Acceptance bars | Status |
+A stage is done when its bars are counted and pass, and not before. Section 12 of the specification defines each bar in full, and [VERIFICATION.md](./VERIFICATION.md) keeps its status.
+
+| Stage | Delivers | Done when | Status |
 | :--- | :--- | :--- | :--- |
-| **Foundation (`v0.1`)** | Contracts, the catalog file, the CLI with three simple checks, one verify command | `SP-ACC-001`–`002` | `checked` |
-| **Milestone 1** | Security property graph, the guard checks for families A and B | `SP-ACC-003`–`006` | `not built` |
-| **Milestone 2** | Every repository-reading check, twin fixtures for all 50, calibration | `SP-ACC-007`–`010` | `not built` |
-| **Milestone 3** | Local-copy lane, canary proofs, the scope gate with scope files and the kill switch, the evidence chain | `SP-ACC-011`–`014` | `not built` |
-| **Milestone 4** | Minimum fix set, honest reporting, content that fails closed when stale, more stacks | `SP-ACC-015`–`017` | `not built` |
-| **Milestone 5** | HTTP gateway, MCP adapter, the live lane, sneaky mode | `SP-ACC-018`–`023` | `not built` |
+| **Foundation (`v0.1`)** | Contracts, the catalog file, the CLI with three simple checks, one verify command | For each of the three checks, the seeded flaw is found in all 20 vulnerable twins and nothing is reported on the fixed twins. The report is the same, byte for byte, across 100 runs. The compliance check passes. (`SP-ACC-001`–`002`) | `checked` |
+| **Milestone 1** | Security property graph, the guard checks for families A and B | Every route, guard and data policy of 200 generated apps is recovered, and none is added. Defense depth equals the value from exhaustive path enumeration in each of them. Every seeded odd-one-out route is flagged. `SP-01` to `SP-10` each reach a recall of at least 0.90, with no finding on a fixed twin. (`SP-ACC-003`–`006`) | `not built` |
+| **Milestone 2** | Every repository-reading check, twin fixtures for all 50, calibration | The 1,250 twin pairs regenerate byte for byte. Each of the 49 entries with a repository-reading check reaches a recall of at least 0.90, with no finding on a fixed twin and a published interval. The Brier score is at most 0.10 on the held-out pairs. The results of the reference tools on the same pairs are published beside Sneaky Pete's. (`SP-ACC-007`–`010`) | `not built` |
+| **Milestone 3** | Local-copy lane, canary proofs, the scope gate with scope files and the kill switch, the evidence chain | No proof on any fixed twin, and a recall of at least 0.90 on the vulnerable ones. Each of 1,000 bad tokens is refused, and each of 100 valid ones is accepted. A change of one byte in any evidence event is detected. Requests stay inside the budget, and none is sent once a stop file appears. (`SP-ACC-011`–`014`) | `not built` |
+| **Milestone 4** | Minimum fix set, honest reporting, content that fails closed when stale, more stacks | The minimum fix set has the size that exhaustive search finds, on 200 seeded graphs. The estimated-miss interval holds the true seeded count in at least 90% of 200 runs. Stale content is refused. Each of four new adapters passes `SP-ACC-003` and `SP-ACC-006` on its own generated apps. (`SP-ACC-015`–`017`) | `not built` |
+| **Milestone 5** | HTTP gateway, MCP adapter, the live lane, sneaky mode | The same command gives the same bytes on all three surfaces. No bot starts lane 1 or lane 2 without a token signed by a person, in 1,000 attempts. Lane 2 writes to no object it did not create, and does not start without a jurisdiction pack. Self-scheduled runs choose exactly the tier the table names, and send nothing outside the signed scope. (`SP-ACC-018`–`023`) | `not built` |
+
+### The next steps
+
+A milestone is too large to build and check in one piece, so the next one is cut into steps. A step is built, tested and counted before the next one starts. The order below is the order the code needs: nothing can be counted before the generated apps exist, no rule can read a graph that is not there, and sibling surprise comes last because its bar is counted on the twins that arrive with the rules. The first row is independent of the others. It closes two limits of the foundation.
+
+| Step | Builds | Done when | Status |
+| :--- | :--- | :--- | :--- |
+| **Foundation** | The folder reader reads the index and the history of the git directory, and runs no git program (section 4.5 of the specification) | A tracked file that an ignore pattern matches is read. `SP-16` finds a seeded secret that an earlier commit held and a later one removed, and reports nothing where no commit held one. | `not built` |
+| **1.1** | The generator for the 200 graph apps, each with a manifest of its routes, guards and data policies (section 8.2) | The 200 apps regenerate byte for byte, and each manifest names every route, guard and data policy that its app was generated with. | `not built` |
+| **1.2** | The graph with its identifiers and sibling groups, and the `nextjs-supabase` adapter (sections 4.1 to 4.4) | The adapter recovers every route, guard and data policy in the 200 manifests, and adds none. (`SP-ACC-003`) | `not built` |
+| **1.3** | Defense depth (section 7.1) | It equals the value from exhaustive path enumeration for every sink and guard kind in the 200 apps. (`SP-ACC-004`) | `not built` |
+| **1.4** | Twin pairs and lane 0 rules for family A, `SP-01` to `SP-05` | Each of the five reaches a recall of at least 0.90 on the vulnerable twins of seeds 1 to 20, with no finding on a fixed twin. | `not built` |
+| **1.5** | Twin pairs and lane 0 rules for family B, `SP-06` to `SP-10` | The same for these five, which completes `SP-ACC-006`. | `not built` |
+| **1.6** | Sibling surprise, with its threshold set on seeds 1 to 20 (section 7.2) | Every seeded odd-one-out route is flagged, and no route in a fixed twin. (`SP-ACC-005`) | `not built` |
+
+Milestones 2 to 5 are cut the same way when the one before them is done, because what a milestone teaches changes the next one.
 
 Beyond version 1: an agent swarm that proposes hypotheses for Sneaky Pete to prove, a legal and regulatory track, a study of how common each of the 50 really is, and a module that replays a complete scan as an animated film.
 
@@ -206,4 +224,6 @@ The layout of the parts that are planned is in [specs/sneaky-pete-spec.md](./spe
 
 ## License
 
-Sneaky Pete is released under the MIT License. The text is in [LICENSE.md](./LICENSE.md). [LEGAL.md](./LEGAL.md) says what the license leaves to you: test only with the owner's permission, and follow the law where you are. Neither file has been reviewed by a lawyer.
+Sneaky Pete is released under the MIT License. The text is in [LICENSE.md](./LICENSE.md). [LEGAL.md](./LEGAL.md) says what the license leaves to you: test only with the system owner's permission, and follow the law where you are.
+
+Copyright (c) 2026 Jesper Karlsson

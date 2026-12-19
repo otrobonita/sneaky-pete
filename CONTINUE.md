@@ -6,7 +6,7 @@
 
 - **What runs.** A lane 0 scan reads a folder, runs the checks for `SP-16`, `SP-41` and `SP-42`, and writes a report that is the same, byte for byte, for the same files, seed and time. The [README.md](./README.md) lists the commands and shows a run.
 - **What does not exist.** The other 47 checks, the security property graph, lane 1 and lane 2, the scope gate apart from the stop file, the HTTP gateway and the MCP adapter. The table in section 1.2 of the specification has the details.
-- **Git.** The repository is public on GitHub, with one commit on the branch `main`, and `origin` in the local clone points to it. There is no tag and no release. `dist/`, `node_modules/` and `.private/` are ignored.
+- **Git.** The repository is public on GitHub, on the branch `main`. There is no tag and no release. `dist/`, `node_modules/` and `.private/` are ignored.
 - **Where it ran.** On one machine, with Windows 11 and Node.js 24.14.1. Node.js 22, Linux and macOS have not been tried.
 - **What is not verified** is listed at the end of the [verification register](./VERIFICATION.md). Read that list before you repeat a number from this repository.
 
@@ -18,7 +18,7 @@
 - Wrote the product vision ([VISION.md](./VISION.md)), the canonical technical specification ([specs/sneaky-pete-spec.md](./specs/sneaky-pete-spec.md)), the verification register ([VERIFICATION.md](./VERIFICATION.md)) and the [README.md](./README.md).
 - Saved the owner's name history with the results of checking five candidate names ([docs/naming-history.md](./docs/naming-history.md)), and the owner's three research reports: on tying tests to deploys and environment events ([docs/the-triggers.md](./docs/the-triggers.md)), on making openness verifiable ([docs/open-by-heart.md](./docs/open-by-heart.md)), and on interfaces over agents ([docs/ui-research.md](./docs/ui-research.md)). All four are edited for an open repository: company, product and publication names are replaced with neutral descriptions, and each file says at its top what was kept.
 - Folded the three reports into the specification and the vision before any code. They are findings 12 to 14 of the look-back trail.
-- Renamed the project from its working name, Penny, to **Sneaky Pete**: the package and command `sneaky-pete`, catalog identifiers `SP-01` to `SP-50`, acceptance bars from `SP-ACC-001` onwards, and `sneaky-pete` file and schema names. The decision is recorded in [docs/naming-history.md](./docs/naming-history.md). The repository folder is still named `Penny`.
+- Renamed the project from its working name, Penny, to **Sneaky Pete**: the package and command `sneaky-pete`, catalog identifiers `SP-01` to `SP-50`, acceptance bars from `SP-ACC-001` onwards, and `sneaky-pete` file and schema names. The decision is recorded in [docs/naming-history.md](./docs/naming-history.md).
 
 **The foundation, built from the specification:**
 
@@ -48,20 +48,24 @@
 - **A later module.** The owner proposed a replay of a complete scan as an animated film. It is recorded as work beyond version 1: section 9.7 and open question 12 of the specification, section 9 of the vision, and finding 17 of the look-back trail.
 - **Kept outside the repository.** The unedited research and the full-size logo are in `.private/`, a folder on the owner's machine that git ignores.
 
+**The roadmap, after publishing:**
+
+- **What done means, in the README.** The roadmap table says in one line when each milestone is done, in words and not only by bar number.
+- **Milestone 1 in steps.** It is cut into six steps, each with a measurable result, in the order the code needs. Closing the two limits of the directory reader is a step of the same kind. The table is in the [README](./README.md), and finding 18 of the look-back trail says why.
+
 **What building it taught** is in findings 15 and 16 of the look-back trail, in section 10 of the vision. Finding 15: every convenience a scanner offers is a place to hide from it. Finding 16: a decoy is only as varied as its author, so real code finds what the twins cannot. The fixes are in the code, and the limits that remain are in sections 3.2, 4.5 and 8.5 of the specification.
 
 ## Next Up
 
 1. **Run it somewhere else.** `npm install` and `npm run verify` with Node.js 22 on Linux or macOS. Then compare the JSON report of the README example with the one from this machine: the verification register has its size and digest. The same bytes are expected, and that has not been shown.
 2. **Scan applications, and let someone else read the findings.** The first scan read libraries, and the hand that wrote the patterns read its findings. The catalog is about applications that coding agents write. A few of the owner's own repositories are the next step: read every finding, and write down each flaw that is known to be there and was not found. Lane 0 reads and nothing else.
-3. **Close the two limits of the directory reader** (section 4.5 of the specification). Read the index of the git directory, so that a tracked file is read whatever an ignore file says. Read history, so that `SP-16` finds a secret that was committed and later removed. Both without running a git program.
-4. **Start Milestone 1** (`SP-ACC-003` to `SP-ACC-006`). The generator for graph seeds 1 to 200 comes first, because `SP-ACC-003` and `SP-ACC-004` are counted on it. Then the security property graph, the `nextjs-supabase` adapter, the lane 0 rules for families A and B, defense depth and sibling surprise.
+3. **Close the two limits of the directory reader** (section 4.5 of the specification). Read the index of the git directory, so that a tracked file is read whatever an ignore file says. Read history, so that `SP-16` finds a secret that was committed and later removed. Both without running a git program. It is the first row of the step table in the [README](./README.md), and it does not depend on Milestone 1.
+4. **Build Milestone 1, one step at a time** (`SP-ACC-003` to `SP-ACC-006`). The [README](./README.md) has the six steps and says when each is done. The generator for graph seeds 1 to 200 comes first, because `SP-ACC-003` and `SP-ACC-004` are counted on it. Then the graph and the `nextjs-supabase` adapter, defense depth, the lane 0 rules for family A and for family B, and sibling surprise last, because its bar is counted on the twins that arrive with those rules.
 
 ## Waiting on the Owner
 
 - **The bigger plan.** The owner said a larger plan for the project would follow.
 - **Decisions:**
-  - Whether the folder `Penny` is renamed.
   - The terms for contributions, and whether the engine moves to Apache-2.0, which [docs/open-by-heart.md](./docs/open-by-heart.md) recommends. The license itself is decided: MIT.
   - A trademark clearance search for Sneaky Pete before any public launch.
   - Names in patterns. The rule followed in the code: a key format, a detector and a message get a neutral name, and a pattern holds the name of a tool, a command or a key prefix only where it cannot match without it. The owner has not confirmed this rule.
@@ -95,7 +99,8 @@ Numbered as in section 13 of the specification.
 ## Rules for Whoever Continues
 
 - **Keep the statuses honest.** A bar is `checked` only when its command exists, has been run, and passed.
-- **A commit or a pull request names no agent and no model.** Not in a message, a title, a description or a contributor line. The owner set this rule on 2026-12-19.
+- **A step is finished before the next one starts.** Its row in the README changes to `checked` only when its count exists, has been run, and passed. A bar changes in the verification register when the whole bar is reached.
+- **A commit or a pull request names no agent, no harness, no coding agent and no model.** Not in a message, a title, a description or a contributor line. The owner set this rule on 2026-12-19.
 - **The specification leads.** Where the vision and the specification disagree, fix the specification first and then the vision.
 - **Use the look-back rule.** A new finding sends you back to the earlier decisions; record what it changed in section 10 of the vision.
 - **No AI/ML models in version 1,** no unseeded randomness, and no time read outside `src/gate/clock.ts`.
