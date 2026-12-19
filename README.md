@@ -10,7 +10,7 @@
 
 > **Status (`v0.1`, the foundation):** The engine reads a repository, runs **3 of the 50 checks** and writes a report that can be reproduced byte for byte. Two of the 23 acceptance bars are `checked`. The other 21 are `not built`, and so are the security property graph, the local and live lanes, the scope gate and sneaky mode. A clean report from this version says nothing about the 47 entries it does not test. The five milestones are planned in [VISION.md](./VISION.md), section 8, and the [roadmap](#roadmap) below says when each one is done.
 
-> **Scope:** Authorized testing of your own code and systems only. Version 1 contains zero AI/ML models, uses only synthetic fixtures, and gives the same report for the same input every time. Nothing here is legal advice.
+> **Scope:** Authorized testing of your own code and systems only. Sneaky Pete gives the same report for the same input every time. Nothing here is legal advice.
 
 ---
 
@@ -155,7 +155,7 @@ sneaky-pete report render --format plain report.json
 sneaky-pete report verify report.json
 ```
 
-The same commands are planned over an HTTP gateway and an MCP adapter, so that people, pipelines and AI agents use one contract. There is no model inside Sneaky Pete: agents are callers.
+The same commands are planned over an HTTP gateway and an MCP adapter, so that people, pipelines and AI agents use one contract.
 
 ---
 

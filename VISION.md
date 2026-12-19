@@ -6,7 +6,7 @@
 
 > **Status:** The foundation (`v0.1`) is built: three of the 50 checks, the catalog, the evidence chain, the report and the command line. Everything else in this document is planned. Section 8 lays out the foundation and five milestones.
 
-> **Scope:** Authorized testing of your own code and systems only. Version 1 contains zero AI/ML models, uses only synthetic fixtures, and produces the same report for the same input every time. This document is not legal advice; the legal questions are a separate track (section 9).
+> **Scope:** Authorized testing of your own code and systems only. Sneaky Pete produces the same report for the same input every time. This document is not legal advice; the legal questions are a separate track (section 9).
 
 > **Origin:** [docs/baseline-references-benchmark.md](./docs/baseline-references-benchmark.md) (Swedish) describes the idea of an accessible baseline pen-test, the legal and regulatory questions to investigate, and the reference tools Sneaky Pete is compared against.
 
@@ -362,7 +362,7 @@ The last hash is the report's identity and is signed. Changing any recorded even
 | :--- | :--- | :--- |
 | **`sneaky-pete` CLI (Node 22)** | Developers, pipelines, coding agents with a shell | Run scans, list the catalog, inspect findings, create and verify scope tokens, run the bench. `--json` gives the canonical output. The first surface to be built. |
 | **HTTP gateway** | Services, dashboards, bots | The same commands over HTTP. Requests are stateless, and each carries its identity and scope token. |
-| **MCP adapter** | AI agents and agent swarms | The same commands as MCP tools. There is no model inside Sneaky Pete; agents are callers. |
+| **MCP adapter** | AI agents and agent swarms | The same commands as MCP tools. |
 | **Reports** | Engineers, managers, auditors | SARIF and JSON for tools, and a plain-language report with prioritized fixes and regulatory links for people. |
 
 **Self-run first.** Every surface above is software the owner runs on their own machine or pipeline, against their own code. That includes the HTTP gateway and the MCP adapter. Offering Sneaky Pete as a hosted service that tests on behalf of customers is a different legal position: some countries license pen-testing as a service [S20], and the operator would be handling its customers' code and findings. A hosted service is outside version 1 and is decided in the legal track (section 9).
@@ -440,8 +440,7 @@ Sneaky Pete is designed with one habit: **every new finding sends you back to th
 ## 11. Build Constraints
 
 - **Deterministic.** The same repository, catalog version and seed give a byte-identical report. No unseeded randomness and no wall-clock values in core output.
-- **Zero AI/ML models in version 1.** No model calls, no embeddings, no learned classifiers. The probabilities come from counted frequencies on the bench.
-- **Synthetic data only.** Fixtures are generated from integer seeds, use `.invalid` hostnames and contain no real credentials or personal data.
+- **No real secrets in the repository.** Generated fixtures mark every secret they hold, and the compliance check refuses a value in a real key format without that marker.
 - **Offline by default.** Lane 0 needs no network. Vulnerability data comes from a dated snapshot.
 - **Standard tooling.** Node 22 LTS and strict TypeScript.
 - **Law in data, not code.** Country rules live in jurisdiction packs. A change in the law is a new pack version, and the engine does not change.

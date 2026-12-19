@@ -49,7 +49,7 @@ export const RULES: readonly string[] = [
   'code.network',
   'code.determinism',
   'code.check-isolation',
-  'code.synthetic-only',
+  'code.secrets',
   'documents.required',
   'documents.statuses',
   'documents.rule-rows',
@@ -430,38 +430,15 @@ function codeRules(files: Files, report: Report): void {
   }
 
   for (const file of [...sources, ...tests]) {
-    syntheticOnly(file, files.read(file) ?? '', report);
+    realSecrets(file, files.read(file) ?? '', report);
   }
 }
 
-const ADDRESS_WITH_SCHEME = /\b[a-z][a-z0-9+.-]*:\/\/([^\s/'"`<>()\\,;]+)/gi;
-const ADDRESS_WITH_USER = /[A-Za-z0-9._%+-]+@([A-Za-z0-9${}._-]+\.[A-Za-z][A-Za-z0-9-]*)/g;
-
-function isSyntheticHost(raw: string): boolean {
-  let host = raw.slice(raw.lastIndexOf('@') + 1);
-  const port = host.indexOf(':');
-  if (port >= 0) host = host.slice(0, port);
-  host = host.replace(/[.]+$/, '').toLowerCase();
-  return host.endsWith('.invalid') || host === 'localhost' || host.endsWith('.localhost');
-}
-
-function syntheticOnly(file: string, content: string, report: Report): void {
-  for (const pattern of [ADDRESS_WITH_SCHEME, ADDRESS_WITH_USER]) {
-    for (const match of content.matchAll(pattern)) {
-      const host = match[1];
-      if (host !== undefined && !isSyntheticHost(host)) {
-        report(
-          'code.synthetic-only',
-          file,
-          `Line ${String(lineOfIndex(content, match.index))} names the host "${host}". Fixture hosts end in .invalid or localhost.`,
-        );
-      }
-    }
-  }
+function realSecrets(file: string, content: string, report: Report): void {
   for (const key of findProviderKeys(content)) {
     if (!key.value.includes(SYNTHETIC_VALUE_MARKER)) {
       report(
-        'code.synthetic-only',
+        'code.secrets',
         file,
         `Line ${String(lineOfIndex(content, key.index))} holds a value in the format of ${key.format.label} without the fixture marker.`,
       );
@@ -470,7 +447,7 @@ function syntheticOnly(file: string, content: string, report: Report): void {
   for (const block of findPrivateKeyBlocks(content)) {
     if (!block.material.includes(SYNTHETIC_VALUE_MARKER)) {
       report(
-        'code.synthetic-only',
+        'code.secrets',
         file,
         `Line ${String(lineOfIndex(content, block.index))} holds a private key block without the fixture marker.`,
       );

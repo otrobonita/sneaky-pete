@@ -11,7 +11,7 @@ This register tracks every objective verification bar in Sneaky Pete, its accept
 | Acceptance ID | Verification Bar | Scope / Milestone | Command | Status |
 | :--- | :--- | :--- | :--- | :--- |
 | `SP-ACC-001` | Strict TypeScript compiles with zero errors; the catalog loads with exactly 50 entries; a lane 0 scan with `SP-16`, `SP-41` and `SP-42` finds each seeded flaw and reports nothing on each fixed twin for seeds 1 to 20; the report records the trigger, the catalog digest and its content stamp, and is byte-identical across 100 runs | Foundation Baseline (`v0.1`) | `npm run verify` | `checked` |
-| `SP-ACC-002` | The compliance check passes: required documents exist, the catalog file and the vision agree, every lane 0 check is read-only and no lane 2 check is intrusive, zero AI/ML imports, no unseeded randomness, no network imports in lane 0 modules, synthetic-data hygiene | Foundation Baseline (`v0.1`) | `npm run compliance:check` | `checked` |
+| `SP-ACC-002` | The compliance check passes: required documents exist, the catalog file and the vision agree, every lane 0 check is read-only and no lane 2 check is intrusive, no unseeded randomness, no network imports in lane 0 modules, no real secrets in source or tests | Foundation Baseline (`v0.1`) | `npm run compliance:check` | `checked` |
 | `SP-ACC-003` | The `nextjs-supabase` adapter recovers 100% of the routes, guards and data policies in the manifests of graph seeds 1 to 200, and adds none | Milestone 1 | Planned graph recovery suite | `not built` |
 | `SP-ACC-004` | Defense depth equals the value from exhaustive path enumeration for every sink and guard kind in graph seeds 1 to 200 | Milestone 1 | Planned defense depth suite | `not built` |
 | `SP-ACC-005` | With the calibrated threshold, sibling surprise flags every seeded odd-one-out route and no route in the fixed twins | Milestone 1 | Planned sibling surprise suite | `not built` |
@@ -43,7 +43,7 @@ This register tracks every objective verification bar in Sneaky Pete, its accept
 | Step | Result |
 | :--- | :--- |
 | Type check and build, with strict TypeScript | No error |
-| Tests | 313 of 313 passed, in ten test files |
+| Tests | 309 of 309 passed, in ten test files |
 | Compliance check | 15 rules, no violation |
 
 **What the tests behind `SP-ACC-001` count:**

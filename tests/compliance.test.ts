@@ -132,17 +132,6 @@ function load(name: 'import' | 'require', argument: string): string {
   return ['const loaded = ', name, '(', argument, ');'].join('');
 }
 
-/** An address with a scheme, such as a registry or an API. */
-function address(host: string): string {
-  return ['https', '://', host, '/v1'].join('');
-}
-
-/** An address in the form user-at-host, such as a remote for a repository. */
-function remote(host: string): string {
-  return ['deploy', '@', host].join('');
-}
-
-const REAL_LOOKING_HOST = ['registry', 'example', 'org'].join('.');
 const BARE_KEY = fixtureKey('code-host-token', prng).replace(SYNTHETIC_VALUE_MARKER, 'ABCDEFGHI');
 const MARKED_KEY = fixtureKey('code-host-token', prng);
 const KEY_HEADER = ['-----BEGIN', 'PRIVATE KEY-----'].join(' ');
@@ -581,43 +570,15 @@ const CASES: readonly Case[] = [
     files: () => changed({ 'src/checks/extra.ts': text("export const debug = process.env['DEBUG'] === '1';") }),
   },
   {
-    name: 'a source file names a host that could exist',
-    rule: 'code.synthetic-only',
-    file: 'src/extra.ts',
-    says: `Line 1 names the host "${REAL_LOOKING_HOST}". Fixture hosts end in .invalid or localhost.`,
-    files: () => changed({ 'src/extra.ts': text(`export const registry = '${address(REAL_LOOKING_HOST)}';`) }),
-  },
-  {
-    name: 'a test file names a host that could exist',
-    rule: 'code.synthetic-only',
-    file: 'tests/extra.test.ts',
-    says: `Line 2 names the host "${REAL_LOOKING_HOST}".`,
-    files: () => changed({ 'tests/extra.test.ts': text('// A new test.', `const origin = '${remote(REAL_LOOKING_HOST)}:team/app.git';`) }),
-  },
-  {
-    name: 'a host that only starts like a fixture host',
-    rule: 'code.synthetic-only',
-    file: 'src/extra.ts',
-    says: 'names the host "api.invalid.example".',
-    files: () => changed({ 'src/extra.ts': text(`export const api = '${address(['api', 'invalid', 'example'].join('.'))}';`) }),
-  },
-  {
-    name: 'a host that only ends in the letters of the local name',
-    rule: 'code.synthetic-only',
-    file: 'src/extra.ts',
-    says: 'names the host "notlocalhost".',
-    files: () => changed({ 'src/extra.ts': text(`export const api = '${address(['not', 'localhost'].join(''))}';`) }),
-  },
-  {
     name: 'a key without the fixture marker',
-    rule: 'code.synthetic-only',
+    rule: 'code.secrets',
     file: 'tests/extra.test.ts',
     says: 'Line 1 holds a value in the format of',
     files: () => changed({ 'tests/extra.test.ts': text(`const token = '${BARE_KEY}';`) }),
   },
   {
     name: 'a private key block without the fixture marker',
-    rule: 'code.synthetic-only',
+    rule: 'code.secrets',
     file: 'src/extra.ts',
     says: 'Line 2 holds a private key block without the fixture marker.',
     files: () => changed({ 'src/extra.ts': text('export const pem = `', keyBlock(false), '`;') }),

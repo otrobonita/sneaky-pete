@@ -1,7 +1,7 @@
 # Sneaky Pete — Technical Specification (`v0.1` draft)
 
 > **Scope:** A deterministic pen-test for codebases, built around a catalog of 50 breach classes that survive lint, types, tests and review. Three lanes (read the repository, test a disposable local copy, test a live target), proofs instead of guesses, and one command contract for people and bots.
-> **Domain boundary:** Static analysis over a security property graph, deterministic request probing, counted statistics, hashing and signatures. **Zero AI/ML models, no unseeded randomness, no network in lane 0, synthetic fixtures only.**
+> **Domain boundary:** Static analysis over a security property graph, deterministic request probing, counted statistics, hashing and signatures. **No unseeded randomness, no network in lane 0.**
 > **Status:** The foundation (`v0.1`) is built. Section 1.2 says what it holds. Of the acceptance bars in section 12, `SP-ACC-001` and `SP-ACC-002` are `checked` and the other 21 are `not built`. Everything else in this document is specified and not built. Defaults marked *pending calibration* are starting values, not measured ones.
 
 This document is the canonical technical reference for [VISION.md](../VISION.md). Where the two disagree, this document is corrected first and the vision follows.
@@ -446,7 +446,7 @@ Terms used below: *tainted* means derived from a request, a webhook body, stored
 
 ### J. AI features inside the app
 
-Lane 1 proofs in this family use a deterministic stub in place of the model provider. No model is ever called.
+Lane 1 proofs in this family use a deterministic stub in place of the model provider, so a proof can be repeated.
 
 | ID | Lane 0 rule | Lane 1 or 2 proof |
 | :--- | :--- | :--- |
@@ -1125,7 +1125,6 @@ These rules follow from the rest of this document, and they hold whatever the re
 - **The same disclosure as the report.** The film opens with the verdict. It shows what was not tested and which files were left out with the same weight as the findings (9.4). It cannot show a secret, because a finding holds none (2.2).
 - **Order, not duration.** The chain holds the order of events and one clock value, `run.now` (9.2). A film can show what came after what. It cannot show how long anything took.
 - **The same frames.** The same report and the same version of the replay give the same sequence of frames. An encoded video file depends on its encoder, and nothing is promised about its bytes.
-- **No model.** No model writes, narrates or decorates a scene.
 - **Outside the engine.** A renderer needs packages, and the engine may depend on none (section 11). The replay is therefore a package of its own that reads report files.
 
 Open question 12 holds what is undecided: the scene for each kind of event, the output formats and the tools.
@@ -1214,11 +1213,11 @@ A static check of the repository itself. It fails on any of the following.
 
 **The code**
 
-- The engine depends on a package outside the allow-list. A file under `src/` or `tests/` may import only modules built into the runtime and its own relative modules. A module loaded by a name that is put together when the code runs is a violation as well, because such a name cannot be read. `dependencies` in `package.json` is empty, and `devDependencies` holds only the compiler and the runtime's type definitions. This is how "zero AI/ML models" is enforced in version 1: a model cannot be called without a package or a network module, and neither is allowed.
+- The engine depends on a package outside the allow-list. A file under `src/` or `tests/` may import only modules built into the runtime and its own relative modules. A module loaded by a name that is put together when the code runs is a violation as well, because such a name cannot be read. `dependencies` in `package.json` is empty, and `devDependencies` holds only the compiler and the runtime's type definitions.
 - A file under `src/` imports a network module or calls a network function. In `v0.1` no source file may. When lanes 1 and 2 are built, the rule narrows to the single outbound request function of section 5.4.
 - A file under `src/` uses unseeded randomness, or reads the clock outside `src/gate/clock.ts`.
 - A module under `src/checks/` or `src/graph/` imports a network, process or file-system module, or uses the process object, or reaches a module that does through its relative imports.
-- A file under `src/` or `tests/` contains a hostname that is not `localhost` and ends neither in `.invalid` nor in `.localhost`, or a value in a provider key format or a private key block that lacks the value marker of section 8.1. A hostname is read where an address names one: after `://`, and after the `@` of a user-at-host form.
+- A file under `src/` or `tests/` contains a value in a provider key format or a private key block that lacks the value marker of section 8.1.
 
 **The documents**
 
@@ -1231,7 +1230,7 @@ A static check of the repository itself. It fails on any of the following.
 
 The check has 15 rules. Each has tests that make it fire on a changed copy of the repository, and tests for what it must let through.
 
-The check reads text. It is a tripwire against drift, not a sandbox: it finds an import, a call or a hostname that is written out, and it does not find one that code hides behind another name. A bar in `VERIFICATION.md` counts as having a command when the command is an `npm run` script of `package.json` or a `sneaky-pete` command that the engine has, and the row does not call it planned. The check cannot tell whether the command was run or passed. That stays the duty of whoever sets a bar to `checked`.
+The check reads text. It is a tripwire against drift, not a sandbox: it finds an import, a call or a key that is written out, and it does not find one that code hides behind another name. A bar in `VERIFICATION.md` counts as having a command when the command is an `npm run` script of `package.json` or a `sneaky-pete` command that the engine has, and the row does not call it planned. The check cannot tell whether the command was run or passed. That stays the duty of whoever sets a bar to `checked`.
 
 ### 11.1 Release integrity (before any public release)
 
