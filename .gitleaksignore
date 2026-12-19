@@ -1,0 +1,4 @@
+# Accepted findings of the secret scan (gitleaks). One line per finding, with the reason.
+# tests/checks.test.ts line 134 is a decoy made of words that SP-16 must not report. It is no credential.
+# Accepted 2026-12-19.
+2b2e8a91b85b11e085278ea463bbddabb54c4c54:tests/checks.test.ts:generic-api-key:134
