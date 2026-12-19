@@ -17,7 +17,6 @@ Copyright (c) 2026 Jesper Karlsson.
 - The license covers the software and the documentation in this repository.
 - Text quoted from other sources, and the names and trademarks of others, remain theirs.
 - The license grants no right to the name Sneaky Pete. The name has not been through a trademark clearance search.
-- The logo in `docs/assets/` is a temporary image. Until the owner decides its terms, the license does not cover it.
 
 ---
 
@@ -49,6 +48,5 @@ The license provides the software "as is", without warranty of any kind, and exc
 
 - The terms for contributions from other people.
 - Whether the name can be used as a trademark.
-- The terms for the logo, and whether the temporary one stays.
 
-All three are listed in [CONTINUE.md](./CONTINUE.md) as decisions for the owner.
+Both are listed in [CONTINUE.md](./CONTINUE.md) as decisions for the owner.

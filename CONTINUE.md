@@ -70,7 +70,7 @@
   - A trademark clearance search for Sneaky Pete before any public launch.
   - Names in patterns. The rule followed in the code: a key format, a detector and a message get a neutral name, and a pattern holds the name of a tool, a command or a key prefix only where it cannot match without it. The owner has not confirmed this rule.
   - Which names stay in the cleaned documents. Open standards, laws, public bodies and foundations are named, and the name history names the package registries and the code host. Each file says at its top what it keeps. The owner has not confirmed that line.
-  - The logo. The one in `docs/assets/` is temporary, and [LEGAL.md](./LEGAL.md) leaves it outside the license until its terms are decided.
+  - The logo. The one in `docs/assets/` is temporary.
   - How a flaw in Sneaky Pete itself is reported, now that the repository is public. A `SECURITY.md` and a route for reports are due before any release (section 11.1 of the specification).
   - Whether the two checks that were run once by hand, the check of the tests and the scan of real code, become scripts in the repository. The verification register describes both.
   - Whether the plain-language report also ships in Swedish.
