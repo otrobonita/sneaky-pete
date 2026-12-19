@@ -18,7 +18,7 @@ function translate(pattern: string): string {
   for (let i = 0; i < pattern.length; i++) {
     const character = pattern.charAt(i);
     if (character === '\\' && i + 1 < pattern.length) {
-      out += pattern.charAt(i + 1).replace(/[\\^$.*+?()[\]{}|/-]/, '\\$&');
+      out += pattern.charAt(i + 1).replace(/[\\^$.*+?()[\]{}|/-]/g, '\\$&');
       i++;
     } else if (character === '*') {
       if (pattern.charAt(i + 1) === '*') {
@@ -48,7 +48,7 @@ function translate(pattern: string): string {
         i = translated.close;
       }
     } else {
-      out += character.replace(/[\\^$.*+?()[\]{}|/-]/, '\\$&');
+      out += character.replace(/[\\^$.*+?()[\]{}|/-]/g, '\\$&');
     }
   }
   return out;
