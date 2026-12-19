@@ -20,6 +20,7 @@
 - [specs/sneaky-pete-spec.md](./specs/sneaky-pete-spec.md) — The canonical technical specification: data contracts, one rule per catalog entry, the security property graph, the scope gate, the proof oracles, self-scheduled runs, the command contract, and the acceptance bars `SP-ACC-001` through `SP-ACC-023`.
 - [VERIFICATION.md](./VERIFICATION.md) — The verification register: every acceptance bar, the command that checks it, its honest current status, and what is not verified.
 - [CONTINUE.md](./CONTINUE.md) — The handover note: what is done, what comes next, and what is waiting on a decision.
+- [AGENTS.md](./AGENTS.md) — The working rules for coding agents and contributors: commands, project rules, safety, and how commits and pull requests are made.
 - [LICENSE.md](./LICENSE.md) and [LEGAL.md](./LEGAL.md) — The MIT License, and a notice on what the license leaves to you: permission to test, the law where you are, and what a report is and is not.
 - [docs/baseline-references-benchmark.md](./docs/baseline-references-benchmark.md) — The origin document (Swedish): the idea of an accessible baseline pen-test, the legal questions to investigate, and the reference tools Sneaky Pete is compared against.
 - [docs/the-triggers.md](./docs/the-triggers.md) — Research on tying pen tests to deploys and environment events instead of the calendar, and on making the start of a test a one-time cost. Company, product and publication names are replaced with neutral descriptions.
