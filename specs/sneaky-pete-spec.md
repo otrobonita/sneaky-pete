@@ -163,7 +163,7 @@ Label rules:
 - `probable`: no proof, and the fused probability (section 7.7) is at least `0.5` *(pending calibration)*.
 - `indicator`: everything else. Indicators are listed in their own section and are excluded from totals, estimates and the fix set.
 
-A finding never contains a secret. Secret values are reported as their first four characters followed by the SHA-256 of the full value, written `<first four>~sha256:<64 hex characters>`.
+A finding never contains a secret. Secret values are reported as their first four characters followed by the SHA-256 of the full value, written `<first four>~sha256:<64 hex characters>`. The hash is fast and unsalted, so it hides only a value that cannot be guessed: a value in a provider key format, or a generated-looking value of at least 20 characters, the only values SP-16 reports. A check that reports a shorter or guessable secret, such as a password, must change this redaction first, because anyone with the report could try guesses against the hash.
 
 ### 2.3 Evidence events
 
