@@ -98,18 +98,4 @@ Numbered as in section 13 of the specification.
 
 ## Rules for Whoever Continues
 
-- **Keep the statuses honest.** A bar is `checked` only when its command exists, has been run, and passed.
-- **A step is finished before the next one starts.** Its row in the README changes to `checked` only when its count exists, has been run, and passed. A bar changes in the verification register when the whole bar is reached.
-- **A commit or a pull request names no agent, no harness, no coding agent and no model.** Not in a message, a title, a description or a contributor line. The owner set this rule on 2026-12-19.
-- **The specification leads.** Where the vision and the specification disagree, fix the specification first and then the vision.
-- **Use the look-back rule.** A new finding sends you back to the earlier decisions; record what it changed in section 10 of the vision.
-- **No unseeded randomness,** and no time read outside `src/gate/clock.ts`.
-- **A pattern needs a test case.** Every pattern list and word list in `src/checks/` is exported, and a test demands a case for each of its entries. A new pattern comes with a line that makes it fire and a similar line that does not.
-- **A false alarm on real code becomes a test line.** When a finding on real code is false and a rule can say why, the rule goes into section 3.2 of the specification and the line into the tests, beside a similar line that must still fire. When no rule can say why, the class goes into section 8.5 of the specification. A list of names from one vendor is no rule. Neither is a rule that would also hide a name under which a credential is kept elsewhere: then the false alarm stays.
-- **What a scan leaves out shows in its report.** A marker, an ignore rule or a size limit that hides a file is a place to hide a flaw. Name it or count it in the report. Where that is not done yet, the limit stands in the specification and in the verification register.
-- **Text from a scanned repository must never break a scan quietly.** A pattern, a file name or a file's content from the repository under test must not make a scan fail, and must not make it skip something without saying so. A file that cannot be read stops the scan with a message that names the file (section 4.5 of the specification).
-- **No real secrets in source or tests.** A generated secret carries the value marker, and no source or test file holds a written-out value in a real key format. A source or test file that holds flawed lines on purpose carries the file marker in its first five lines. The generated twins never carry it.
-- **The compliance check reads `src/` and `tests/` as text.** It reports a line that looks like the import of a package, also inside a string. A test that needs such text puts it together at run time. Special characters are written as escapes.
-- **No company or product names in new documents.** Describe them neutrally instead, as in [docs/ui-research.md](./docs/ui-research.md). Open standards, laws, public bodies and foundations may be named. The same holds for what a scan of real code found: say what kind of code it was, not which package. The origin document and the sources table of the vision keep their names, by the owner's decision.
-- **Nothing from `.private/` goes into a commit.** It holds the unedited research, with the names, and the full-size logo.
-- **Unverified claims stay marked.** The list is at the end of the verification register.
+The working rules are in [AGENTS.md](./AGENTS.md). This note holds only the state of the work.
