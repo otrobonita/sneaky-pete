@@ -26,7 +26,18 @@ npm ci
 npm run verify
 ```
 
-`npm run verify` runs the type check, the build, the tests and the compliance check, and must exit 0 before every commit. The command line is then at `dist/src/surfaces/bin.js`.
+`npm run verify` runs the type check, the build, the tests, the compliance check and the README example (`npm run example:check`, which compares the example's JSON report with the size and digest the README and `VERIFICATION.md` give). It must exit 0 before every commit. The command line is then at `dist/src/surfaces/bin.js`.
+
+GitHub runs these checks on every pull request and every push to `main`. All are free for a public repository.
+
+| Workflow | What it runs | Also runs |
+| :--- | :--- | :--- |
+| `verify.yml` | `npm run verify` on Linux, Windows and macOS, with Node.js 22 and 24 | |
+| `secret-scan.yml` | gitleaks over the whole Git history, with findings redacted | |
+| `dependency-audit.yml` | `npm audit signatures` and `npm audit --audit-level=moderate` | Weekly |
+| `codeql.yml` | CodeQL static analysis of the JavaScript and TypeScript | Weekly |
+
+Dependabot proposes updates of the npm packages and of the actions every week; a person reviews them. An accepted finding of the secret scan goes in `.gitleaksignore` with its reason and date, and only when it is no credential. Run the scan locally with `gitleaks git --redact .` when gitleaks is installed.
 
 ## Working loop
 

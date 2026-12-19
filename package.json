@@ -17,7 +17,8 @@
     "build": "npm run clean && tsc -p tsconfig.json",
     "test": "node --test \"dist/tests/**/*.test.js\"",
     "compliance:check": "node dist/src/surfaces/bin.js compliance",
-    "verify": "npm run typecheck && npm run build && npm run test && npm run compliance:check"
+    "verify": "npm run typecheck && npm run build && npm run test && npm run compliance:check && npm run example:check",
+    "example:check": "node scripts/check-readme-example.mjs"
   },
   "devDependencies": {
     "@types/node": "22.20.8",
