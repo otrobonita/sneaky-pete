@@ -1,0 +1,209 @@
+# Sneaky Pete
+
+<p align="center">
+  <img src="./docs/assets/logo.jpg" alt="The Sneaky Pete logo: a masked cartoon character in a knitted cap peeks over a laptop that shows an open padlock." width="280">
+</p>
+
+**A deterministic pen-test for the breaches AI coding agents leave in code that passes every check.**
+
+> **Why "Sneaky Pete"?** An attacker gets in through the one door nobody guarded, and a tester has to look for that door the same way. Sneaky Pete does, but only through doors the owner has opened for it, and it never hides what it is doing. The name also describes its main feature, sneaky mode: it picks the moment to test by itself, on commits, deploys and new environments. A traditional penetration test is expensive, slow and needs a specialist, so most teams never get one. Sneaky Pete is the baseline every team can afford to run on every change: it looks for the 50 most common ways that agent-written code gets breached.
+
+> **Status (`v0.1`, the foundation):** The engine reads a repository, runs **3 of the 50 checks** and writes a report that can be reproduced byte for byte. Two of the 23 acceptance bars are `checked`. The other 21 are `not built`, and so are the security property graph, the local and live lanes, the scope gate and sneaky mode. A clean report from this version says nothing about the 47 entries it does not test. The five milestones are planned in [VISION.md](./VISION.md), section 8.
+
+> **Scope:** Authorized testing of your own code and systems only. Version 1 contains zero AI/ML models, uses only synthetic fixtures, and gives the same report for the same input every time. Nothing here is legal advice.
+
+---
+
+## Key Documentation
+
+- [VISION.md](./VISION.md) — The problem, the catalog of 50 breach classes, the three lanes, the core subsystems, the formulas, the roadmap and the sources.
+- [specs/sneaky-pete-spec.md](./specs/sneaky-pete-spec.md) — The canonical technical specification: data contracts, one rule per catalog entry, the security property graph, the scope gate, the proof oracles, self-scheduled runs, the command contract, and the acceptance bars `SP-ACC-001` through `SP-ACC-023`.
+- [VERIFICATION.md](./VERIFICATION.md) — The verification register: every acceptance bar, the command that checks it, its honest current status, and what is not verified.
+- [CONTINUE.md](./CONTINUE.md) — The handover note: what is done, what comes next, and what is waiting on a decision.
+- [LICENSE.md](./LICENSE.md) and [LEGAL.md](./LEGAL.md) — The MIT License, and a notice on what the license leaves to you: permission to test, the law where you are, and what a report is and is not.
+- [docs/baseline-references-benchmark.md](./docs/baseline-references-benchmark.md) — The origin document (Swedish): the idea of an accessible baseline pen-test, the legal questions to investigate, and the reference tools Sneaky Pete is compared against.
+- [docs/the-triggers.md](./docs/the-triggers.md) — Research on tying pen tests to deploys and environment events instead of the calendar, and on making the start of a test a one-time cost. Company, product and publication names are replaced with neutral descriptions.
+- [docs/naming-history.md](./docs/naming-history.md) — How the name came about, the candidate names, the results of checking five of them, and the decision for Sneaky Pete (the project's working name was Penny). The companies and products that a candidate name collides with are described, not named.
+- [docs/ui-research.md](./docs/ui-research.md) — Research on calm interfaces over agents that do deep work: progressive disclosure across a run's lifecycle, the components that carry trust, a swappable stack on open protocols, and a complete design specification. Company and product names are replaced with neutral descriptions.
+- [docs/open-by-heart.md](./docs/open-by-heart.md) — Research on making openness verifiable: licensing of the engine and the checks, signed and expiring content freshness, a public detection-lag figure, a published cost for every coverage setting, and how EU rules turn these into compliance evidence. Company, product and publication names are replaced with neutral descriptions, and open standards keep their names.
+
+---
+
+## What Sneaky Pete Will Do
+
+Sneaky Pete assumes the team did everything right: the linter is clean, the tests are green and a reviewer approved. It then looks for what those checks cannot see, which is mostly a guard that is missing on one path.
+
+1. **Scope gate.** Decides which lanes may run and refuses active testing without a permission token signed by a person.
+2. **Codebase model.** Reads the repository into one graph of entries, guards, sinks and assets.
+3. **The Sneaky Pete 50.** Runs one check per catalog entry.
+4. **Proof.** Confirms a finding with a path through the graph, or with a planted canary value that comes back to a user who must not see it.
+5. **Scoring.** Estimates what was probably missed and computes the smallest set of fixes that closes every attack path.
+6. **Report.** Writes hash-chained evidence, machine-readable output and a plain-language report that starts with the verdict and states how fresh its checks were.
+
+Of these six steps, `v0.1` has part of step 3 (three checks, in lane 0), part of step 6 (the evidence chain, the JSON report and the plain-language report) and, from step 1, the stop file. Everything else is planned. [What Runs Today](#what-runs-today) has the details.
+
+### Sneaky mode
+
+Setting up a test is the main reason it never happens, so Sneaky Pete is meant to start its own runs. The owner writes a scope file once and signs one standing token. After that, a commit, a deploy, a new environment or a changed login flow starts the right tier of tests on its own, inside the window and budget the owner chose. Sneaky Pete decides when to test. It never decides where: an environment outside the signed scope gets an alert, not a test, and every request Sneaky Pete sends says that it comes from Sneaky Pete. One stop file halts everything.
+
+### Three lanes
+
+| Lane | Target | What is allowed |
+| :--- | :--- | :--- |
+| **0 — Read** | The repository | Reading only. No network, and nothing from the target is executed. |
+| **1 — Local copy** | A disposable copy of the app with synthetic data | Everything, including checks that change or delete data. |
+| **2 — Live** | A deployed system | Read requests, and changes only to objects Sneaky Pete created itself, with a signed token. |
+
+### The Sneaky Pete 50 at a glance
+
+| Family | Covers |
+| :--- | :--- |
+| **A. Unguarded routes** | Missing authentication, missing owner checks, guards that are defined but not wired |
+| **B. Data layer and tenancy** | Row-level security off or permissive, privileged keys in client code, missing tenant filters |
+| **C. Identity and sessions** | Unverified tokens, tokens that never expire, predictable reset tokens, weak password storage |
+| **D. Secrets and configuration** | Secrets in source or in the browser, development defaults in production, permissive CORS |
+| **E. Injection and unsafe output** | Cross-site scripting, log injection, raw-query injection, code-execution sinks, path traversal |
+| **F. Trust boundary** | Request forgery, unsigned webhooks, trusted client values, compile-time-only validation |
+| **G. Resources and failure handling** | No brute-force limit, no quotas, unbounded inputs, errors that fail open, race conditions |
+| **H. Supply chain and delivery** | Hallucinated packages, exploited dependencies, unpinned installs, weak pipelines and containers |
+| **I. Agent residue** | Checks switched off, gates that cannot fail, debug backdoors, placeholder security |
+| **J. AI features inside the app** | Model output to dangerous sinks, prompt-driven tools, unauthenticated tool endpoints |
+
+The full table, with an evidence grade for every entry, is in [VISION.md](./VISION.md), section 2. The list is provisional: nobody has published a validated ranking, and measuring one is part of the roadmap.
+
+---
+
+## What Runs Today
+
+Sneaky Pete needs Node.js 22 or later. It has no runtime dependency. The compiler and the runtime's type definitions are its only development dependencies.
+
+```text
+npm install
+npm run verify
+```
+
+`npm run verify` type-checks, builds, runs the tests and runs the compliance check. After it, the command line is at `dist/src/surfaces/bin.js`. The package names it `sneaky-pete`.
+
+| Command | Does |
+| :--- | :--- |
+| `catalog list`, `catalog show <id>` | Prints the 50 catalog entries, or one of them |
+| `scan [path]` | Reads a repository (lane 0) and reports what the three built checks find |
+| `bench generate` | Writes one twin pair to a folder: a small app with one seeded flaw, and the same app without it |
+| `bench run` | Counts the recall matrix on the twin pairs |
+| `compliance [path]` | Checks this repository against its own rules |
+
+The three built checks are `SP-16` (a secret in source), `SP-41` (verification switched off and left off) and `SP-42` (a quality gate that cannot fail).
+
+### Try it
+
+Write a twin pair to a folder outside the repository, then scan both halves:
+
+```text
+node dist/src/surfaces/bin.js bench generate --entry SP-41 --seed 3 --out ../sneaky-pete-demo
+node dist/src/surfaces/bin.js scan ../sneaky-pete-demo/vulnerable --now 2026-12-19T10:00:00Z
+node dist/src/surfaces/bin.js scan ../sneaky-pete-demo/fixed --now 2026-12-19T10:00:00Z
+```
+
+The first scan exits with 1 and its report starts like this:
+
+```text
+SNEAKY PETE REPORT
+
+1. Verdict
+
+0 proven findings and 1 probable finding. 3 of the 50 catalog entries were tested, and 47 were not.
+Fix first: SP-41 at bin/deploy.sh:6. A command runs with certificate verification switched off. Remove the flag and fix the certificate chain or the trust store instead.
+```
+
+The second scan exits with 0 and says:
+
+```text
+No proven or probable finding. 3 of the 50 catalog entries were tested, and 47 were not.
+This is not a clean bill of health: it says nothing about the entries that were not tested.
+```
+
+To scan your own repository, give its path. Nothing is run and no request is sent:
+
+```text
+node dist/src/surfaces/bin.js scan path/to/your/repository
+node dist/src/surfaces/bin.js scan path/to/your/repository --json --now 2026-12-19T10:00:00Z
+```
+
+- **Exit codes.** 0 means no proven or probable finding, 1 means at least one, 2 is a usage error, 3 is a refusal and 4 is an internal error.
+- **Reproducible output.** With `--now`, the same files, seed and time give the same JSON report, byte for byte. Without it, the scan reads the system clock once and records it.
+- **What a finding means.** In this version every finding is `probable`: a pattern matched and nothing was proven. Read the line before you act on it. A first scan of real code reported correct matches that are no flaws, such as a library that implements the switch it is reported for, and made-up values in documentation. Section 8.5 of the specification lists these classes.
+- **Stop file.** While a file `.sneaky-pete/STOP` exists in a repository, no scan of it starts.
+- **Git history.** This version reads the working tree only. A secret that was committed and later removed is not found yet.
+- **Files that are left out.** A path that a `.gitignore` file in the repository excludes is not read, also when git tracks the file. A file that carries the fixture marker is left out as well, and the report names each one, because anyone can add that marker. A file that cannot be read stops the scan with a message that names it.
+
+---
+
+## Planned Commands
+
+**These do not run yet**, apart from the first two lines. They are the command contract from the specification, shown so the intended use is clear.
+
+```text
+sneaky-pete catalog list
+sneaky-pete scan --lane 0 .
+sneaky-pete init .
+sneaky-pete plan --lane 1 --token token.json .
+sneaky-pete scan --lane 0 --lane 1 --token token.json .
+sneaky-pete trigger deploy --environment staging-eu
+sneaky-pete sneaky status
+sneaky-pete verify-hypothesis --entry SP-02 --subject "GET /api/orders/[id]" .
+sneaky-pete report render --format plain report.json
+sneaky-pete report verify report.json
+```
+
+The same commands are planned over an HTTP gateway and an MCP adapter, so that people, pipelines and AI agents use one contract. There is no model inside Sneaky Pete: agents are callers.
+
+---
+
+## Roadmap Status
+
+| Stage | Delivers | Acceptance bars | Status |
+| :--- | :--- | :--- | :--- |
+| **Foundation (`v0.1`)** | Contracts, the catalog file, the CLI with three simple checks, one verify command | `SP-ACC-001`–`002` | `checked` |
+| **Milestone 1** | Security property graph, the guard checks for families A and B | `SP-ACC-003`–`006` | `not built` |
+| **Milestone 2** | Every repository-reading check, twin fixtures for all 50, calibration | `SP-ACC-007`–`010` | `not built` |
+| **Milestone 3** | Local-copy lane, canary proofs, the scope gate with scope files and the kill switch, the evidence chain | `SP-ACC-011`–`014` | `not built` |
+| **Milestone 4** | Minimum fix set, honest reporting, content that fails closed when stale, more stacks | `SP-ACC-015`–`017` | `not built` |
+| **Milestone 5** | HTTP gateway, MCP adapter, the live lane, sneaky mode | `SP-ACC-018`–`023` | `not built` |
+
+Beyond version 1: an agent swarm that proposes hypotheses for Sneaky Pete to prove, a legal and regulatory track, a study of how common each of the 50 really is, and a module that replays a complete scan as an animated film.
+
+---
+
+## Repository Layout
+
+Today:
+
+```text
+Sneaky Pete/
+  README.md  VISION.md  VERIFICATION.md  CONTINUE.md
+  LICENSE.md  LEGAL.md           the MIT License, and a notice on permission and local law
+  docs/                          the origin document and four research reports
+  docs/assets/logo.jpg           the logo, a temporary one
+  specs/sneaky-pete-spec.md      the technical specification
+  catalog/sneaky-pete-50.json    the 50 catalog entries
+  bench/recall-matrix.json       counted recall for the three built checks
+  src/core/                      types, canonical JSON, hashing, the seeded generator, formulas
+  src/gate/                      the clock and the stop file
+  src/repo/                      the folder reader and the in-memory reader
+  src/content/                   loads the catalog and the recall matrix
+  src/checks/                    the three built checks
+  src/bench/                     the twin generator and the recall count
+  src/report/                    the evidence chain, the scan and the plain-language report
+  src/surfaces/                  the command line
+  src/compliance/                the compliance check
+  tests/                         ten test files and their shared helpers
+  package.json  package-lock.json  tsconfig.json
+```
+
+The layout of the parts that are planned is in [specs/sneaky-pete-spec.md](./specs/sneaky-pete-spec.md), section 1.1.
+
+---
+
+## License
+
+Sneaky Pete is released under the MIT License. The text is in [LICENSE.md](./LICENSE.md). [LEGAL.md](./LEGAL.md) says what the license leaves to you: test only with the owner's permission, and follow the law where you are. Neither file has been reviewed by a lawyer.

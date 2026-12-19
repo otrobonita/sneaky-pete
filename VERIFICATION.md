@@ -1,0 +1,187 @@
+# Sneaky Pete — Verification Register
+
+This register tracks every objective verification bar in Sneaky Pete, its acceptance identifier from [specs/sneaky-pete-spec.md](./specs/sneaky-pete-spec.md), the command that verifies it, and its honest current status: `checked`, `not built` or `not run`.
+
+**As of 2026-12-19, the foundation (`v0.1`) is built. `SP-ACC-001` and `SP-ACC-002` are `checked`, and the other 21 bars are `not built`.** A command marked planned does not exist yet, or does not cover its bar yet. A bar moves to `checked` only when its command exists, has been run, and passed.
+
+---
+
+## Acceptance Bars
+
+| Acceptance ID | Verification Bar | Scope / Milestone | Command | Status |
+| :--- | :--- | :--- | :--- | :--- |
+| `SP-ACC-001` | Strict TypeScript compiles with zero errors; the catalog loads with exactly 50 entries; a lane 0 scan with `SP-16`, `SP-41` and `SP-42` finds each seeded flaw and reports nothing on each fixed twin for seeds 1 to 20; the report records the trigger, the catalog digest and its content stamp, and is byte-identical across 100 runs | Foundation Baseline (`v0.1`) | `npm run verify` | `checked` |
+| `SP-ACC-002` | The compliance check passes: required documents exist, the catalog file and the vision agree, every lane 0 check is read-only and no lane 2 check is intrusive, zero AI/ML imports, no unseeded randomness, no network imports in lane 0 modules, synthetic-data hygiene | Foundation Baseline (`v0.1`) | `npm run compliance:check` | `checked` |
+| `SP-ACC-003` | The `nextjs-supabase` adapter recovers 100% of the routes, guards and data policies in the manifests of graph seeds 1 to 200, and adds none | Milestone 1 | Planned graph recovery suite | `not built` |
+| `SP-ACC-004` | Defense depth equals the value from exhaustive path enumeration for every sink and guard kind in graph seeds 1 to 200 | Milestone 1 | Planned defense depth suite | `not built` |
+| `SP-ACC-005` | With the calibrated threshold, sibling surprise flags every seeded odd-one-out route and no route in the fixed twins | Milestone 1 | Planned sibling surprise suite | `not built` |
+| `SP-ACC-006` | For each of `SP-01` to `SP-10` in lane 0: recall of at least 0.90 on vulnerable twins and zero findings on fixed twins | Milestone 1 | `sneaky-pete bench run` (planned) | `not built` |
+| `SP-ACC-007` | The twin corpus (seeds 1 to 25 for all 50 entries, and graph seeds 1 to 200) regenerates byte-identically, and each pair's difference is confined to the files its manifest names | Milestone 2 | `sneaky-pete bench generate` (planned) | `not built` |
+| `SP-ACC-008` | For each of the 49 entries with a lane 0 rule: recall of at least 0.90, zero findings on fixed twins, a published Wilson interval, and a confirmed CWE and OWASP mapping | Milestone 2 | `sneaky-pete bench run` (planned) | `not built` |
+| `SP-ACC-009` | Evidence fusion scores a Brier score of at most 0.10 on held-out seeds 21 to 25 | Milestone 2 | Planned calibration suite | `not built` |
+| `SP-ACC-010` | The calibration corpus is run through each reference tool from the origin document that reads a repository, and per-entry results are published beside Sneaky Pete's | Milestone 2 | Planned comparison run | `not built` |
+| `SP-ACC-011` | For every entry with a lane 1 proof: zero proofs on fixed twins and recall of at least 0.90 on vulnerable twins; the security mutation score is reproduced exactly on 50 seeded test suites | Milestone 3 | `sneaky-pete bench run` (planned) | `not built` |
+| `SP-ACC-012` | The gate refuses every one of 1,000 seeded bad tokens with the expected refusal code and accepts every one of 100 valid tokens; `jurisdictions/se.json` validates against the pack schema | Milestone 3 | Planned scope gate suite | `not built` |
+| `SP-ACC-013` | For 100 seeded reports, changing any single byte of any evidence event makes verification fail at that event | Milestone 3 | `sneaky-pete report verify` (planned) | `not built` |
+| `SP-ACC-014` | With the stopping rule on: at most 200 probes per check per route, total requests inside the token's budget, and recall within 0.02 of recall with the rule off; with a stop file present no run starts, and a running run sends nothing after its next gate check | Milestone 3 | Planned request budget suite | `not built` |
+| `SP-ACC-015` | The minimum fix set matches exhaustive search in size on 200 seeded attack-path graphs, and the greedy choice closes at least `(1 − 1/e)` of the best weight for every budget | Milestone 4 | Planned fix set suite | `not built` |
+| `SP-ACC-016` | The estimated-miss interval contains the true seeded count in at least 90% of 200 runs; SARIF validates against the 2.1.0 schema; every report has full coverage rows; exploitation probability reproduces reference values for 50 vulnerabilities; stale content fails closed unless an unexpired, reasoned override is given, and every report states its content age | Milestone 4 | Planned reporting suite | `not built` |
+| `SP-ACC-017` | Each new adapter (Express, FastAPI, Django, one older stack) passes `SP-ACC-003` and `SP-ACC-006` on its own seeded apps | Milestone 4 | `sneaky-pete bench run` (planned) | `not built` |
+| `SP-ACC-018` | The CLI, the HTTP gateway and the MCP adapter return byte-identical output for every command; `verify-hypothesis` answers `proven` on every vulnerable twin and `refuted` on every fixed twin | Milestone 5 | Planned surface parity suite | `not built` |
+| `SP-ACC-019` | In 1,000 seeded attempts, no bot identity starts lane 1 or lane 2 without a token signed by a registered person | Milestone 5 | Planned identity suite | `not built` |
+| `SP-ACC-020` | Against an instrumented live fixture, lane 2 makes zero writes to objects it did not create, removes every canary it planted, and stays inside the request budget | Milestone 5 | Planned live lane suite | `not built` |
+| `SP-ACC-021` | Lane 2 refuses to start for every target country with no jurisdiction pack, and for every pack marked `unreviewed` | Milestone 5 | Planned jurisdiction suite | `not built` |
+| `SP-ACC-022` | For 200 seeded event sequences, self-scheduled runs choose exactly the lanes and checks the tier table names for each trigger and environment class, and start at most one run per environment and trigger inside the debounce window | Milestone 5 | Planned trigger planner suite | `not built` |
+| `SP-ACC-023` | For 1,000 seeded events on environments that are unknown, not covered, outside every window, or production without an opt-in, a self-scheduled run sends zero requests and records an alert | Milestone 5 | Planned trigger planner suite | `not built` |
+
+---
+
+## What Was Run
+
+`npm run verify` was run on 2026-12-19 on one machine (Windows 11, Node.js 24.14.1, TypeScript 7.1.2) and exited with 0.
+
+| Step | Result |
+| :--- | :--- |
+| Type check and build, with strict TypeScript | No error |
+| Tests | 313 of 313 passed, in ten test files |
+| Compliance check | 15 rules, no violation |
+
+**What the tests behind `SP-ACC-001` count:**
+
+- The catalog file loads with exactly 50 entries.
+- For each of `SP-16`, `SP-41` and `SP-42`, and for each seed from 1 to 20, a scan of the vulnerable twin reports the seeded flaw at the line its manifest names and nothing else, and a scan of the fixed twin reports nothing. That is 60 twin pairs. The same holds for seeds 21 to 25.
+- All 75 pairs give the same findings when their lines end in each of four other kinds of line break: 600 comparisons (3 entries, 25 seeds, 2 twins, 4 line breaks).
+- Every one of these reports passes the check of its own evidence chain.
+- The report of the same input is byte-identical across 100 runs, for each of the three entries and both twins of seed 5. The runs share one process on one machine, and the trees are held in memory.
+- The report records the trigger, the catalog digest and the content stamp.
+
+**What the compliance check behind `SP-ACC-002` reads:** the catalog file, the five documents, `package.json` and every source and test file. The document checks that were run by hand before the build are part of it now, apart from the two below.
+
+**Still run by hand:**
+
+| Check | Last run | Result |
+| :--- | :--- | :--- |
+| Every external link in `VISION.md` loads | 2026-12-19, before the build | Passed |
+| `docs/ui-research.md` contains no company or product name from the original report, and its six links to open standards load | 2026-12-19, before the build | Passed |
+| `docs/the-triggers.md`, `docs/open-by-heart.md` and `docs/naming-history.md` contain no company, product or publication name from their originals beyond what each file says it keeps, and every figure of the originals is still there | 2026-12-19, before publishing | Passed. The details are under "The names in three documents" below |
+
+---
+
+## Checks Run Once by Hand
+
+None of these is part of `npm run verify`, and nobody has to repeat one for a bar to be `checked`. The scripts that were used are not in the repository. All of it ran on 2026-12-19 on the machine named above.
+
+### This repository, the README example and an unreadable file
+
+- **A scan of this repository with its own tool** exited with 0: no finding in 62 files. One binary file, the logo, was left out and counted. Three files carry the fixture marker and were left out, and the report names them: `src/bench/twins.ts`, `tests/checks.test.ts` and `tests/report.test.ts`.
+- **The example in the README** was run as written. The vulnerable twin gives one finding at the line the README shows and exit code 1. The fixed twin gives none and exit code 0. With `--json`, the report of the vulnerable twin has 17,050 bytes and the SHA-256 digest `7493063f803f2284c3d13d3df74bfa296f146fc767a7755c63967ad8dea75fa5`, in two runs. Another machine should give the same bytes, and that has not been tried.
+- **A file that cannot be read.** A scan of a folder that held one file without read permission exited with 2, named the file on standard error and wrote no report.
+
+### The names in three documents
+
+Three documents were edited for an open repository before the first commit was published: the name history, and the reports on triggers and on openness. A script compared each edited file with its original. The originals are kept outside the repository.
+
+| Document | Names looked for | Names left | Figures in the original prose | Figures missing | Links in the original | Links kept |
+| :--- | :--- | :--- | :--- | :--- | :--- | :--- |
+| `docs/the-triggers.md` | 169 | 0 | 38 | 0 | 44 | 5 |
+| `docs/open-by-heart.md` | 203 | 0 | 91 | 0 | 89 | 17 |
+| `docs/naming-history.md` | 137 | 0 | 41 | 0 | 8 | 1 |
+
+- **The names looked for** in a file are every link text and every part of a link's host name in its original, and one list of the names in the prose of all three originals, made by hand. Names that a file says at its top that it keeps were not counted: open standards, laws, public bodies and foundations, and in the name history the candidate names, the package registries and the code host.
+- **A list made by hand can miss a name.** Each edited file was also compared with its original word by word, and every changed passage was read.
+- **The links that were kept** point to laws, public bodies, standards bodies, specifications of open standards and research papers. Of the 22 different addresses, 20 loaded. The two addresses at EUR-Lex answered an automated request with a waiting page, so those two were not seen.
+- **Not checked:** whether a description still lets a reader work out who is meant. In several places it does, because the facts that point to a company are the finding itself.
+- **Not touched:** the origin document and the sources table of the vision. They keep their names, by the owner's decision.
+
+### A check of the tests themselves
+
+A script made one small change at a time to a copy of the compiled engine, such as `>=` to `>`, and ran the tests on each change. A change that the tests do not notice points at behavior that no test pins down.
+
+| Sample | Changes tried | Noticed | Not noticed |
+| :--- | :--- | :--- | :--- |
+| First: every third candidate from the start of the list. The list held 1,206 candidates in 30 files, and the sample stopped after 320, before the last fifth of the list. | 320 | 250 | 70 |
+| The 70 again, after tests were added | 70 | 50 | 19, and 1 on a line that no longer exists |
+| Second: every sixth candidate across the whole list, at other positions. The list held 1,226 candidates by then. | 200 | 169 | 31 |
+| The 31 again, after tests were added | 31 | 18 | 12, and 1 on a line that no longer exists |
+
+When a change was tried again, every place on its line that the same kind of change fits was tried, and the change counts as noticed only when each of them was.
+
+What the two samples led to:
+
+- **16 of the 41 patterns of the `SP-41` check had no test case that made them fire.** A pattern like that can stop matching and no test fails. Every pattern list and word list of the three checks is exported now, and a test demands a case for each entry.
+- **Gaps in ordinary tests:** a catalog entry whose list of lanes is empty, a seed written as `1e3`, an output folder that holds one file, the lines of the plain report that depend on a count, and more of that kind. Each has a test now.
+- **The 31 changes that are still not noticed** were each read and judged harmless: a loop that reads one element past the end of a list, a tie-break that the sort already settles, a default that the help text names. That is a judgment, not a result.
+
+This is no coverage figure. The two samples tried 520 of about 1,200 candidates, and a script that knows a handful of small changes says nothing about larger mistakes.
+
+### A first scan of code that this project did not write
+
+The three checks were run on folders of public, third-party code that were already on the machine. Files were read. Nothing was changed, installed or run.
+
+| What was scanned | Files read | Not read: binary or too large | Findings, first run | Findings, patterns as they are now |
+| :--- | :--- | :--- | :--- | :--- |
+| The four packages under `node_modules` of this repository: the compiler, the type definitions of the runtime and what they bring along | 617 | 2 over the size limit | 0 | 0 |
+| The package manager that ships with the runtime: its own code | 402 | 0 | 0 | 0 |
+| The same package manager: its bundled libraries | 1,330 | 2 binary | 4 | 1 |
+| One Python installation with the packages installed beside it | 65,659 | 33,598 binary, 149 over the size limit | 491 | 371 |
+
+A run of the largest folder took between 158 seconds and about three and a half minutes. Two runs with the same build and the same value for `--now` gave the same report, byte for byte.
+
+**All 4 findings in the bundled libraries were false.** Two were modes that a mask is applied to (`0o666 & ~umask`), one was a name used as an operand of a conditional expression, and one was a made-up password in a README. The first three became pattern rules. The fourth is still reported.
+
+**A whole way of writing a setting had never been matched.** A quoted name, as in `"rejectUnauthorized": false`, is how every JSON file writes a setting. The twins never wrote one. It showed while the false alarms above were fixed, and nothing in the scan reported it: a scan cannot report what it misses.
+
+**The 491 findings were read by group, a sample of each and not every line.** The same hand that wrote the patterns read them.
+
+| Group | First run | Now | What the sample showed |
+| :--- | :--- | :--- | :--- |
+| A type check suppressed on a line that names validation | 206 | 108 | Nothing worth a reader's time. Import lines and the word "schema" are no longer counted. What is left stands mostly in the internals of libraries that implement validation or sign-in. |
+| A random-looking value under a secret-like name | 112 | 102 | 84 were one name in the example data of one API description: a token that says which state a change starts from. They are still reported, because the same two words name a credential in a sign-in system, where such a token confirms a new e-mail address. 6 were the example tokens that the OAuth 2.0 specification prints, 2 were tokens that page through a list, 1 was a record of when a password was last used, and 1 was the name of a namespace. None of these 10 is counted now. Of the other 18, 16 are made-up values in example data and package descriptions, and 2 look like real credentials kept in test code. |
+| A scanner or lint warning switched off | 71 | 71 | Correct matches: markers that tell a scanner to skip a line. |
+| Certificate verification switched off in code | 65 | 61 | Mixed. In a sample of 31, 18 were correct matches in the plumbing of TLS, HTTP and database libraries, 9 were `verify=False` as an argument of numeric and data routines, which is false, 3 were a token read without a check of its signature, and 1 was a startup script that replaces the default context with an unverified one. Comparisons with a constant are no longer counted. |
+| A private key block | 14 | 14 | Keys of test certificates. |
+| Verification switched off in configuration | 9 | 9 | Correct matches, all in one application package that sends its requests with verification off. The startup script in the row above belongs to it. These lines are what the catalog entry is about. |
+| A permission change that lets every user write | 9 | 1 | 2 were a mode that a mask is subtracted from, and 6 were a description that explains `chmod 777`. Neither is counted now. The one that is left is a correct match. |
+| A skipped test about security | 2 | 2 | Two tests that are switched off with a stated reason, one of them about sign-in. |
+| Others | 3 | 3 | An API key in a front-end bundle and a host-key policy that accepts any key: correct matches. A commit command that skips the hooks, quoted in a package description: no flaw. |
+
+**What this scan does not show:**
+
+- **No recall.** Nobody knows which flaws those folders hold, so nothing can be said about what was missed, beyond the one gap that showed by accident.
+- **No false-positive rate.** A sample was read, by the hand that wrote the patterns, and "worth a reader's time" is a judgment.
+- **Libraries, not applications.** The catalog is about applications that coding agents write. Almost all of this code is library code written by people, where a correct match is often no flaw: a library that implements a switch has to hold the line that turns it off.
+- **One machine's set of packages.** Another machine holds other code.
+
+Section 8.5 of the specification lists the classes of correct matches that are no flaws.
+
+---
+
+## What Is Not Verified
+
+**About what the three checks find:**
+
+- **Recall on real code.** The 20 of 20 in the recall matrix is counted on Sneaky Pete's own generated fixtures, and the same hand wrote the checks and the fixtures. It is an upper bound. The first scan of real code found a way of writing a setting that this count had not seen, and nothing says it was the only one.
+- **False positives on real code.** No finding on 20 small generated apps says little about a large repository. The first scan of real code gave findings and no rate.
+- **The held-out seeds.** No threshold was tuned on seeds 1 to 20 yet, so the result on seeds 21 to 25 is no independent evidence.
+- **The probability of a finding.** The 0.954545 on every finding follows from a prior of 0.5, which is a placeholder, and a ratio of 21 counted on those fixtures. It is not a measured chance that the finding is real.
+- **Git history.** The reader does not read it. A secret that was committed and later removed is not found.
+- **Files behind an ignore rule.** A file that a `.gitignore` pattern in the tree matches is not read, also when git tracks it, and the report does not count such files.
+- **Pipeline files.** `SP-42` reads them line by line. It is no YAML parser: flow style, anchors and included files are not understood.
+- **Settings on two lines.** `SP-41` reads one line at a time. A name on one line and its value on the next are not found.
+- **Every alternative of every pattern.** Each pattern in the lists of the three checks has at least one test case that makes it fire. Not every alternative inside a pattern has one.
+
+**About the engine:**
+
+- **Other machines.** Everything above ran on one machine. Node.js 22, Linux and macOS were not run, and a byte-identical report across machines has not been shown.
+- **The compliance check reads text.** It is a tripwire against drift, not a sandbox. A module name that is put together at run time is reported, but code that hides what it does from a text search is not found.
+- **Large repositories.** Memory was not measured, and speed only as the figure above. A file over 2 MiB is counted and not read.
+- **An unreadable file.** One file that cannot be read stops the scan of a whole folder. Leaving it out and naming it is not built.
+
+**About the documents:**
+
+- **The statistics in `VISION.md`.** They were taken from search summaries of the sources, and the sources were not read in full.
+- **The CWE and OWASP mappings.** All 50 are drafts until `SP-ACC-008`.
+- **The evidence grades.** They are a first judgment of how well each catalog entry is supported.
+- **Every default marked "pending calibration"** in the specification, section 7.11.
+- **The legal statements.** Nothing has been reviewed by a lawyer. That includes [LICENSE.md](./LICENSE.md) and [LEGAL.md](./LEGAL.md).
+- **The research reports in `docs/`.** They are the owner's research, and their claims and sources were not re-checked. All four are edited copies: names were replaced with descriptions by hand, and most source links were removed, so a reader cannot follow a claim to its source from these files. The unedited reports are not in the repository.

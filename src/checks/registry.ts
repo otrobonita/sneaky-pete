@@ -1,0 +1,20 @@
+import { compareCodeUnits } from '../core/text.js';
+import type { CatalogId } from '../core/types.js';
+import type { LaneZeroCheck } from './check.js';
+import { sp16 } from './sp16.js';
+import { sp41 } from './sp41.js';
+import { sp42 } from './sp42.js';
+
+/** Every lane 0 check that is built, in catalog order. */
+export const LANE_ZERO_CHECKS: readonly LaneZeroCheck[] = [sp16, sp41, sp42].sort((a, b) =>
+  compareCodeUnits(a.catalogId, b.catalogId),
+);
+
+export function laneZeroCheckFor(catalogId: CatalogId): LaneZeroCheck | null {
+  return LANE_ZERO_CHECKS.find((check) => check.catalogId === catalogId) ?? null;
+}
+
+/** The catalog identifiers that have a built lane 0 check. */
+export function builtCatalogIds(): CatalogId[] {
+  return LANE_ZERO_CHECKS.map((check) => check.catalogId);
+}

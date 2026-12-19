@@ -1,0 +1,55 @@
+{
+  "catalogVersion": "2026-12-19",
+  "rows": [
+    {
+      "catalogId": "SP-16",
+      "falsePositiveRate": 0,
+      "findingsOnFixed": 0,
+      "fixedTwins": 20,
+      "found": 20,
+      "lane": 0,
+      "likelihoodRatio": 21,
+      "recall": 1,
+      "recallInterval": [
+        0.83887,
+        1
+      ],
+      "seeded": 20
+    },
+    {
+      "catalogId": "SP-41",
+      "falsePositiveRate": 0,
+      "findingsOnFixed": 0,
+      "fixedTwins": 20,
+      "found": 20,
+      "lane": 0,
+      "likelihoodRatio": 21,
+      "recall": 1,
+      "recallInterval": [
+        0.83887,
+        1
+      ],
+      "seeded": 20
+    },
+    {
+      "catalogId": "SP-42",
+      "falsePositiveRate": 0,
+      "findingsOnFixed": 0,
+      "fixedTwins": 20,
+      "found": 20,
+      "lane": 0,
+      "likelihoodRatio": 21,
+      "recall": 1,
+      "recallInterval": [
+        0.83887,
+        1
+      ],
+      "seeded": 20
+    }
+  ],
+  "seeds": {
+    "from": 1,
+    "to": 20
+  },
+  "version": "sneaky-pete.recall.v1"
+}

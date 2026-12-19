@@ -1,0 +1,1484 @@
+{
+  "catalogVersion": "2026-12-19",
+  "entries": [
+    {
+      "id": "SP-01",
+      "family": "A",
+      "title": "State-changing route with no authentication",
+      "whyRulesMissIt": "Each handler compiles, is tested on its happy path and looks like its neighbors. Nothing fails when a guard is absent.",
+      "lanes": [
+        {
+          "lane": 0,
+          "impact": "read-only",
+          "maxRequestsPerSubject": 0
+        },
+        {
+          "lane": 1,
+          "impact": "canary-write",
+          "maxRequestsPerSubject": 200
+        }
+      ],
+      "evidence": "A",
+      "cwe": [
+        "CWE-306"
+      ],
+      "owaspTop10_2025": "A07",
+      "mappingStatus": "draft",
+      "references": [],
+      "proofTypes": [
+        "structural",
+        "canary-write"
+      ],
+      "status": "not built"
+    },
+    {
+      "id": "SP-02",
+      "family": "A",
+      "title": "Object read without an owner check",
+      "whyRulesMissIt": "Each handler compiles, is tested on its happy path and looks like its neighbors. Nothing fails when a guard is absent.",
+      "lanes": [
+        {
+          "lane": 0,
+          "impact": "read-only",
+          "maxRequestsPerSubject": 0
+        },
+        {
+          "lane": 1,
+          "impact": "canary-write",
+          "maxRequestsPerSubject": 200
+        },
+        {
+          "lane": 2,
+          "impact": "canary-write",
+          "maxRequestsPerSubject": 20
+        }
+      ],
+      "evidence": "A",
+      "cwe": [
+        "CWE-639"
+      ],
+      "owaspTop10_2025": "A01",
+      "mappingStatus": "draft",
+      "references": [],
+      "proofTypes": [
+        "structural",
+        "canary-read"
+      ],
+      "status": "not built"
+    },
+    {
+      "id": "SP-03",
+      "family": "A",
+      "title": "Object update or delete without an owner check",
+      "whyRulesMissIt": "Each handler compiles, is tested on its happy path and looks like its neighbors. Nothing fails when a guard is absent.",
+      "lanes": [
+        {
+          "lane": 0,
+          "impact": "read-only",
+          "maxRequestsPerSubject": 0
+        },
+        {
+          "lane": 1,
+          "impact": "canary-write",
+          "maxRequestsPerSubject": 200
+        }
+      ],
+      "evidence": "B",
+      "cwe": [
+        "CWE-639"
+      ],
+      "owaspTop10_2025": "A01",
+      "mappingStatus": "draft",
+      "references": [],
+      "proofTypes": [
+        "structural",
+        "canary-write"
+      ],
+      "status": "not built"
+    },
+    {
+      "id": "SP-04",
+      "family": "A",
+      "title": "Role check that exists only in the client",
+      "whyRulesMissIt": "Each handler compiles, is tested on its happy path and looks like its neighbors. Nothing fails when a guard is absent.",
+      "lanes": [
+        {
+          "lane": 0,
+          "impact": "read-only",
+          "maxRequestsPerSubject": 0
+        },
+        {
+          "lane": 1,
+          "impact": "canary-write",
+          "maxRequestsPerSubject": 200
+        }
+      ],
+      "evidence": "C",
+      "cwe": [
+        "CWE-602"
+      ],
+      "owaspTop10_2025": "A06",
+      "mappingStatus": "draft",
+      "references": [],
+      "proofTypes": [
+        "structural",
+        "canary-read",
+        "canary-write"
+      ],
+      "status": "not built"
+    },
+    {
+      "id": "SP-05",
+      "family": "A",
+      "title": "Guard defined but not wired, wired in the wrong order, or enforced only at the edge",
+      "whyRulesMissIt": "Each handler compiles, is tested on its happy path and looks like its neighbors. Nothing fails when a guard is absent.",
+      "lanes": [
+        {
+          "lane": 0,
+          "impact": "read-only",
+          "maxRequestsPerSubject": 0
+        },
+        {
+          "lane": 1,
+          "impact": "intrusive",
+          "maxRequestsPerSubject": 200
+        }
+      ],
+      "evidence": "B",
+      "cwe": [
+        "CWE-862"
+      ],
+      "owaspTop10_2025": "A01",
+      "mappingStatus": "draft",
+      "references": [],
+      "proofTypes": [
+        "structural",
+        "observation"
+      ],
+      "status": "not built"
+    },
+    {
+      "id": "SP-06",
+      "family": "B",
+      "title": "Row-level security switched off on a table with user data",
+      "whyRulesMissIt": "The application code is correct. The hole is in a policy file or a platform setting that no test exercises as an anonymous user.",
+      "lanes": [
+        {
+          "lane": 0,
+          "impact": "read-only",
+          "maxRequestsPerSubject": 0
+        },
+        {
+          "lane": 1,
+          "impact": "canary-write",
+          "maxRequestsPerSubject": 200
+        },
+        {
+          "lane": 2,
+          "impact": "canary-write",
+          "maxRequestsPerSubject": 20
+        }
+      ],
+      "evidence": "B",
+      "cwe": [
+        "CWE-862"
+      ],
+      "owaspTop10_2025": "A01",
+      "mappingStatus": "draft",
+      "references": [
+        "S8"
+      ],
+      "proofTypes": [
+        "structural",
+        "canary-read"
+      ],
+      "status": "not built"
+    },
+    {
+      "id": "SP-07",
+      "family": "B",
+      "title": "Row-level security on, but the policy allows everyone",
+      "whyRulesMissIt": "The application code is correct. The hole is in a policy file or a platform setting that no test exercises as an anonymous user.",
+      "lanes": [
+        {
+          "lane": 0,
+          "impact": "read-only",
+          "maxRequestsPerSubject": 0
+        },
+        {
+          "lane": 1,
+          "impact": "canary-write",
+          "maxRequestsPerSubject": 200
+        },
+        {
+          "lane": 2,
+          "impact": "canary-write",
+          "maxRequestsPerSubject": 20
+        }
+      ],
+      "evidence": "B",
+      "cwe": [
+        "CWE-863"
+      ],
+      "owaspTop10_2025": "A01",
+      "mappingStatus": "draft",
+      "references": [
+        "S8"
+      ],
+      "proofTypes": [
+        "structural",
+        "canary-read",
+        "canary-write"
+      ],
+      "status": "not built"
+    },
+    {
+      "id": "SP-08",
+      "family": "B",
+      "title": "Privileged database key reachable from client code",
+      "whyRulesMissIt": "The application code is correct. The hole is in a policy file or a platform setting that no test exercises as an anonymous user.",
+      "lanes": [
+        {
+          "lane": 0,
+          "impact": "read-only",
+          "maxRequestsPerSubject": 0
+        },
+        {
+          "lane": 2,
+          "impact": "read-only",
+          "maxRequestsPerSubject": 20
+        }
+      ],
+      "evidence": "B",
+      "cwe": [
+        "CWE-798"
+      ],
+      "owaspTop10_2025": "A07",
+      "mappingStatus": "draft",
+      "references": [
+        "S8"
+      ],
+      "proofTypes": [
+        "observation"
+      ],
+      "status": "not built"
+    },
+    {
+      "id": "SP-09",
+      "family": "B",
+      "title": "Open storage bucket or open database rules",
+      "whyRulesMissIt": "The application code is correct. The hole is in a policy file or a platform setting that no test exercises as an anonymous user.",
+      "lanes": [
+        {
+          "lane": 0,
+          "impact": "read-only",
+          "maxRequestsPerSubject": 0
+        },
+        {
+          "lane": 2,
+          "impact": "canary-write",
+          "maxRequestsPerSubject": 20
+        }
+      ],
+      "evidence": "C",
+      "cwe": [
+        "CWE-732"
+      ],
+      "owaspTop10_2025": "A02",
+      "mappingStatus": "draft",
+      "references": [
+        "S8"
+      ],
+      "proofTypes": [
+        "canary-read",
+        "observation"
+      ],
+      "status": "not built"
+    },
+    {
+      "id": "SP-10",
+      "family": "B",
+      "title": "Query without a tenant filter",
+      "whyRulesMissIt": "The application code is correct. The hole is in a policy file or a platform setting that no test exercises as an anonymous user.",
+      "lanes": [
+        {
+          "lane": 0,
+          "impact": "read-only",
+          "maxRequestsPerSubject": 0
+        },
+        {
+          "lane": 1,
+          "impact": "canary-write",
+          "maxRequestsPerSubject": 200
+        }
+      ],
+      "evidence": "C",
+      "cwe": [
+        "CWE-639"
+      ],
+      "owaspTop10_2025": "A01",
+      "mappingStatus": "draft",
+      "references": [
+        "S8"
+      ],
+      "proofTypes": [
+        "structural",
+        "canary-read"
+      ],
+      "status": "not built"
+    },
+    {
+      "id": "SP-11",
+      "family": "C",
+      "title": "Token not properly verified, or signed with a weak secret",
+      "whyRulesMissIt": "Login works and the tests log in successfully. Nobody tests what a token can do after logout, or how a reset token is made.",
+      "lanes": [
+        {
+          "lane": 0,
+          "impact": "read-only",
+          "maxRequestsPerSubject": 0
+        },
+        {
+          "lane": 1,
+          "impact": "canary-write",
+          "maxRequestsPerSubject": 200
+        }
+      ],
+      "evidence": "B",
+      "cwe": [
+        "CWE-347"
+      ],
+      "owaspTop10_2025": "A04",
+      "mappingStatus": "draft",
+      "references": [],
+      "proofTypes": [
+        "canary-read"
+      ],
+      "status": "not built"
+    },
+    {
+      "id": "SP-12",
+      "family": "C",
+      "title": "Tokens that cannot be revoked or never expire",
+      "whyRulesMissIt": "Login works and the tests log in successfully. Nobody tests what a token can do after logout, or how a reset token is made.",
+      "lanes": [
+        {
+          "lane": 0,
+          "impact": "read-only",
+          "maxRequestsPerSubject": 0
+        },
+        {
+          "lane": 1,
+          "impact": "canary-write",
+          "maxRequestsPerSubject": 200
+        }
+      ],
+      "evidence": "B",
+      "cwe": [
+        "CWE-613"
+      ],
+      "owaspTop10_2025": "A07",
+      "mappingStatus": "draft",
+      "references": [],
+      "proofTypes": [
+        "canary-read"
+      ],
+      "status": "not built"
+    },
+    {
+      "id": "SP-13",
+      "family": "C",
+      "title": "Predictable reset tokens and identifiers",
+      "whyRulesMissIt": "Login works and the tests log in successfully. Nobody tests what a token can do after logout, or how a reset token is made.",
+      "lanes": [
+        {
+          "lane": 0,
+          "impact": "read-only",
+          "maxRequestsPerSubject": 0
+        },
+        {
+          "lane": 1,
+          "impact": "canary-write",
+          "maxRequestsPerSubject": 200
+        }
+      ],
+      "evidence": "C",
+      "cwe": [
+        "CWE-338"
+      ],
+      "owaspTop10_2025": "A04",
+      "mappingStatus": "draft",
+      "references": [],
+      "proofTypes": [
+        "observation"
+      ],
+      "status": "not built"
+    },
+    {
+      "id": "SP-14",
+      "family": "C",
+      "title": "Weak password storage and misuse of cryptography",
+      "whyRulesMissIt": "Login works and the tests log in successfully. Nobody tests what a token can do after logout, or how a reset token is made.",
+      "lanes": [
+        {
+          "lane": 0,
+          "impact": "read-only",
+          "maxRequestsPerSubject": 0
+        }
+      ],
+      "evidence": "B",
+      "cwe": [
+        "CWE-916"
+      ],
+      "owaspTop10_2025": "A04",
+      "mappingStatus": "draft",
+      "references": [],
+      "proofTypes": [
+        "structural"
+      ],
+      "status": "not built"
+    },
+    {
+      "id": "SP-15",
+      "family": "C",
+      "title": "Missing CSRF or OAuth state protection, open redirect",
+      "whyRulesMissIt": "Login works and the tests log in successfully. Nobody tests what a token can do after logout, or how a reset token is made.",
+      "lanes": [
+        {
+          "lane": 0,
+          "impact": "read-only",
+          "maxRequestsPerSubject": 0
+        },
+        {
+          "lane": 1,
+          "impact": "canary-write",
+          "maxRequestsPerSubject": 200
+        },
+        {
+          "lane": 2,
+          "impact": "read-only",
+          "maxRequestsPerSubject": 20
+        }
+      ],
+      "evidence": "C",
+      "cwe": [
+        "CWE-352"
+      ],
+      "owaspTop10_2025": "A01",
+      "mappingStatus": "draft",
+      "references": [],
+      "proofTypes": [
+        "structural",
+        "canary-write",
+        "observation"
+      ],
+      "status": "not built"
+    },
+    {
+      "id": "SP-16",
+      "family": "D",
+      "title": "Secret in source or in git history",
+      "whyRulesMissIt": "In most pipelines configuration is not typed, not unit tested, and skimmed in review.",
+      "lanes": [
+        {
+          "lane": 0,
+          "impact": "read-only",
+          "maxRequestsPerSubject": 0
+        }
+      ],
+      "evidence": "A",
+      "cwe": [
+        "CWE-798"
+      ],
+      "owaspTop10_2025": "A07",
+      "mappingStatus": "draft",
+      "references": [],
+      "proofTypes": [],
+      "status": "built"
+    },
+    {
+      "id": "SP-17",
+      "family": "D",
+      "title": "Secret shipped to the browser",
+      "whyRulesMissIt": "In most pipelines configuration is not typed, not unit tested, and skimmed in review.",
+      "lanes": [
+        {
+          "lane": 0,
+          "impact": "read-only",
+          "maxRequestsPerSubject": 0
+        },
+        {
+          "lane": 2,
+          "impact": "read-only",
+          "maxRequestsPerSubject": 20
+        }
+      ],
+      "evidence": "B",
+      "cwe": [
+        "CWE-200"
+      ],
+      "owaspTop10_2025": "A02",
+      "mappingStatus": "draft",
+      "references": [],
+      "proofTypes": [
+        "observation"
+      ],
+      "status": "not built"
+    },
+    {
+      "id": "SP-18",
+      "family": "D",
+      "title": "Development defaults left on in production",
+      "whyRulesMissIt": "In most pipelines configuration is not typed, not unit tested, and skimmed in review.",
+      "lanes": [
+        {
+          "lane": 0,
+          "impact": "read-only",
+          "maxRequestsPerSubject": 0
+        },
+        {
+          "lane": 2,
+          "impact": "read-only",
+          "maxRequestsPerSubject": 20
+        }
+      ],
+      "evidence": "C",
+      "cwe": [
+        "CWE-489"
+      ],
+      "owaspTop10_2025": "A02",
+      "mappingStatus": "draft",
+      "references": [],
+      "proofTypes": [
+        "observation"
+      ],
+      "status": "not built"
+    },
+    {
+      "id": "SP-19",
+      "family": "D",
+      "title": "Permissive CORS combined with credentials",
+      "whyRulesMissIt": "In most pipelines configuration is not typed, not unit tested, and skimmed in review.",
+      "lanes": [
+        {
+          "lane": 0,
+          "impact": "read-only",
+          "maxRequestsPerSubject": 0
+        },
+        {
+          "lane": 2,
+          "impact": "read-only",
+          "maxRequestsPerSubject": 20
+        }
+      ],
+      "evidence": "C",
+      "cwe": [
+        "CWE-942"
+      ],
+      "owaspTop10_2025": "A02",
+      "mappingStatus": "draft",
+      "references": [],
+      "proofTypes": [
+        "observation"
+      ],
+      "status": "not built"
+    },
+    {
+      "id": "SP-20",
+      "family": "D",
+      "title": "Missing security headers and cookie flags",
+      "whyRulesMissIt": "In most pipelines configuration is not typed, not unit tested, and skimmed in review.",
+      "lanes": [
+        {
+          "lane": 0,
+          "impact": "read-only",
+          "maxRequestsPerSubject": 0
+        },
+        {
+          "lane": 2,
+          "impact": "read-only",
+          "maxRequestsPerSubject": 20
+        }
+      ],
+      "evidence": "C",
+      "cwe": [
+        "CWE-693"
+      ],
+      "owaspTop10_2025": "A02",
+      "mappingStatus": "draft",
+      "references": [],
+      "proofTypes": [
+        "observation"
+      ],
+      "status": "not built"
+    },
+    {
+      "id": "SP-21",
+      "family": "E",
+      "title": "Cross-site scripting",
+      "whyRulesMissIt": "These are the classic flaws. Agents still produce them at high rates, because the unsafe form is the shortest form that works.",
+      "lanes": [
+        {
+          "lane": 0,
+          "impact": "read-only",
+          "maxRequestsPerSubject": 0
+        },
+        {
+          "lane": 1,
+          "impact": "canary-write",
+          "maxRequestsPerSubject": 200
+        }
+      ],
+      "evidence": "A",
+      "cwe": [
+        "CWE-79"
+      ],
+      "owaspTop10_2025": "A05",
+      "mappingStatus": "draft",
+      "references": [
+        "S1"
+      ],
+      "proofTypes": [
+        "structural",
+        "observation"
+      ],
+      "status": "not built"
+    },
+    {
+      "id": "SP-22",
+      "family": "E",
+      "title": "Log injection, secrets in logs, no security logging",
+      "whyRulesMissIt": "These are the classic flaws. Agents still produce them at high rates, because the unsafe form is the shortest form that works.",
+      "lanes": [
+        {
+          "lane": 0,
+          "impact": "read-only",
+          "maxRequestsPerSubject": 0
+        },
+        {
+          "lane": 1,
+          "impact": "canary-write",
+          "maxRequestsPerSubject": 200
+        }
+      ],
+      "evidence": "B",
+      "cwe": [
+        "CWE-117"
+      ],
+      "owaspTop10_2025": "A09",
+      "mappingStatus": "draft",
+      "references": [
+        "S1"
+      ],
+      "proofTypes": [
+        "observation"
+      ],
+      "status": "not built"
+    },
+    {
+      "id": "SP-23",
+      "family": "E",
+      "title": "SQL or NoSQL injection through raw-query escape hatches",
+      "whyRulesMissIt": "These are the classic flaws. Agents still produce them at high rates, because the unsafe form is the shortest form that works.",
+      "lanes": [
+        {
+          "lane": 0,
+          "impact": "read-only",
+          "maxRequestsPerSubject": 0
+        },
+        {
+          "lane": 1,
+          "impact": "canary-write",
+          "maxRequestsPerSubject": 200
+        }
+      ],
+      "evidence": "B",
+      "cwe": [
+        "CWE-89"
+      ],
+      "owaspTop10_2025": "A05",
+      "mappingStatus": "draft",
+      "references": [
+        "S1"
+      ],
+      "proofTypes": [
+        "structural",
+        "canary-read"
+      ],
+      "status": "not built"
+    },
+    {
+      "id": "SP-24",
+      "family": "E",
+      "title": "Code-execution sinks: shell, eval, unsafe deserialization",
+      "whyRulesMissIt": "These are the classic flaws. Agents still produce them at high rates, because the unsafe form is the shortest form that works.",
+      "lanes": [
+        {
+          "lane": 0,
+          "impact": "read-only",
+          "maxRequestsPerSubject": 0
+        },
+        {
+          "lane": 1,
+          "impact": "canary-write",
+          "maxRequestsPerSubject": 200
+        }
+      ],
+      "evidence": "B",
+      "cwe": [
+        "CWE-78"
+      ],
+      "owaspTop10_2025": "A05",
+      "mappingStatus": "draft",
+      "references": [
+        "S1"
+      ],
+      "proofTypes": [
+        "structural",
+        "observation"
+      ],
+      "status": "not built"
+    },
+    {
+      "id": "SP-25",
+      "family": "E",
+      "title": "Path traversal and unrestricted upload",
+      "whyRulesMissIt": "These are the classic flaws. Agents still produce them at high rates, because the unsafe form is the shortest form that works.",
+      "lanes": [
+        {
+          "lane": 0,
+          "impact": "read-only",
+          "maxRequestsPerSubject": 0
+        },
+        {
+          "lane": 1,
+          "impact": "canary-write",
+          "maxRequestsPerSubject": 200
+        }
+      ],
+      "evidence": "C",
+      "cwe": [
+        "CWE-22"
+      ],
+      "owaspTop10_2025": "A01",
+      "mappingStatus": "draft",
+      "references": [
+        "S1"
+      ],
+      "proofTypes": [
+        "structural",
+        "canary-read"
+      ],
+      "status": "not built"
+    },
+    {
+      "id": "SP-26",
+      "family": "F",
+      "title": "Server-side request forgery",
+      "whyRulesMissIt": "The types say the input is well formed. Types disappear at runtime, and the official client is not the only caller.",
+      "lanes": [
+        {
+          "lane": 0,
+          "impact": "read-only",
+          "maxRequestsPerSubject": 0
+        },
+        {
+          "lane": 1,
+          "impact": "canary-write",
+          "maxRequestsPerSubject": 200
+        }
+      ],
+      "evidence": "C",
+      "cwe": [
+        "CWE-918"
+      ],
+      "owaspTop10_2025": "A01",
+      "mappingStatus": "draft",
+      "references": [],
+      "proofTypes": [
+        "structural",
+        "observation"
+      ],
+      "status": "not built"
+    },
+    {
+      "id": "SP-27",
+      "family": "F",
+      "title": "Webhook accepted without a signature check",
+      "whyRulesMissIt": "The types say the input is well formed. Types disappear at runtime, and the official client is not the only caller.",
+      "lanes": [
+        {
+          "lane": 0,
+          "impact": "read-only",
+          "maxRequestsPerSubject": 0
+        },
+        {
+          "lane": 1,
+          "impact": "canary-write",
+          "maxRequestsPerSubject": 200
+        }
+      ],
+      "evidence": "C",
+      "cwe": [
+        "CWE-345"
+      ],
+      "owaspTop10_2025": "A08",
+      "mappingStatus": "draft",
+      "references": [],
+      "proofTypes": [
+        "structural",
+        "canary-write"
+      ],
+      "status": "not built"
+    },
+    {
+      "id": "SP-28",
+      "family": "F",
+      "title": "Server trusts values the client computed",
+      "whyRulesMissIt": "The types say the input is well formed. Types disappear at runtime, and the official client is not the only caller.",
+      "lanes": [
+        {
+          "lane": 0,
+          "impact": "read-only",
+          "maxRequestsPerSubject": 0
+        },
+        {
+          "lane": 1,
+          "impact": "canary-write",
+          "maxRequestsPerSubject": 200
+        }
+      ],
+      "evidence": "C",
+      "cwe": [
+        "CWE-472"
+      ],
+      "owaspTop10_2025": "A06",
+      "mappingStatus": "draft",
+      "references": [],
+      "proofTypes": [
+        "canary-write"
+      ],
+      "status": "not built"
+    },
+    {
+      "id": "SP-29",
+      "family": "F",
+      "title": "Types checked at compile time only, no validation at runtime",
+      "whyRulesMissIt": "The types say the input is well formed. Types disappear at runtime, and the official client is not the only caller.",
+      "lanes": [
+        {
+          "lane": 0,
+          "impact": "read-only",
+          "maxRequestsPerSubject": 0
+        },
+        {
+          "lane": 1,
+          "impact": "canary-write",
+          "maxRequestsPerSubject": 200
+        }
+      ],
+      "evidence": "B",
+      "cwe": [
+        "CWE-20"
+      ],
+      "owaspTop10_2025": "A05",
+      "mappingStatus": "draft",
+      "references": [],
+      "proofTypes": [
+        "structural",
+        "observation"
+      ],
+      "status": "not built"
+    },
+    {
+      "id": "SP-30",
+      "family": "F",
+      "title": "Privileged fields writable by the caller, or returned to the caller",
+      "whyRulesMissIt": "The types say the input is well formed. Types disappear at runtime, and the official client is not the only caller.",
+      "lanes": [
+        {
+          "lane": 0,
+          "impact": "read-only",
+          "maxRequestsPerSubject": 0
+        },
+        {
+          "lane": 1,
+          "impact": "canary-write",
+          "maxRequestsPerSubject": 200
+        }
+      ],
+      "evidence": "C",
+      "cwe": [
+        "CWE-915"
+      ],
+      "owaspTop10_2025": "A01",
+      "mappingStatus": "draft",
+      "references": [],
+      "proofTypes": [
+        "canary-read",
+        "canary-write"
+      ],
+      "status": "not built"
+    },
+    {
+      "id": "SP-31",
+      "family": "G",
+      "title": "No brute-force limit on login and reset",
+      "whyRulesMissIt": "Functional tests send one small, valid request at a time. Abuse sends many, large or simultaneous ones.",
+      "lanes": [
+        {
+          "lane": 0,
+          "impact": "read-only",
+          "maxRequestsPerSubject": 0
+        },
+        {
+          "lane": 1,
+          "impact": "intrusive",
+          "maxRequestsPerSubject": 200
+        }
+      ],
+      "evidence": "A",
+      "cwe": [
+        "CWE-307"
+      ],
+      "owaspTop10_2025": "A07",
+      "mappingStatus": "draft",
+      "references": [],
+      "proofTypes": [
+        "structural",
+        "observation"
+      ],
+      "status": "not built"
+    },
+    {
+      "id": "SP-32",
+      "family": "G",
+      "title": "No quota on costly operations",
+      "whyRulesMissIt": "Functional tests send one small, valid request at a time. Abuse sends many, large or simultaneous ones.",
+      "lanes": [
+        {
+          "lane": 0,
+          "impact": "read-only",
+          "maxRequestsPerSubject": 0
+        },
+        {
+          "lane": 1,
+          "impact": "intrusive",
+          "maxRequestsPerSubject": 200
+        }
+      ],
+      "evidence": "B",
+      "cwe": [
+        "CWE-770"
+      ],
+      "owaspTop10_2025": "A06",
+      "mappingStatus": "draft",
+      "references": [],
+      "proofTypes": [
+        "structural",
+        "observation"
+      ],
+      "status": "not built"
+    },
+    {
+      "id": "SP-33",
+      "family": "G",
+      "title": "Unbounded inputs",
+      "whyRulesMissIt": "Functional tests send one small, valid request at a time. Abuse sends many, large or simultaneous ones.",
+      "lanes": [
+        {
+          "lane": 0,
+          "impact": "read-only",
+          "maxRequestsPerSubject": 0
+        },
+        {
+          "lane": 1,
+          "impact": "intrusive",
+          "maxRequestsPerSubject": 200
+        }
+      ],
+      "evidence": "B",
+      "cwe": [
+        "CWE-400"
+      ],
+      "owaspTop10_2025": "A06",
+      "mappingStatus": "draft",
+      "references": [],
+      "proofTypes": [
+        "observation"
+      ],
+      "status": "not built"
+    },
+    {
+      "id": "SP-34",
+      "family": "G",
+      "title": "Errors that fail open",
+      "whyRulesMissIt": "Functional tests send one small, valid request at a time. Abuse sends many, large or simultaneous ones.",
+      "lanes": [
+        {
+          "lane": 0,
+          "impact": "read-only",
+          "maxRequestsPerSubject": 0
+        },
+        {
+          "lane": 1,
+          "impact": "intrusive",
+          "maxRequestsPerSubject": 200
+        }
+      ],
+      "evidence": "C",
+      "cwe": [
+        "CWE-636"
+      ],
+      "owaspTop10_2025": "A10",
+      "mappingStatus": "draft",
+      "references": [],
+      "proofTypes": [
+        "canary-read"
+      ],
+      "status": "not built"
+    },
+    {
+      "id": "SP-35",
+      "family": "G",
+      "title": "Race conditions on state changes",
+      "whyRulesMissIt": "Functional tests send one small, valid request at a time. Abuse sends many, large or simultaneous ones.",
+      "lanes": [
+        {
+          "lane": 1,
+          "impact": "intrusive",
+          "maxRequestsPerSubject": 200
+        }
+      ],
+      "evidence": "C",
+      "cwe": [
+        "CWE-362"
+      ],
+      "owaspTop10_2025": "A06",
+      "mappingStatus": "draft",
+      "references": [],
+      "proofTypes": [
+        "canary-write"
+      ],
+      "status": "not built"
+    },
+    {
+      "id": "SP-36",
+      "family": "H",
+      "title": "Hallucinated or look-alike package",
+      "whyRulesMissIt": "The build is green because the package installed. Whether it is the right package, or a safe version, is not what the build checks.",
+      "lanes": [
+        {
+          "lane": 0,
+          "impact": "read-only",
+          "maxRequestsPerSubject": 0
+        }
+      ],
+      "evidence": "A",
+      "cwe": [
+        "CWE-1357"
+      ],
+      "owaspTop10_2025": "A03",
+      "mappingStatus": "draft",
+      "references": [
+        "S9"
+      ],
+      "proofTypes": [],
+      "status": "not built"
+    },
+    {
+      "id": "SP-37",
+      "family": "H",
+      "title": "Known-exploited dependency that the code can reach",
+      "whyRulesMissIt": "The build is green because the package installed. Whether it is the right package, or a safe version, is not what the build checks.",
+      "lanes": [
+        {
+          "lane": 0,
+          "impact": "read-only",
+          "maxRequestsPerSubject": 0
+        }
+      ],
+      "evidence": "B",
+      "cwe": [
+        "CWE-1395"
+      ],
+      "owaspTop10_2025": "A03",
+      "mappingStatus": "draft",
+      "references": [
+        "S9"
+      ],
+      "proofTypes": [],
+      "status": "not built"
+    },
+    {
+      "id": "SP-38",
+      "family": "H",
+      "title": "Unpinned dependencies and install scripts",
+      "whyRulesMissIt": "The build is green because the package installed. Whether it is the right package, or a safe version, is not what the build checks.",
+      "lanes": [
+        {
+          "lane": 0,
+          "impact": "read-only",
+          "maxRequestsPerSubject": 0
+        }
+      ],
+      "evidence": "C",
+      "cwe": [
+        "CWE-829"
+      ],
+      "owaspTop10_2025": "A03",
+      "mappingStatus": "draft",
+      "references": [
+        "S9"
+      ],
+      "proofTypes": [],
+      "status": "not built"
+    },
+    {
+      "id": "SP-39",
+      "family": "H",
+      "title": "Weak settings in pipeline workflows",
+      "whyRulesMissIt": "The build is green because the package installed. Whether it is the right package, or a safe version, is not what the build checks.",
+      "lanes": [
+        {
+          "lane": 0,
+          "impact": "read-only",
+          "maxRequestsPerSubject": 0
+        }
+      ],
+      "evidence": "C",
+      "cwe": [
+        "CWE-829"
+      ],
+      "owaspTop10_2025": "A03",
+      "mappingStatus": "draft",
+      "references": [
+        "S9"
+      ],
+      "proofTypes": [],
+      "status": "not built"
+    },
+    {
+      "id": "SP-40",
+      "family": "H",
+      "title": "Unsafe container and infrastructure defaults",
+      "whyRulesMissIt": "The build is green because the package installed. Whether it is the right package, or a safe version, is not what the build checks.",
+      "lanes": [
+        {
+          "lane": 0,
+          "impact": "read-only",
+          "maxRequestsPerSubject": 0
+        }
+      ],
+      "evidence": "C",
+      "cwe": [
+        "CWE-250"
+      ],
+      "owaspTop10_2025": "A02",
+      "mappingStatus": "draft",
+      "references": [
+        "S9"
+      ],
+      "proofTypes": [],
+      "status": "not built"
+    },
+    {
+      "id": "SP-41",
+      "family": "I",
+      "title": "Verification switched off and left off",
+      "whyRulesMissIt": "An agent that is blocked removes the obstacle. It turns off a check, skips a test or adds a bypass. The task succeeds and the shortcut stays in the repository.",
+      "lanes": [
+        {
+          "lane": 0,
+          "impact": "read-only",
+          "maxRequestsPerSubject": 0
+        }
+      ],
+      "evidence": "B",
+      "cwe": [
+        "CWE-295"
+      ],
+      "owaspTop10_2025": "A04",
+      "mappingStatus": "draft",
+      "references": [
+        "S7"
+      ],
+      "proofTypes": [],
+      "status": "built"
+    },
+    {
+      "id": "SP-42",
+      "family": "I",
+      "title": "Quality gates that cannot fail",
+      "whyRulesMissIt": "An agent that is blocked removes the obstacle. It turns off a check, skips a test or adds a bypass. The task succeeds and the shortcut stays in the repository.",
+      "lanes": [
+        {
+          "lane": 0,
+          "impact": "read-only",
+          "maxRequestsPerSubject": 0
+        }
+      ],
+      "evidence": "C",
+      "cwe": [
+        "CWE-693"
+      ],
+      "owaspTop10_2025": "A08",
+      "mappingStatus": "draft",
+      "references": [
+        "S7"
+      ],
+      "proofTypes": [],
+      "status": "built"
+    },
+    {
+      "id": "SP-43",
+      "family": "I",
+      "title": "Test or debug backdoors reachable in production",
+      "whyRulesMissIt": "An agent that is blocked removes the obstacle. It turns off a check, skips a test or adds a bypass. The task succeeds and the shortcut stays in the repository.",
+      "lanes": [
+        {
+          "lane": 0,
+          "impact": "read-only",
+          "maxRequestsPerSubject": 0
+        },
+        {
+          "lane": 1,
+          "impact": "read-only",
+          "maxRequestsPerSubject": 200
+        }
+      ],
+      "evidence": "C",
+      "cwe": [
+        "CWE-489"
+      ],
+      "owaspTop10_2025": "A02",
+      "mappingStatus": "draft",
+      "references": [
+        "S7"
+      ],
+      "proofTypes": [
+        "observation"
+      ],
+      "status": "not built"
+    },
+    {
+      "id": "SP-44",
+      "family": "I",
+      "title": "Placeholder security that always says yes",
+      "whyRulesMissIt": "An agent that is blocked removes the obstacle. It turns off a check, skips a test or adds a bypass. The task succeeds and the shortcut stays in the repository.",
+      "lanes": [
+        {
+          "lane": 0,
+          "impact": "read-only",
+          "maxRequestsPerSubject": 0
+        },
+        {
+          "lane": 1,
+          "impact": "intrusive",
+          "maxRequestsPerSubject": 200
+        }
+      ],
+      "evidence": "C",
+      "cwe": [
+        "CWE-358"
+      ],
+      "owaspTop10_2025": "A06",
+      "mappingStatus": "draft",
+      "references": [
+        "S7"
+      ],
+      "proofTypes": [
+        "observation"
+      ],
+      "status": "not built"
+    },
+    {
+      "id": "SP-45",
+      "family": "I",
+      "title": "Secrets or hidden instructions in agent configuration files",
+      "whyRulesMissIt": "An agent that is blocked removes the obstacle. It turns off a check, skips a test or adds a bypass. The task succeeds and the shortcut stays in the repository.",
+      "lanes": [
+        {
+          "lane": 0,
+          "impact": "read-only",
+          "maxRequestsPerSubject": 0
+        }
+      ],
+      "evidence": "C",
+      "cwe": [
+        "CWE-798"
+      ],
+      "owaspTop10_2025": "A03",
+      "mappingStatus": "draft",
+      "references": [
+        "S7"
+      ],
+      "proofTypes": [],
+      "status": "not built"
+    },
+    {
+      "id": "SP-46",
+      "family": "J",
+      "title": "Model output sent to a dangerous sink",
+      "whyRulesMissIt": "The features are new and the frameworks are young. No lint rule or review habit covers them yet.",
+      "lanes": [
+        {
+          "lane": 0,
+          "impact": "read-only",
+          "maxRequestsPerSubject": 0
+        },
+        {
+          "lane": 1,
+          "impact": "canary-write",
+          "maxRequestsPerSubject": 200
+        }
+      ],
+      "evidence": "C",
+      "cwe": [
+        "CWE-94"
+      ],
+      "owaspTop10_2025": "A05",
+      "mappingStatus": "draft",
+      "references": [
+        "S19"
+      ],
+      "proofTypes": [
+        "structural",
+        "observation"
+      ],
+      "status": "not built"
+    },
+    {
+      "id": "SP-47",
+      "family": "J",
+      "title": "Untrusted content driving tools that have side effects",
+      "whyRulesMissIt": "The features are new and the frameworks are young. No lint rule or review habit covers them yet.",
+      "lanes": [
+        {
+          "lane": 0,
+          "impact": "read-only",
+          "maxRequestsPerSubject": 0
+        },
+        {
+          "lane": 1,
+          "impact": "canary-write",
+          "maxRequestsPerSubject": 200
+        }
+      ],
+      "evidence": "B",
+      "cwe": [
+        "CWE-1427"
+      ],
+      "owaspTop10_2025": "A06",
+      "mappingStatus": "draft",
+      "references": [
+        "S19"
+      ],
+      "proofTypes": [
+        "structural",
+        "canary-write"
+      ],
+      "status": "not built"
+    },
+    {
+      "id": "SP-48",
+      "family": "J",
+      "title": "MCP server or tool endpoint without authentication",
+      "whyRulesMissIt": "The features are new and the frameworks are young. No lint rule or review habit covers them yet.",
+      "lanes": [
+        {
+          "lane": 0,
+          "impact": "read-only",
+          "maxRequestsPerSubject": 0
+        },
+        {
+          "lane": 1,
+          "impact": "canary-write",
+          "maxRequestsPerSubject": 200
+        },
+        {
+          "lane": 2,
+          "impact": "read-only",
+          "maxRequestsPerSubject": 20
+        }
+      ],
+      "evidence": "C",
+      "cwe": [
+        "CWE-306"
+      ],
+      "owaspTop10_2025": "A07",
+      "mappingStatus": "draft",
+      "references": [
+        "S19"
+      ],
+      "proofTypes": [
+        "structural",
+        "observation"
+      ],
+      "status": "not built"
+    },
+    {
+      "id": "SP-49",
+      "family": "J",
+      "title": "Model key or system prompt exposed to the client",
+      "whyRulesMissIt": "The features are new and the frameworks are young. No lint rule or review habit covers them yet.",
+      "lanes": [
+        {
+          "lane": 0,
+          "impact": "read-only",
+          "maxRequestsPerSubject": 0
+        },
+        {
+          "lane": 2,
+          "impact": "read-only",
+          "maxRequestsPerSubject": 20
+        }
+      ],
+      "evidence": "C",
+      "cwe": [
+        "CWE-200"
+      ],
+      "owaspTop10_2025": "A02",
+      "mappingStatus": "draft",
+      "references": [
+        "S19"
+      ],
+      "proofTypes": [
+        "observation"
+      ],
+      "status": "not built"
+    },
+    {
+      "id": "SP-50",
+      "family": "J",
+      "title": "Retrieval store without per-user isolation",
+      "whyRulesMissIt": "The features are new and the frameworks are young. No lint rule or review habit covers them yet.",
+      "lanes": [
+        {
+          "lane": 0,
+          "impact": "read-only",
+          "maxRequestsPerSubject": 0
+        },
+        {
+          "lane": 1,
+          "impact": "canary-write",
+          "maxRequestsPerSubject": 200
+        }
+      ],
+      "evidence": "C",
+      "cwe": [
+        "CWE-639"
+      ],
+      "owaspTop10_2025": "A01",
+      "mappingStatus": "draft",
+      "references": [
+        "S19"
+      ],
+      "proofTypes": [
+        "structural",
+        "canary-read"
+      ],
+      "status": "not built"
+    }
+  ]
+}

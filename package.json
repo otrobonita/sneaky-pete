@@ -1,0 +1,26 @@
+{
+  "name": "sneaky-pete",
+  "version": "0.1.0",
+  "description": "A deterministic pen-test for the breaches AI coding agents leave in code that passes every check.",
+  "private": true,
+  "license": "MIT",
+  "type": "module",
+  "engines": {
+    "node": ">=22"
+  },
+  "bin": {
+    "sneaky-pete": "dist/src/surfaces/bin.js"
+  },
+  "scripts": {
+    "clean": "node -e \"require('node:fs').rmSync('dist', { recursive: true, force: true })\"",
+    "typecheck": "tsc --noEmit -p tsconfig.json",
+    "build": "npm run clean && tsc -p tsconfig.json",
+    "test": "node --test \"dist/tests/**/*.test.js\"",
+    "compliance:check": "node dist/src/surfaces/bin.js compliance",
+    "verify": "npm run typecheck && npm run build && npm run test && npm run compliance:check"
+  },
+  "devDependencies": {
+    "@types/node": "22.20.8",
+    "typescript": "7.1.2"
+  }
+}
