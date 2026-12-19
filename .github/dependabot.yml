@@ -4,6 +4,11 @@ updates:
     directory: /
     schedule:
       interval: weekly
+    ignore:
+      # Pete promises Node.js 22 or later. Type definitions for a newer Node.js would let
+      # the type check accept calls that Node.js 22 does not have.
+      - dependency-name: '@types/node'
+        update-types: ['version-update:semver-major']
   - package-ecosystem: github-actions
     directory: /
     schedule:

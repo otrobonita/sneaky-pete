@@ -21,7 +21,7 @@
     "example:check": "node scripts/check-readme-example.mjs"
   },
   "devDependencies": {
-    "@types/node": "26.6.12",
+    "@types/node": "22.20.8",
     "typescript": "7.1.2"
   }
 }
