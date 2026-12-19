@@ -22,6 +22,7 @@
 - [CONTINUE.md](./CONTINUE.md) — The handover note: what is done, what comes next, and what is waiting on a decision.
 - [AGENTS.md](./AGENTS.md) — The working rules for coding agents and contributors: commands, project rules, safety, and how commits and pull requests are made.
 - [LICENSE.md](./LICENSE.md) and [LEGAL.md](./LEGAL.md) — The MIT License, and a notice on what the license leaves to you: permission to test, the law where you are, and what a report is and is not.
+- [SECURITY.md](./SECURITY.md) — How to report a flaw in Sneaky Pete itself, privately.
 - [docs/baseline-references-benchmark.md](./docs/baseline-references-benchmark.md) — The origin document (Swedish): the idea of an accessible baseline pen-test, the legal questions to investigate, and the reference tools Sneaky Pete is compared against.
 - [docs/the-triggers.md](./docs/the-triggers.md) — Research on tying pen tests to deploys and environment events instead of the calendar, and on making the start of a test a one-time cost. Company, product and publication names are replaced with neutral descriptions.
 - [docs/naming-history.md](./docs/naming-history.md) — How the name came about, the candidate names, the results of checking five of them, and the decision for Sneaky Pete (the project's working name was Penny). The companies and products that a candidate name collides with are described, not named.
@@ -201,6 +202,7 @@ Today:
 Sneaky Pete/
   README.md  VISION.md  VERIFICATION.md  CONTINUE.md
   LICENSE.md  LEGAL.md           the MIT License, and a notice on permission and local law
+  SECURITY.md                    how to report a flaw in Sneaky Pete itself
   docs/                          the origin document and four research reports
   docs/assets/logo.jpg           the logo, a temporary one
   specs/sneaky-pete-spec.md      the technical specification

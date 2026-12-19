@@ -1,13 +1,13 @@
 # CONTINUE — Session Handover State
 
-## Where It Stands (2026-12-19)
+## Where It Stands (2026-12-20)
 
 **The foundation (`v0.1`) is built.** `npm run verify` passes with 309 tests and a compliance check of 15 rules. `SP-ACC-001` and `SP-ACC-002` are `checked`, and the other 21 bars are `not built`.
 
 - **What runs.** A lane 0 scan reads a folder, runs the checks for `SP-16`, `SP-41` and `SP-42`, and writes a report that is the same, byte for byte, for the same files, seed and time. The [README.md](./README.md) lists the commands and shows a run.
 - **What does not exist.** The other 47 checks, the security property graph, lane 1 and lane 2, the scope gate apart from the stop file, the HTTP gateway and the MCP adapter. The table in section 1.2 of the specification has the details.
-- **Git.** The repository is public on GitHub, on the branch `main`. There is no tag and no release. `dist/`, `node_modules/` and `.private/` are ignored.
-- **Where it ran.** On one machine, with Windows 11 and Node.js 24.14.1. Node.js 22, Linux and macOS have not been tried.
+- **Git.** The repository is public on GitHub, on the branch `main`. There is no tag and no release. `dist/`, `node_modules/` and `.private/` are ignored. Changes go through pull requests, which the owner merges, and every commit is signed.
+- **Where it ran.** On the owner's machine (Windows 11, Node.js 24), and on GitHub on Linux, Windows and macOS with Node.js 22 and 24. The README example gives the same bytes on all of them.
 - **What is not verified** is listed at the end of the [verification register](./VERIFICATION.md). Read that list before you repeat a number from this repository.
 
 ## Completed
@@ -53,14 +53,23 @@
 - **What done means, in the README.** The roadmap table says in one line when each milestone is done, in words and not only by bar number.
 - **Milestone 1 in steps.** It is cut into six steps, each with a measurable result, in the order the code needs. Closing the two limits of the directory reader is a step of the same kind. The table is in the [README](./README.md), and finding 18 of the look-back trail says why.
 
+**GitHub setup (2026-12-19 and 2026-12-20):**
+
+- **Checks on every pull request**, all free for a public repository: `npm run verify` on three systems and two Node.js versions, a secret scan of the whole history, a dependency audit and CodeQL. [AGENTS.md](./AGENTS.md) lists them. `npm run verify` now also checks the README example against its size and digest.
+- **A ruleset on `main`**: pull requests only, no deletion and no force push, the nine checks required, signed commits required, and CodeQL findings of high severity block a merge. No AI review is used.
+- **Signed commits** with an SSH key, set up as in a sibling project.
+- **CodeQL findings.** Two were fixed in `src/core/ignore.ts`. One was dismissed as a false alarm, and the limit behind it is now in section 2.2 of the specification.
+- **Dependabot** proposes weekly updates. Major versions of the Node.js type definitions are ignored, to keep the promise of Node.js 22.
+- **[SECURITY.md](./SECURITY.md)**: reports go through GitHub's private vulnerability reporting. It says what counts, sets no response time, and asks reporters to wait until the advisory, or 90 days with no answer.
+- **The repository description and topics** are set.
+
 **What building it taught** is in findings 15 and 16 of the look-back trail, in section 10 of the vision. Finding 15: every convenience a scanner offers is a place to hide from it. Finding 16: a decoy is only as varied as its author, so real code finds what the twins cannot. The fixes are in the code, and the limits that remain are in sections 3.2, 4.5 and 8.5 of the specification.
 
 ## Next Up
 
-1. **Run it somewhere else.** `npm install` and `npm run verify` with Node.js 22 on Linux or macOS. Then compare the JSON report of the README example with the one from this machine: the verification register has its size and digest. The same bytes are expected, and that has not been shown.
-2. **Scan applications, and let someone else read the findings.** The first scan read libraries, and the hand that wrote the patterns read its findings. The catalog is about applications that coding agents write. A few of the owner's own repositories are the next step: read every finding, and write down each flaw that is known to be there and was not found. Lane 0 reads and nothing else.
-3. **Close the two limits of the directory reader** (section 4.5 of the specification). Read the index of the git directory, so that a tracked file is read whatever an ignore file says. Read history, so that `SP-16` finds a secret that was committed and later removed. Both without running a git program. It is the first row of the step table in the [README](./README.md), and it does not depend on Milestone 1.
-4. **Build Milestone 1, one step at a time** (`SP-ACC-003` to `SP-ACC-006`). The [README](./README.md) has the six steps and says when each is done. The generator for graph seeds 1 to 200 comes first, because `SP-ACC-003` and `SP-ACC-004` are counted on it. Then the graph and the `nextjs-supabase` adapter, defense depth, the lane 0 rules for family A and for family B, and sibling surprise last, because its bar is counted on the twins that arrive with those rules.
+1. **Scan applications, and let someone else read the findings.** The first scan read libraries, and the hand that wrote the patterns read its findings. The catalog is about applications that coding agents write. A few of the owner's own repositories are the next step: read every finding, and write down each flaw that is known to be there and was not found. Lane 0 reads and nothing else.
+2. **Close the two limits of the directory reader** (section 4.5 of the specification). Read the index of the git directory, so that a tracked file is read whatever an ignore file says. Read history, so that `SP-16` finds a secret that was committed and later removed. Both without running a git program. It is the first row of the step table in the [README](./README.md), and it does not depend on Milestone 1.
+3. **Build Milestone 1, one step at a time** (`SP-ACC-003` to `SP-ACC-006`). The [README](./README.md) has the six steps and says when each is done. The generator for graph seeds 1 to 200 comes first, because `SP-ACC-003` and `SP-ACC-004` are counted on it. Then the graph and the `nextjs-supabase` adapter, defense depth, the lane 0 rules for family A and for family B, and sibling surprise last, because its bar is counted on the twins that arrive with those rules.
 
 ## Waiting on the Owner
 
@@ -71,7 +80,7 @@
   - Names in patterns. The rule followed in the code: a key format, a detector and a message get a neutral name, and a pattern holds the name of a tool, a command or a key prefix only where it cannot match without it. The owner has not confirmed this rule.
   - Which names stay in the cleaned documents. Open standards, laws, public bodies and foundations are named, and the name history names the package registries and the code host. Each file says at its top what it keeps. The owner has not confirmed that line.
   - The logo. The one in `docs/assets/` is temporary.
-  - How a flaw in Sneaky Pete itself is reported, now that the repository is public. A `SECURITY.md` and a route for reports are due before any release (section 11.1 of the specification).
+  - Trimming the repository topics, which were suggested on 2026-12-20.
   - Whether the two checks that were run once by hand, the check of the tests and the scan of real code, become scripts in the repository. The verification register describes both.
   - Whether the plain-language report also ships in Swedish.
   - Whether Sneaky Pete gets the companion documents its sibling projects have: a glossary and a system architecture map.

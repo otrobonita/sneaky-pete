@@ -172,7 +172,7 @@ Section 8.5 of the specification lists the classes of correct matches that are n
 
 **About the engine:**
 
-- **Other machines.** Everything above ran on one machine. Node.js 22, Linux and macOS were not run, and a byte-identical report across machines has not been shown.
+- **Other machines.** The counts above come from one machine. Since 2026-12-19, GitHub runs `npm run verify` on Linux, Windows and macOS with Node.js 22 and 24, and all six passed. That includes the README example, so its JSON report is byte-identical on those machines. No other report has been compared across machines.
 - **The compliance check reads text.** It is a tripwire against drift, not a sandbox. A module name that is put together at run time is reported, but code that hides what it does from a text search is not found.
 - **Large repositories.** Memory was not measured, and speed only as the figure above. A file over 2 MiB is counted and not read.
 - **An unreadable file.** One file that cannot be read stops the scan of a whole folder. Leaving it out and naming it is not built.
