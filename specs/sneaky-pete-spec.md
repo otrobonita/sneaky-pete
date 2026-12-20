@@ -1097,6 +1097,13 @@ For self-scheduled runs, `sneaky-pete sneaky status` gives the summary since the
 
 Version 1 is written in English (open question 6).
 
+**Pete presents the report** (planned, not built in `v0.1`). The plain-language report is written as Pete speaking: a former attacker who changed sides and now works for the owner. The voice is a frame, never a source of facts:
+
+- Every count, finding, severity, path and fix comes from the JSON report. The voice adds no finding, drops none, and never makes one sound more or less serious than its status and probability say.
+- The verdict, the coverage rows and the fix list stay plain. The voice may introduce a section and explain why a flaw matters to an attacker, nowhere else.
+- The text comes from fixed templates, so the same report gives the same words, byte for byte. Nothing is generated at run time.
+- The JSON report, SARIF and the evidence chain carry no voice.
+
 ### 9.5 Regulatory links
 
 `mappings/regulatory.json` joins catalog families to clauses of NIS2, DORA, CRA, ISO/IEC 27001 and OWASP ASVS. It is versioned like the catalog. Every link is `draft` until the legal track confirms it, and the report prints the status beside each link.

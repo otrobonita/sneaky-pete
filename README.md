@@ -6,7 +6,11 @@
 
 **A deterministic pen-test for the breaches AI coding agents leave in code that passes every check.**
 
-> **Why "Sneaky Pete"?** An attacker gets in through the one door nobody guarded, and a tester has to look for that door the same way. Sneaky Pete does, but only through doors the owner has opened for it, and it never hides what it is doing. The name also describes its main feature, sneaky mode: it picks the moment to test by itself, on commits, deploys and new environments. A traditional penetration test is expensive, slow and needs a specialist, so most teams never get one. Sneaky Pete is the baseline every team can afford to run on every change: it looks for the 50 most common ways that agent-written code gets breached.
+> **Meet Pete.** Sneaky Pete, Pete for short, is a former attacker who changed sides. He knows the trade from the inside: the scanners that sweep the internet around the clock, the brokers who sell a way in, and the crews that run breaches like a business. He was recruited by the people he used to break in on, and now he works for you.
+>
+> What happened to Pete's old targets is not rare. Businesses and service providers everywhere guard data, access and keys, and someone is trying to get past those guards every second: for card data, API keys, company secrets and customer records. Most of those attempts are not clever. They look for one unguarded door. [Who breaks in](./docs/actors-overview.md) describes the actors behind well-known breaches, and what a pen-test catches of each.
+>
+> Pete looks for that door first. He reads your code the way an attacker would, and his report tells you what he found and what to fix first. He works only inside a scope that a person has signed, and he never hides what he is doing. A traditional pen-test is expensive, slow and needs a specialist, so most teams never get one. Pete is the baseline every team can afford on every change: he looks for the 50 most common ways that agent-written code gets breached. Think of him as your guide to more secure environments, apps and databases.
 
 > **Status (`v0.1`, the foundation):** The engine reads a repository, runs **3 of the 50 checks** and writes a report that can be reproduced byte for byte. Two of the 23 acceptance bars are `checked`. The other 21 are `not built`, and so are the security property graph, the local and live lanes, the scope gate and sneaky mode. A clean report from this version says nothing about the 47 entries it does not test. The five milestones are planned in [VISION.md](./VISION.md), section 8, and the [roadmap](#roadmap) below says when each one is done.
 
@@ -24,6 +28,7 @@
 - [LICENSE.md](./LICENSE.md) and [LEGAL.md](./LEGAL.md) — The MIT License, and a notice on what the license leaves to you: permission to test, the law where you are, and what a report is and is not.
 - [SECURITY.md](./SECURITY.md) — How to report a flaw in Sneaky Pete itself, privately.
 - [docs/baseline-references-benchmark.md](./docs/baseline-references-benchmark.md) — The origin document (Swedish): the idea of an accessible baseline pen-test, the legal questions to investigate, and the reference tools Sneaky Pete is compared against.
+- [docs/actors-overview.md](./docs/actors-overview.md) — Who is behind well-known breaches: organized groups, brokers, state actors, opportunists, social manipulators and insiders, how each works, and how much of it a classic pen-test catches. Victim companies and products are described, not named; attacker group names are kept.
 - [docs/the-triggers.md](./docs/the-triggers.md) — Research on tying pen tests to deploys and environment events instead of the calendar, and on making the start of a test a one-time cost. Company, product and publication names are replaced with neutral descriptions.
 - [docs/naming-history.md](./docs/naming-history.md) — How the name came about, the candidate names, the results of checking five of them, and the decision for Sneaky Pete (the project's working name was Penny). The companies and products that a candidate name collides with are described, not named.
 - [docs/ui-research.md](./docs/ui-research.md) — Research on calm interfaces over agents that do deep work: progressive disclosure across a run's lifecycle, the components that carry trust, a swappable stack on open protocols, and a complete design specification. Company and product names are replaced with neutral descriptions.
@@ -46,7 +51,7 @@ Of these six steps, `v0.1` has part of step 3 (three checks, in lane 0), part of
 
 ### Sneaky mode
 
-Setting up a test is the main reason it never happens, so Sneaky Pete is meant to start its own runs. The owner writes a scope file once and signs one standing token. After that, a commit, a deploy, a new environment or a changed login flow starts the right tier of tests on its own, inside the window and budget the owner chose. Sneaky Pete decides when to test. It never decides where: an environment outside the signed scope gets an alert, not a test, and every request Sneaky Pete sends says that it comes from Sneaky Pete. One stop file halts everything.
+This is the "sneaky" in the name. Setting up a test is the main reason it never happens, so Sneaky Pete is meant to start its own runs. The owner writes a scope file once and signs one standing token. After that, a commit, a deploy, a new environment or a changed login flow starts the right tier of tests on its own, inside the window and budget the owner chose. Sneaky Pete decides when to test. It never decides where: an environment outside the signed scope gets an alert, not a test, and every request Sneaky Pete sends says that it comes from Sneaky Pete. One stop file halts everything.
 
 ### Three lanes
 
@@ -203,7 +208,7 @@ Sneaky Pete/
   README.md  VISION.md  VERIFICATION.md  CONTINUE.md
   LICENSE.md  LEGAL.md           the MIT License, and a notice on permission and local law
   SECURITY.md                    how to report a flaw in Sneaky Pete itself
-  docs/                          the origin document and four research reports
+  docs/                          the origin document and five research reports
   docs/assets/logo.jpg           the logo, a temporary one
   specs/sneaky-pete-spec.md      the technical specification
   catalog/sneaky-pete-50.json    the 50 catalog entries
