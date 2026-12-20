@@ -2,9 +2,9 @@
 
 ## Where It Stands (2026-12-20)
 
-**The foundation (`v0.1`) is built.** `npm run verify` passes with 309 tests and a compliance check of 15 rules. `SP-ACC-001` and `SP-ACC-002` are `checked`, and the other 21 bars are `not built`.
+**The foundation (`v0.1`) is built, and its index step (F.1) is `checked`.** `npm run verify` passes with 318 tests and a compliance check of 15 rules. `SP-ACC-001` and `SP-ACC-002` are `checked`, and the other 21 bars are `not built`.
 
-- **What runs.** A lane 0 scan reads a folder, runs the checks for `SP-16`, `SP-41` and `SP-42`, and writes a report that is the same, byte for byte, for the same files, seed and time. The [README.md](./README.md) lists the commands and shows a run.
+- **What runs.** A lane 0 scan reads a folder and its git index, runs the checks for `SP-16`, `SP-41` and `SP-42`, and writes a report that is the same, byte for byte, for the same files, seed and time. The [README.md](./README.md) lists the commands and shows a run.
 - **What does not exist.** The other 47 checks, the security property graph, lane 1 and lane 2, the scope gate apart from the stop file, the HTTP gateway and the MCP adapter. The table in section 1.2 of the specification has the details.
 - **Git.** The repository is public on GitHub, on the branch `main`. There is no tag and no release. `dist/`, `node_modules/` and `.private/` are ignored. Changes go through pull requests, which the owner merges, and every commit is signed.
 - **Where it ran.** On the owner's machine (Windows 11, Node.js 24), and on GitHub on Linux, Windows and macOS with Node.js 22 and 24. The README example gives the same bytes on all of them.
@@ -26,13 +26,13 @@
 - **`src/core/`.** The types of section 2 of the specification, canonical JSON, SHA-256 helpers, the seeded generator, the Wilson interval and evidence fusion, globs, ignore rules and text helpers.
 - **`catalog/sneaky-pete-50.json`.** All 50 entries as data, loaded by `src/content/`.
 - **`src/checks/`.** The lane 0 checks for `SP-16`, `SP-41` and `SP-42`. They read through `RepositoryView` and import nothing that reaches the network, the file system or the process.
-- **`src/repo/`.** The directory reader, the in-memory reader, and the reader of the commit ID from the files of the git directory.
+- **`src/repo/`.** The directory reader, the git index reader, the in-memory reader, and the reader of the commit ID from the files of the git directory.
 - **`src/gate/`.** The clock, which is the only place that reads the time, and the stop file.
 - **`src/bench/`.** The twin generator for the three built entries, and the recall matrix in `bench/recall-matrix.json`.
 - **`src/report/`.** The evidence chain, the JSON report, the plain-language report, and the check of a report against its own chain.
 - **`src/surfaces/`.** The command line.
 - **`src/compliance/`.** The 15 rules of the compliance check, including the document checks that were run by hand before.
-- **`tests/`.** Ten test files and their shared helpers.
+- **`tests/`.** Eleven test files and their shared helpers.
 - **License.** The MIT License in [LICENSE.md](./LICENSE.md), with a notice in [LEGAL.md](./LEGAL.md) (2026-12-19).
 
 **After the build, the same day:**
@@ -65,10 +65,17 @@
 
 **What building it taught** is in findings 15 and 16 of the look-back trail, in section 10 of the vision. Finding 15: every convenience a scanner offers is a place to hide from it. Finding 16: a decoy is only as varied as its author, so real code finds what the twins cannot. The fixes are in the code, and the limits that remain are in sections 3.2, 4.5 and 8.5 of the specification.
 
+**The git index reader (2026-12-20):**
+
+- **F.1 is done.** `src/repo/index.ts` parses `$GIT_DIR/index`, format versions 2, 3 and 4, with Node built-ins and no git program. A tracked file is read even when a `.gitignore` pattern matches it, and the report counts the tracked files that such a pattern matched as `trackedIgnored` in the `files` object of the `run-finished` event. A broken or unknown index, a split index and a sparse checkout fall back to the ignore rules and are named in a `note` in the same object.
+- **Tests.** Nine new tests in `tests/repo-index.test.ts` build the index bytes at run time: one case for each version, an extended-flag case, a truncated index, a bad checksum, an unknown version and signature, a split index, a sparse index, and the seeded-secret scan for a tracked file and an untracked one. `npm run verify` passes with 318 tests, and the README example stays at 17,050 bytes.
+- **A real check.** Scans of this and five other owner repositories reported 0 tracked files behind an ignore rule, which is plausible. A copy of one with an added ignore line that matches a tracked file reported `trackedIgnored: 1` and read the file.
+- **Documents.** Section 4.5 drops the limit and describes the index rule. The README's Foundation row is split into F.1 (index, `checked`) and F.2 (history, `not built`). The details are in the [verification register](./VERIFICATION.md).
+
 ## Next Up
 
 1. **Scan applications, and let someone else read the findings.** The first scan read libraries, and the hand that wrote the patterns read its findings. The catalog is about applications that coding agents write. A few of the owner's own repositories are the next step: read every finding, and write down each flaw that is known to be there and was not found. Lane 0 reads and nothing else.
-2. **Close the two limits of the directory reader** (section 4.5 of the specification). Read the index of the git directory, so that a tracked file is read whatever an ignore file says. Read history, so that `SP-16` finds a secret that was committed and later removed. Both without running a git program. It is the first row of the step table in the [README](./README.md), and it does not depend on Milestone 1.
+2. **Read git history** (F.2, section 4.5 of the specification). The index limit is closed (F.1 above). Read history, so that `SP-16` finds a secret that was committed and later removed, without running a git program. It is the second row of the step table in the [README](./README.md), and it does not depend on Milestone 1.
 3. **Build Milestone 1, one step at a time** (`SP-ACC-003` to `SP-ACC-006`). The [README](./README.md) has the six steps and says when each is done. The generator for graph seeds 1 to 200 comes first, because `SP-ACC-003` and `SP-ACC-004` are counted on it. Then the graph and the `nextjs-supabase` adapter, defense depth, the lane 0 rules for family A and for family B, and sibling surprise last, because its bar is counted on the twins that arrive with those rules.
 
 ## Waiting on the Owner

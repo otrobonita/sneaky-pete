@@ -222,18 +222,26 @@ export function scanLaneZero(input: ScanInput): RunReport {
 
   const fixSet: RunReport['fixSet'] = null; // needs the attack paths of the graph (section 7.9)
 
+  // The counts of what the reader took in and left out. A folder without a git directory keeps
+  // exactly the keys it had before, so its report stays byte for byte the same.
+  const files: Record<string, JsonValue> = {
+    read: records.length,
+    binary: reader.skipped.binary,
+    tooLarge: reader.skipped.tooLarge,
+    links: reader.skipped.links,
+  };
+  if (reader.gitIndex !== null) {
+    files['trackedIgnored'] = reader.gitIndex.trackedIgnored;
+    if (reader.gitIndex.note !== null) files['note'] = reader.gitIndex.note;
+  }
+
   ledger.append('run-finished', {
     summary: asPayload(summary),
     findingsDigest: sha256OfCanonical(findings),
     coverageDigest: sha256OfCanonical(coverage),
     estimatesDigest: sha256OfCanonical(estimates),
     fixSetDigest: sha256OfCanonical(fixSet),
-    files: {
-      read: records.length,
-      binary: reader.skipped.binary,
-      tooLarge: reader.skipped.tooLarge,
-      links: reader.skipped.links,
-    },
+    files,
   });
 
   return {

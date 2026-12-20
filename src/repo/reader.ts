@@ -15,6 +15,14 @@ export interface SkippedFiles {
   links: number;
 }
 
+/** What the reader learned from the git index, or null when the folder has no git directory. */
+export interface GitIndexInfo {
+  /** Tracked files that an ignore pattern matched and that were read anyway. */
+  trackedIgnored: number;
+  /** Why the index was not used, or null when the whole tracked set was read and used. */
+  note: string | null;
+}
+
 /**
  * A repository reader as the engine sees it. A check gets the narrower `RepositoryView`: it can
  * list and read, and nothing else.
@@ -23,6 +31,7 @@ export interface RepositoryReader extends RepositoryView {
   /** One record per readable file, sorted by path. */
   fileRecords(): FileRecord[];
   readonly skipped: Readonly<SkippedFiles>;
+  readonly gitIndex: GitIndexInfo | null;
 }
 
 /** The record of a file whose content is held as text. Its bytes are the UTF-8 encoding. */

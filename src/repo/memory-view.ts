@@ -1,11 +1,12 @@
 import { matchesGlob } from '../core/glob.js';
 import { compareCodeUnits } from '../core/text.js';
-import { type FileRecord, type RepositoryReader, type SkippedFiles, recordOfText } from './reader.js';
+import { type FileRecord, type GitIndexInfo, type RepositoryReader, type SkippedFiles, recordOfText } from './reader.js';
 
 /** A repository held in memory. The bench and the tests use it; nothing touches the disk. */
 export class MemoryRepositoryView implements RepositoryReader {
   readonly historyAvailable: boolean;
   readonly skipped: Readonly<SkippedFiles> = { binary: 0, tooLarge: 0, links: 0 };
+  readonly gitIndex: GitIndexInfo | null = null;
   private readonly files: Map<string, string>;
   private readonly earlier: Map<string, string[]>;
 
