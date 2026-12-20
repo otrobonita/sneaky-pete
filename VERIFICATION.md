@@ -2,7 +2,7 @@
 
 This register tracks every objective verification bar in Sneaky Pete, its acceptance identifier from [specs/sneaky-pete-spec.md](./specs/sneaky-pete-spec.md), the command that verifies it, and its honest current status: `checked`, `not built` or `not run`.
 
-**As of 2026-12-19, the foundation (`v0.1`) is built. `SP-ACC-001` and `SP-ACC-002` are `checked`, and the other 21 bars are `not built`.** A command marked planned does not exist yet, or does not cover its bar yet. A bar moves to `checked` only when its command exists, has been run, and passed.
+**As of 2026-12-20, the foundation (`v0.1`) is built and its index step (F.1) is `checked`. `SP-ACC-001` and `SP-ACC-002` are `checked`, and the other 21 bars are `not built`.** A command marked planned does not exist yet, or does not cover its bar yet. A bar moves to `checked` only when its command exists, has been run, and passed.
 
 ---
 
@@ -38,13 +38,16 @@ This register tracks every objective verification bar in Sneaky Pete, its accept
 
 ## What Was Run
 
-`npm run verify` was run on 2026-12-19 on one machine (Windows 11, Node.js 24.14.1, TypeScript 7.1.2) and exited with 0.
+`npm run verify` was run on 2026-12-20 on one machine (Windows 11, Node.js 24.14.1, TypeScript 7.1.2) and exited with 0.
 
 | Step | Result |
 | :--- | :--- |
 | Type check and build, with strict TypeScript | No error |
-| Tests | 309 of 309 passed, in ten test files |
+| Tests | 318 of 318 passed, in eleven test files |
 | Compliance check | 15 rules, no violation |
+| README example | 17,050 bytes, same digest |
+
+The six `verify` jobs of GitHub Actions (Linux, Windows and macOS with Node.js 22 and 24) passed for this change.
 
 **What the tests behind `SP-ACC-001` count:**
 
@@ -73,7 +76,7 @@ None of these is part of `npm run verify`, and nobody has to repeat one for a ba
 
 ### This repository, the README example and an unreadable file
 
-- **A scan of this repository with its own tool** exited with 0: no finding in 62 files. One binary file, the logo, was left out and counted. Three files carry the fixture marker and were left out, and the report names them: `src/bench/twins.ts`, `tests/checks.test.ts` and `tests/report.test.ts`.
+- **A scan of this repository with its own tool** (2026-12-20) exited with 0: no finding in 73 files, and the report counted `trackedIgnored: 0`. Three binary files were left out and counted. Three files carry the fixture marker and were left out, and the report names them: `src/bench/twins.ts`, `tests/checks.test.ts` and `tests/report.test.ts`.
 - **The example in the README** was run as written. The vulnerable twin gives one finding at the line the README shows and exit code 1. The fixed twin gives none and exit code 0. With `--json`, the report of the vulnerable twin has 17,050 bytes and the SHA-256 digest `7493063f803f2284c3d13d3df74bfa296f146fc767a7755c63967ad8dea75fa5`, in two runs. Another machine should give the same bytes, and that has not been tried.
 - **A file that cannot be read.** A scan of a folder that held one file without read permission exited with 2, named the file on standard error and wrote no report.
 
@@ -154,6 +157,12 @@ A run of the largest folder took between 158 seconds and about three and a half 
 
 Section 8.5 of the specification lists the classes of correct matches that are no flaws.
 
+### The index reader (F.1)
+
+The index reader is covered by `npm run verify`. The new tests build the bytes of a git index at run time for versions 2, 3 and 4, for a truncated index and for an index with a bad checksum, and for a tracked file under an ignore rule that holds a seeded secret. The same file, untracked, is left out. A split index and a sparse index are named in the report and not read.
+
+On 2026-12-20 the command line scanned the owner's repositories. No repository had a tracked file behind an ignore rule, so every count was 0: this repository (73 files read, 3 binary) and five others (4, 41, 18, 54 and 36 files read). A copy of one of them with one added `.gitignore` line that matches a tracked file read 5 files and reported `trackedIgnored: 1`. That run used the repository's own index, written by git, not the generated test bytes.
+
 ---
 
 ## What Is Not Verified
@@ -165,7 +174,8 @@ Section 8.5 of the specification lists the classes of correct matches that are n
 - **The held-out seeds.** No threshold was tuned on seeds 1 to 20 yet, so the result on seeds 21 to 25 is no independent evidence.
 - **The probability of a finding.** The 0.954545 on every finding follows from a prior of 0.5, which is a placeholder, and a ratio of 21 counted on those fixtures. It is not a measured chance that the finding is real.
 - **Git history.** The reader does not read it. A secret that was committed and later removed is not found.
-- **Files behind an ignore rule.** A file that a `.gitignore` pattern in the tree matches is not read, also when git tracks it, and the report does not count such files.
+- **A split index, a sparse checkout and a SHA-256 repository.** The index reader detects and names them in the report and falls back to the ignore rules. They are not read.
+- **A tracked file that is not on disk, and a submodule.** The reader reads the working tree. A path the index lists but the tree does not hold is not read, and a gitlink entry is not followed.
 - **Pipeline files.** `SP-42` reads them line by line. It is no YAML parser: flow style, anchors and included files are not understood.
 - **Settings on two lines.** `SP-41` reads one line at a time. A name on one line and its value on the next are not found.
 - **Every alternative of every pattern.** Each pattern in the lists of the three checks has at least one test case that makes it fire. Not every alternative inside a pattern has one.

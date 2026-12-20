@@ -141,7 +141,7 @@ node dist/src/surfaces/bin.js scan path/to/your/repository --json --now 2026-12-
 - **What a finding means.** In this version every finding is `probable`: a pattern matched and nothing was proven. Read the line before you act on it. A first scan of real code reported correct matches that are no flaws, such as a library that implements the switch it is reported for, and made-up values in documentation. Section 8.5 of the specification lists these classes.
 - **Stop file.** While a file `.sneaky-pete/STOP` exists in a repository, no scan of it starts.
 - **Git history.** This version reads the working tree only. A secret that was committed and later removed is not found yet.
-- **Files that are left out.** A path that a `.gitignore` file in the repository excludes is not read, also when git tracks the file. A file that carries the fixture marker is left out as well, and the report names each one, because anyone can add that marker. A file that cannot be read stops the scan with a message that names it.
+- **Files that are left out.** A path that a `.gitignore` file excludes is not read, unless the git index tracks it: a tracked file is always read, even when an ignore pattern matches it, and the report counts the tracked files that such a pattern matched. The reader parses the index itself (format versions 2, 3 and 4) and runs no git program. A broken or unknown index, a split index or a sparse checkout falls back to the ignore rules, and the report says why. A file that carries the fixture marker is left out as well, and the report names each one, because anyone can add that marker. A file that cannot be read stops the scan with a message that names it.
 
 ---
 
@@ -181,11 +181,12 @@ A stage is done when its bars are counted and pass, and not before. Section 12 o
 
 ### The next steps
 
-A milestone is too large to build and check in one piece, so the next one is cut into steps. A step is built, tested and counted before the next one starts. The order below is the order the code needs: nothing can be counted before the generated apps exist, no rule can read a graph that is not there, and sibling surprise comes last because its bar is counted on the twins that arrive with the rules. The first row is independent of the others. It closes two limits of the foundation.
+A milestone is too large to build and check in one piece, so the next one is cut into steps. A step is built, tested and counted before the next one starts. The order below is the order the code needs: nothing can be counted before the generated apps exist, no rule can read a graph that is not there, and sibling surprise comes last because its bar is counted on the twins that arrive with the rules. The first two rows are independent of the others. They close the two limits of the foundation.
 
 | Step | Builds | Done when | Status |
 | :--- | :--- | :--- | :--- |
-| **Foundation** | The folder reader reads the index and the history of the git directory, and runs no git program (section 4.5 of the specification) | A tracked file that an ignore pattern matches is read. `SP-16` finds a seeded secret that an earlier commit held and a later one removed, and reports nothing where no commit held one. | `not built` |
+| **F.1** | The folder reader parses the index of the git directory and runs no git program (section 4.5 of the specification) | A tracked file that an ignore pattern matches is read and counted in the report. A broken or unknown index falls back to the ignore rules, and the report says why. | `checked` |
+| **F.2** | The folder reader reads the history of the git directory, and runs no git program (section 4.5 of the specification) | `SP-16` finds a seeded secret that an earlier commit held and a later one removed, and reports nothing where no commit held one. | `not built` |
 | **1.1** | The generator for the 200 graph apps, each with a manifest of its routes, guards and data policies (section 8.2) | The 200 apps regenerate byte for byte, and each manifest names every route, guard and data policy that its app was generated with. | `not built` |
 | **1.2** | The graph with its identifiers and sibling groups, and the `nextjs-supabase` adapter (sections 4.1 to 4.4) | The adapter recovers every route, guard and data policy in the 200 manifests, and adds none. (`SP-ACC-003`) | `not built` |
 | **1.3** | Defense depth (section 7.1) | It equals the value from exhaustive path enumeration for every sink and guard kind in the 200 apps. (`SP-ACC-004`) | `not built` |
@@ -215,7 +216,7 @@ Sneaky Pete/
   bench/recall-matrix.json       counted recall for the three built checks
   src/core/                      types, canonical JSON, hashing, the seeded generator, formulas
   src/gate/                      the clock and the stop file
-  src/repo/                      the folder reader and the in-memory reader
+  src/repo/                      the folder reader, the git index reader and the in-memory reader
   src/content/                   loads the catalog and the recall matrix
   src/checks/                    the three built checks
   src/bench/                     the twin generator and the recall count

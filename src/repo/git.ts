@@ -14,19 +14,29 @@ function readTrimmed(path: string): string | null {
 }
 
 /**
+ * The path of the git directory of a repository, or null when `root` is not the top of a git
+ * repository. A `.git` that is a file points at the real git directory of a linked worktree.
+ */
+export function gitDirectoryOf(root: string): string | null {
+  const gitDirectory = join(root, '.git');
+  const stat = statSync(gitDirectory, { throwIfNoEntry: false });
+  if (stat === undefined) return null;
+  if (stat.isDirectory()) return gitDirectory;
+  if (stat.isFile()) {
+    const pointer = /^gitdir:\s*(.+)$/.exec(readTrimmed(gitDirectory) ?? '');
+    if (pointer?.[1] === undefined) return null;
+    return resolve(root, pointer[1]);
+  }
+  return null;
+}
+
+/**
  * The commit that HEAD names, read from the files of the git directory. No program is run.
  * Returns null when `root` is not the top of a git repository, or has no commit yet.
  */
 export function readHeadCommit(root: string): string | null {
-  let gitDirectory = join(root, '.git');
-  const stat = statSync(gitDirectory, { throwIfNoEntry: false });
-  if (stat === undefined) return null;
-  if (stat.isFile()) {
-    // A linked worktree: the file points at the real git directory.
-    const pointer = /^gitdir:\s*(.+)$/.exec(readTrimmed(gitDirectory) ?? '');
-    if (pointer?.[1] === undefined) return null;
-    gitDirectory = resolve(root, pointer[1]);
-  }
+  const gitDirectory = gitDirectoryOf(root);
+  if (gitDirectory === null) return null;
   const head = readTrimmed(join(gitDirectory, 'HEAD'));
   if (head === null) return null;
   if (OBJECT_ID.test(head)) return head;

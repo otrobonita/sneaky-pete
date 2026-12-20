@@ -619,8 +619,12 @@ Routes are siblings when they share the same parent path segment and touch the s
 
 Two readers implement `RepositoryView`.
 
-- **The directory reader** reads a folder on disk. It reads and nothing else: it follows no link, runs no program and opens no connection. It leaves out `.git/`, `node_modules/` and `.sneaky-pete/`, every path that a `.gitignore` file in the tree excludes, binary files (a zero byte in the first 8,192 bytes) and files larger than 2 MiB. Paths are repository-relative with forward slashes, sorted by UTF-16 code units. The content hash of a file is the SHA-256 of its bytes on disk.
+- **The directory reader** reads a folder on disk. It reads and nothing else: it follows no link, runs no program and opens no connection. It leaves out `.git/`, `node_modules/` and `.sneaky-pete/`, every path that a `.gitignore` file in the tree excludes unless the git index tracks the file, binary files (a zero byte in the first 8,192 bytes) and files larger than 2 MiB. Paths are repository-relative with forward slashes, sorted by UTF-16 code units. The content hash of a file is the SHA-256 of its bytes on disk.
 - **The in-memory reader** holds a tree in memory. The bench and the tests use it, so fixtures never need to touch the disk.
+
+**The git index.** The directory reader parses `$GIT_DIR/index` itself, with Node built-ins and no git program. It reads format versions 2, 3 and 4 of a SHA-1 repository: the 12-byte header, the entries, the extensions and the trailing SHA-1 checksum. A file the index lists is tracked, and a tracked file is always read, even when an ignore rule matches it. An untracked file still follows the ignore rules. Tracked files that an ignore rule matched are counted as `trackedIgnored` in the `files` object of the `run-finished` event, so the report shows what the reader took in anyway.
+
+The same `files` object carries a `note` when an index exists but cannot be used: a signature or version this reader does not know, a checksum that does not match, a truncated or malformed index, a path git could not track, a split index or a sparse index. The scan then falls back to the ignore rules, and the note names the reason. A repository with no index file yet has no tracked files, so that is not a note. A split index and a sparse checkout are detected and named in the note, not read.
 
 The repository commit in a report is read from the files of the git directory. No git program is run. It is `null` when the folder is not the top of a git repository, or has no commit yet.
 
@@ -628,7 +632,7 @@ Limits in `v0.1`:
 
 - The directory reader does not read git history, so `historyAvailable` is false and `history` returns nothing.
 - The ignore rules cover the pattern language of `.gitignore` files in the tree, with two exceptions: POSIX character classes such as `[[:alpha:]]`, and a backslash inside a character class. A character class never matches a slash. A class whose range runs backwards, such as `[z-a]`, matches nothing, and it does not stop the scan: a pattern in the repository under test must never be able to do that.
-- The global ignore file and `.git/info/exclude` are not read, and a tracked file that an ignore pattern matches is left out. An ignore file can hide a tracked file from a scan this way. Reading the index of the git directory closes this, and it is planned together with the history reader.
+- The global ignore file and `.git/info/exclude` are not read. The index reader reads a SHA-1 repository only; a SHA-256 repository falls back the way an unreadable index does.
 - Files that are left out because they are binary, too large or links are counted in the `run-finished` event, not listed.
 - A file or a folder that cannot be read stops the scan. The command exits with 2, names the path on standard error and writes no report, so one unreadable file prevents a scan of the whole folder. Leaving such a file out and naming it in the report is not built.
 

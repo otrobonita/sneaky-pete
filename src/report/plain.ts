@@ -82,6 +82,14 @@ export function renderPlain(report: RunReport, catalog: Catalog): string {
         `Left out: ${count(binary, 'binary file', 'binary files')}, ${count(tooLarge, 'file over the size limit', 'files over the size limit')} and ${count(links, 'link', 'links')}.`,
       );
     }
+    const trackedIgnored = Number(left['trackedIgnored'] ?? 0);
+    if (trackedIgnored > 0) {
+      line(
+        `Read despite an ignore rule, because the git index tracks ${count(trackedIgnored, 'file', 'files')}.`,
+      );
+    }
+    const note = left['note'];
+    if (typeof note === 'string' && note !== '') line(note);
   }
   line();
   line(`Tested (${String(tested.length)}):`);
