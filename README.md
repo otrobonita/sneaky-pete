@@ -203,7 +203,7 @@ Sneaky Pete/
   README.md  VISION.md  VERIFICATION.md  CONTINUE.md
   LICENSE.md  LEGAL.md           the MIT License, and a notice on permission and local law
   SECURITY.md                    how to report a flaw in Sneaky Pete itself
-  docs/                          the origin document and four research reports
+  docs/                          the origin document and five research reports
   docs/assets/logo.jpg           the logo, a temporary one
   specs/sneaky-pete-spec.md      the technical specification
   catalog/sneaky-pete-50.json    the 50 catalog entries
