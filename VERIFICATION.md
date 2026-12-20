@@ -47,6 +47,8 @@ This register tracks every objective verification bar in Sneaky Pete, its accept
 | Compliance check | 15 rules, no violation |
 | README example | 17,050 bytes, same digest |
 
+The six `verify` jobs of GitHub Actions (Linux, Windows and macOS with Node.js 22 and 24) passed for this change.
+
 **What the tests behind `SP-ACC-001` count:**
 
 - The catalog file loads with exactly 50 entries.
