@@ -2,7 +2,7 @@
 
 This register tracks every objective verification bar in Sneaky Pete, its acceptance identifier from [specs/sneaky-pete-spec.md](./specs/sneaky-pete-spec.md), the command that verifies it, and its honest current status: `checked`, `not built` or `not run`.
 
-**As of 2026-12-21, the foundation (`v0.1`) is built and its steps F.1 (index) and F.2 (history) are `checked`; steps 1.1 (graph-app generator), 1.2 (graph and `nextjs-supabase` adapter), 1.3 (defense depth), 1.4 (the family A rules), 1.5 (the family B rules) and 1.6 (sibling surprise) are `checked`. `SP-ACC-001` through `SP-ACC-006` are `checked`, and the other 17 bars are `not built`.** A command marked planned does not exist yet, or does not cover its bar yet. A bar moves to `checked` only when its command exists, has been run, and passed.
+**As of 2026-12-21, the foundation (`v0.1`) is built and its steps F.1 (index) and F.2 (history) are `checked`; steps 1.1 (graph-app generator), 1.2 (graph and `nextjs-supabase` adapter), 1.3 (defense depth), 1.4 (the family A rules), 1.5 (the family B rules) and 1.6 (sibling surprise) are `checked`; Milestone 2 step 2.1 (twin pairs for the remaining 37 entries) is `checked`. `SP-ACC-001` through `SP-ACC-007` are `checked`, and the other 16 bars are `not built`.** A command marked planned does not exist yet, or does not cover its bar yet. A bar moves to `checked` only when its command exists, has been run, and passed.
 
 ---
 
@@ -16,7 +16,7 @@ This register tracks every objective verification bar in Sneaky Pete, its accept
 | `SP-ACC-004` | Defense depth equals the value from exhaustive path enumeration for every sink and guard kind in graph seeds 1 to 200 | Milestone 1 | `npm run verify` | `checked` |
 | `SP-ACC-005` | With the calibrated threshold, sibling surprise flags every seeded odd-one-out route and no route in the fixed twins | Milestone 1 | `npm run verify` | `checked` |
 | `SP-ACC-006` | For each of `SP-01` to `SP-10` in lane 0: recall of at least 0.90 on vulnerable twins and zero findings on fixed twins | Milestone 1 | `npm run verify` | `checked` |
-| `SP-ACC-007` | The twin corpus (seeds 1 to 25 for all 50 entries, and graph seeds 1 to 200) regenerates byte-identically, and each pair's difference is confined to the files its manifest names | Milestone 2 | `sneaky-pete bench generate` (planned) | `not built` |
+| `SP-ACC-007` | The twin corpus (seeds 1 to 25 for all 50 entries, and graph seeds 1 to 200) regenerates byte-identically, and each pair's difference is confined to the files its manifest names | Milestone 2 | `npm run verify` | `checked` |
 | `SP-ACC-008` | For each of the 49 entries with a lane 0 rule: recall of at least 0.90, zero findings on fixed twins, a published Wilson interval, and a confirmed CWE and OWASP mapping | Milestone 2 | `sneaky-pete bench run` (planned) | `not built` |
 | `SP-ACC-009` | Evidence fusion scores a Brier score of at most 0.10 on held-out seeds 21 to 25 | Milestone 2 | Planned calibration suite | `not built` |
 | `SP-ACC-010` | The calibration corpus is run through each reference tool from the origin document that reads a repository, and per-entry results are published beside Sneaky Pete's | Milestone 2 | Planned comparison run | `not built` |
@@ -202,6 +202,10 @@ The data-layer rules read the graph. `SP-06` needs a table with a user or tenant
 `tests/sibling-surprise.test.ts` covers sibling surprise with `npm run verify`. `src/graph/siblings.ts` keeps the sibling groups of section 4.4 and adds `siblingSurprises(graph)`: for every route of every group, every guard kind the route itself does not carry is scored with `−log2((n − c + 1) / (n + 2))`, where `c` counts the siblings that carry such a guard. The threshold is `3.0` bits, calibrated on seeds 1 to 20: every seed flags exactly its seeded odd-one-out route (rate-limit, `n = 9`, `c = 9`, 3.459 bits), and the fixed twin of each seed flags nothing. Seeds 21 to 200 are the same.
 
 The test also guards the calibration boundary: 9 of 9 siblings clear 3.0 bits, 8 of 9 do not. The guard kinds a route carries are recorded on its entry node (`guardKinds`) from its own chain, so a guard node shared with another route cannot lend it a kind.
+
+### The twin corpus (2.1)
+
+`src/bench/m2-twins.ts` builds twin pairs for the 37 entries that had none: `SP-11` to `SP-15`, `SP-17` to `SP-40` and `SP-43` to `SP-50`. `TWIN_ENTRIES` now holds all fifty entries, and every entry has eight variants. The corpus is 50 × 25 = 1,250 pairs and one digest (`8f87a7a8331e4f8eb5c7f925607ab41fd01d1b964e12354ffeeee6588cc323a0`) pins it. `tests/twins.test.ts` demands that every pair differs between seeds and entries, that the two trees differ in exactly the files the manifest names, that the flaw line lies inside the differing part of the file, that the variant comes from the seed, and that no file lies behind the twin's own ignore file. `npm run verify` passes with the same 357 tests, and the recall matrix is unchanged because no lane 0 rule for the new entries is built yet. The existing built checks report nothing on the new twins (checked for seeds 1 to 5 of all 37 entries during this step).
 
 ---
 

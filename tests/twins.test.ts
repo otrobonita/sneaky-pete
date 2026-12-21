@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 import { TWIN_ENTRIES, TWIN_VARIANTS, generateTwin } from '../src/bench/twins.js';
 import { findPrivateKeyBlocks, findProviderKeys } from '../src/checks/sp16.js';
+import type { CatalogId } from '../src/core/types.js';
 import { canonicalize } from '../src/core/canonical.js';
 import { sha256OfCanonical } from '../src/core/hash.js';
 import { isIgnored, parseIgnoreFile } from '../src/core/ignore.js';
@@ -55,7 +56,7 @@ describe('twin fixtures', () => {
       }),
     );
     assert.equal(corpus.length, TWIN_ENTRIES.length * SEEDS.length);
-    assert.equal(sha256OfCanonical(corpus), '539829632f62702cfa312eef98e0d0e39e6756961371278d81f2871e1ff62caa');
+    assert.equal(sha256OfCanonical(corpus), '8f87a7a8331e4f8eb5c7f925607ab41fd01d1b964e12354ffeeee6588cc323a0');
   });
 
   it('differ between seeds and between entries', () => {
@@ -179,11 +180,16 @@ describe('twin fixtures', () => {
     }
   });
 
-  it('exist only for the entries that have them, and only for seeds from 1', () => {
+  it('exist for all fifty entries, and only for seeds from 1', () => {
+    assert.equal(TWIN_ENTRIES.length, 50);
     assert.deepEqual([...TWIN_ENTRIES], [
-      'SP-01', 'SP-02', 'SP-03', 'SP-04', 'SP-05', 'SP-06', 'SP-07', 'SP-08', 'SP-09', 'SP-10', 'SP-16', 'SP-41', 'SP-42',
+      'SP-01', 'SP-02', 'SP-03', 'SP-04', 'SP-05', 'SP-06', 'SP-07', 'SP-08', 'SP-09', 'SP-10',
+      'SP-11', 'SP-12', 'SP-13', 'SP-14', 'SP-15', 'SP-16', 'SP-17', 'SP-18', 'SP-19', 'SP-20',
+      'SP-21', 'SP-22', 'SP-23', 'SP-24', 'SP-25', 'SP-26', 'SP-27', 'SP-28', 'SP-29', 'SP-30',
+      'SP-31', 'SP-32', 'SP-33', 'SP-34', 'SP-35', 'SP-36', 'SP-37', 'SP-38', 'SP-39', 'SP-40',
+      'SP-41', 'SP-42', 'SP-43', 'SP-44', 'SP-45', 'SP-46', 'SP-47', 'SP-48', 'SP-49', 'SP-50',
     ]);
-    assert.throws(() => generateTwin('SP-11', 1), RangeError);
+    assert.throws(() => generateTwin('SP-51' as CatalogId, 1), RangeError);
     assert.throws(() => generateTwin('SP-16', 0), RangeError);
     assert.throws(() => generateTwin('SP-16', 1.5), RangeError);
   });

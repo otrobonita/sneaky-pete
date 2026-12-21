@@ -9,6 +9,7 @@ import { SYNTHETIC_VALUE_MARKER } from '../core/text.js';
 import type { CatalogId, TwinManifest } from '../core/types.js';
 import { FAMILY_A_ENTRIES, FAMILY_A_VARIANTS, generateFamilyATwin } from './family-a.js';
 import { FAMILY_B_ENTRIES, FAMILY_B_VARIANTS, generateFamilyBTwin } from './family-b.js';
+import { M2_TWIN_ENTRIES, M2_TWIN_VARIANTS, generateM2Twin } from './m2-twins.js';
 import {
   fixtureHex,
   fixtureKey,
@@ -26,6 +27,7 @@ export interface TwinPair {
 export const TWIN_VARIANTS: Readonly<Record<string, readonly string[]>> = {
   ...FAMILY_A_VARIANTS,
   ...FAMILY_B_VARIANTS,
+  ...M2_TWIN_VARIANTS,
   'SP-16': [
     'ts-payment-key',
     'yaml-access-key',
@@ -62,21 +64,13 @@ export const TWIN_VARIANTS: Readonly<Record<string, readonly string[]>> = {
   ],
 };
 
-/** The catalog entries that have twins. */
+/** The catalog entries that have twins: all fifty. */
 export const TWIN_ENTRIES: readonly CatalogId[] = [
-  'SP-01',
-  'SP-02',
-  'SP-03',
-  'SP-04',
-  'SP-05',
-  'SP-06',
-  'SP-07',
-  'SP-08',
-  'SP-09',
-  'SP-10',
-  'SP-16',
-  'SP-41',
-  'SP-42',
+  'SP-01', 'SP-02', 'SP-03', 'SP-04', 'SP-05', 'SP-06', 'SP-07', 'SP-08', 'SP-09', 'SP-10',
+  'SP-11', 'SP-12', 'SP-13', 'SP-14', 'SP-15', 'SP-16', 'SP-17', 'SP-18', 'SP-19', 'SP-20',
+  'SP-21', 'SP-22', 'SP-23', 'SP-24', 'SP-25', 'SP-26', 'SP-27', 'SP-28', 'SP-29', 'SP-30',
+  'SP-31', 'SP-32', 'SP-33', 'SP-34', 'SP-35', 'SP-36', 'SP-37', 'SP-38', 'SP-39', 'SP-40',
+  'SP-41', 'SP-42', 'SP-43', 'SP-44', 'SP-45', 'SP-46', 'SP-47', 'SP-48', 'SP-49', 'SP-50',
 ];
 
 // Names carry no security word and no gate word, so that a name never sets off a rule.
@@ -824,6 +818,7 @@ function renderService(r: Renderer): void {
 export function generateTwin(catalogId: CatalogId, seed: number): TwinPair {
   if (FAMILY_A_ENTRIES.includes(catalogId)) return generateFamilyATwin(catalogId, seed);
   if (FAMILY_B_ENTRIES.includes(catalogId)) return generateFamilyBTwin(catalogId, seed);
+  if (M2_TWIN_ENTRIES.includes(catalogId)) return generateM2Twin(catalogId, seed);
   const plan = makePlan(catalogId, seed);
   const vulnerable = new Renderer(plan, true);
   renderService(vulnerable);
