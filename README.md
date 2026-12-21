@@ -14,7 +14,7 @@ Pete doesn't claim to replace other pen-tests. He goes after current attack tech
 >
 > Pete looks for that door first. He reads your code the way an attacker would, and his report tells you what he found and what to fix first. He works only inside a scope that a person has signed, and he never hides what he is doing. A traditional pen-test is expensive, slow and needs a specialist, so most teams never get one. Pete is the baseline every team can afford on every change: he looks for the 50 most common ways that agent-written code gets breached. Think of him as your guide to more secure environments, apps and databases.
 
-> **Status (`v0.1`, the foundation):** The engine reads a repository, runs **18 of the 50 checks** and writes a report that can be reproduced byte for byte. Seven of the 23 acceptance bars are `checked` (`SP-ACC-001` through `SP-ACC-007`). The other 16 are `not built`, and so are the local and live lanes, the scope gate and sneaky mode. Milestone 1 has its 200 graph apps, its graph, the `nextjs-supabase` adapter, defense depth, the guard checks for family A and family B, and sibling surprise. All fifty entries have twin pairs. A clean report from this version says nothing about the 37 entries it does not test. The five milestones are planned in [VISION.md](./VISION.md), section 8, and the [roadmap](#roadmap) below says when each one is done.
+> **Status (`v0.1`, the foundation):** The engine reads a repository, runs **22 of the 50 checks** and writes a report that can be reproduced byte for byte. Seven of the 23 acceptance bars are `checked` (`SP-ACC-001` through `SP-ACC-007`). The other 16 are `not built`, and so are the local and live lanes, the scope gate and sneaky mode. Milestone 1 has its 200 graph apps, its graph, the `nextjs-supabase` adapter, defense depth, the guard checks for family A and family B, and sibling surprise. All fifty entries have twin pairs. A clean report from this version says nothing about the 37 entries it does not test. The five milestones are planned in [VISION.md](./VISION.md), section 8, and the [roadmap](#roadmap) below says when each one is done.
 
 > **Scope:** Authorized testing of your own code and systems only. Sneaky Pete gives the same report for the same input every time. Nothing here is legal advice.
 
@@ -49,7 +49,7 @@ Sneaky Pete assumes the team did everything right: the linter is clean, the test
 5. **Scoring.** Estimates what was probably missed and computes the smallest set of fixes that closes every attack path.
 6. **Report.** Writes hash-chained evidence, machine-readable output and a plain-language report that starts with the verdict and states how fresh its checks were.
 
-Of these six steps, Sneaky Pete today has part of step 2 (the graph, the `nextjs-supabase` adapter and defense depth), part of step 3 (eighteen checks, in lane 0, and sibling surprise), part of step 6 (the evidence chain, the JSON report and the plain-language report) and, from step 1, the stop file. Everything else is planned. [What Runs Today](#what-runs-today) has the details.
+Of these six steps, Sneaky Pete today has part of step 2 (the graph, the `nextjs-supabase` adapter and defense depth), part of step 3 (twenty-two checks, in lane 0, and sibling surprise), part of step 6 (the evidence chain, the JSON report and the plain-language report) and, from step 1, the stop file. Everything else is planned. [What Runs Today](#what-runs-today) has the details.
 
 ### Sneaky mode
 
@@ -101,7 +101,7 @@ npm run verify
 | `bench run` | Counts the recall matrix on the twin pairs |
 | `compliance [path]` | Checks this repository against its own rules |
 
-The eighteen built checks are `SP-01` to `SP-16` (routes and data-layer rules, secrets in source, and token and redirect checks), `SP-41` (verification switched off and left off) and `SP-42` (a quality gate that cannot fail).
+The twenty-two built checks are `SP-01` to `SP-20` (routes, data-layer rules, secrets in source, token and redirect checks, and browser defaults), `SP-41` (verification switched off and left off) and `SP-42` (a quality gate that cannot fail).
 
 ### Try it
 
@@ -120,14 +120,14 @@ SNEAKY PETE REPORT
 
 1. Verdict
 
-0 proven findings and 1 probable finding. 18 of the 50 catalog entries were tested, and 32 were not.
+0 proven findings and 1 probable finding. 22 of the 50 catalog entries were tested, and 28 were not.
 Fix first: SP-41 at bin/deploy.sh:6. A command runs with certificate verification switched off. Remove the flag and fix the certificate chain or the trust store instead.
 ```
 
 The second scan exits with 0 and says:
 
 ```text
-No proven or probable finding. 18 of the 50 catalog entries were tested, and 32 were not.
+No proven or probable finding. 22 of the 50 catalog entries were tested, and 28 were not.
 This is not a clean bill of health: it says nothing about the entries that were not tested.
 ```
 
@@ -176,7 +176,7 @@ A stage is done when its bars are counted and pass, and not before. Section 12 o
 | :--- | :--- | :--- | :--- |
 | **Foundation (`v0.1`)** | Contracts, the catalog file, the CLI with three simple checks, one verify command | For each of the three checks, the seeded flaw is found in all 20 vulnerable twins and nothing is reported on the fixed twins. The report is the same, byte for byte, across 100 runs. The compliance check passes. (`SP-ACC-001`–`002`) | `checked` |
 | **Milestone 1** | Security property graph, the guard checks for families A and B | Every route, guard and data policy of 200 generated apps is recovered, and none is added. Defense depth equals the value from exhaustive path enumeration in each of them. Every seeded odd-one-out route is flagged. `SP-01` to `SP-10` each reach a recall of at least 0.90, with no finding on a fixed twin. (`SP-ACC-003`–`006`) | `checked` |
-| **Milestone 2** | Every repository-reading check, twin fixtures for all 50, calibration | The 1,250 twin pairs regenerate byte for byte. Each of the 49 entries with a repository-reading check reaches a recall of at least 0.90, with no finding on a fixed twin and a published interval. The Brier score is at most 0.10 on the held-out pairs. The results of the reference tools on the same pairs are published beside Sneaky Pete's. (`SP-ACC-007`–`010`) | steps 2.1 to 2.2 `checked` |
+| **Milestone 2** | Every repository-reading check, twin fixtures for all 50, calibration | The 1,250 twin pairs regenerate byte for byte. Each of the 49 entries with a repository-reading check reaches a recall of at least 0.90, with no finding on a fixed twin and a published interval. The Brier score is at most 0.10 on the held-out pairs. The results of the reference tools on the same pairs are published beside Sneaky Pete's. (`SP-ACC-007`–`010`) | steps 2.1 to 2.3 `checked` |
 | **Milestone 3** | Local-copy lane, canary proofs, the scope gate with scope files and the kill switch, the evidence chain | No proof on any fixed twin, and a recall of at least 0.90 on the vulnerable ones. Each of 1,000 bad tokens is refused, and each of 100 valid ones is accepted. A change of one byte in any evidence event is detected. Requests stay inside the budget, and none is sent once a stop file appears. (`SP-ACC-011`–`014`) | `not built` |
 | **Milestone 4** | Minimum fix set, honest reporting, content that fails closed when stale, more stacks | The minimum fix set has the size that exhaustive search finds, on 200 seeded graphs. The estimated-miss interval holds the true seeded count in at least 90% of 200 runs. Stale content is refused. Each of four new adapters passes `SP-ACC-003` and `SP-ACC-006` on its own generated apps. (`SP-ACC-015`–`017`) | `not built` |
 | **Milestone 5** | HTTP gateway, MCP adapter, the live lane, sneaky mode | The same command gives the same bytes on all three surfaces. No bot starts lane 1 or lane 2 without a token signed by a person, in 1,000 attempts. Lane 2 writes to no object it did not create, and does not start without a jurisdiction pack. Self-scheduled runs choose exactly the tier the table names, and send nothing outside the signed scope. (`SP-ACC-018`–`023`) | `not built` |
@@ -197,7 +197,7 @@ A milestone is too large to build and check in one piece, so the next one is cut
 | **1.6** | Sibling surprise, with its threshold set on seeds 1 to 20 (section 7.2) | Every seeded odd-one-out route is flagged, and no route in a fixed twin. (`SP-ACC-005`) | `checked` |
 | **2.1** | Twin pairs for the 37 entries that have none yet: `SP-11` to `SP-15`, `SP-17` to `SP-40`, and `SP-43` to `SP-50` (sections 8.1 and 8.2) | The corpus of seeds 1 to 25 for all 50 entries regenerates byte for byte, and every pair's difference is confined to the files its manifest names. (`SP-ACC-007`) | `checked` |
 | **2.2** | Lane 0 rules for family C, `SP-11` to `SP-15` | Each of the five reaches a recall of at least 0.90 on the vulnerable twins of seeds 1 to 20, with no finding on a fixed twin. | `checked` |
-| **2.3** | Lane 0 rules for family D, `SP-17` to `SP-20` | The same for these four; `SP-16` is built from the foundation. | `not built` |
+| **2.3** | Lane 0 rules for family D, `SP-17` to `SP-20` | The same for these four; `SP-16` is built from the foundation. | `checked` |
 | **2.4** | Lane 0 rules for family E, `SP-21` to `SP-25` | Each of the five reaches a recall of at least 0.90 on the vulnerable twins of seeds 1 to 20, with no finding on a fixed twin. | `not built` |
 | **2.5** | Lane 0 rules for family F, `SP-26` to `SP-30` | The same for these five. | `not built` |
 | **2.6** | Lane 0 rules for family G, `SP-31` to `SP-34` | The same for these four; `SP-35` has no lane 0 rule. | `not built` |

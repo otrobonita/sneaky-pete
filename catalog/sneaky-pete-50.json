@@ -523,7 +523,7 @@
       "proofTypes": [
         "observation"
       ],
-      "status": "not built"
+      "status": "built"
     },
     {
       "id": "SP-18",
@@ -552,7 +552,7 @@
       "proofTypes": [
         "observation"
       ],
-      "status": "not built"
+      "status": "built"
     },
     {
       "id": "SP-19",
@@ -581,7 +581,7 @@
       "proofTypes": [
         "observation"
       ],
-      "status": "not built"
+      "status": "built"
     },
     {
       "id": "SP-20",
@@ -610,7 +610,7 @@
       "proofTypes": [
         "observation"
       ],
-      "status": "not built"
+      "status": "built"
     },
     {
       "id": "SP-21",
