@@ -1,6 +1,6 @@
 # Sneaky Pete — Vision
 
-**A deterministic pen-test for the breaches AI coding agents leave in code that passes every check.**
+**A pen-test for the breaches AI coding agents leave in code that passes every check.**
 
 > **Why "Sneaky Pete"?** An attacker gets in through the one door nobody guarded, and a tester has to look for that door the same way. Sneaky Pete does, but only through doors the owner has opened for it, and it never hides what it is doing. The name also describes its main feature, sneaky mode (section 5): it picks the moment to test by itself, on commits, deploys and new environments. A traditional penetration test is expensive, slow and needs a specialist, so most teams never get one. Sneaky Pete is the baseline every team can afford to run on every change: it looks for the 50 most common ways that agent-written code gets breached.
 
