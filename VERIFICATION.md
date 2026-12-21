@@ -2,7 +2,7 @@
 
 This register tracks every objective verification bar in Sneaky Pete, its acceptance identifier from [specs/sneaky-pete-spec.md](./specs/sneaky-pete-spec.md), the command that verifies it, and its honest current status: `checked`, `not built` or `not run`.
 
-**As of 2026-12-21, the foundation (`v0.1`) is built and its steps F.1 (index) and F.2 (history) are `checked`; steps 1.1 (graph-app generator), 1.2 (graph and `nextjs-supabase` adapter), 1.3 (defense depth), 1.4 (the family A rules), 1.5 (the family B rules) and 1.6 (sibling surprise) are `checked`; Milestone 2 step 2.1 (twin pairs for the remaining 37 entries), step 2.2 (the family C rules), step 2.3 (the family D rules), step 2.4 (the family E rules), step 2.5 (the family F rules), step 2.6 (the family G rules), step 2.7 (the family H rules), step 2.8 (the family I rules) and step 2.9 (the family J rules) are `checked`. `SP-ACC-001` through `SP-ACC-007` are `checked`, and the other 16 bars are `not built`.** A command marked planned does not exist yet, or does not cover its bar yet. A bar moves to `checked` only when its command exists, has been run, and passed.
+**As of 2026-12-21, the foundation (`v0.1`) is built and its steps F.1 (index) and F.2 (history) are `checked`; steps 1.1 (graph-app generator), 1.2 (graph and `nextjs-supabase` adapter), 1.3 (defense depth), 1.4 (the family A rules), 1.5 (the family B rules) and 1.6 (sibling surprise) are `checked`; Milestone 2 step 2.1 (twin pairs for the remaining 37 entries), step 2.2 (the family C rules), step 2.3 (the family D rules), step 2.4 (the family E rules), step 2.5 (the family F rules), step 2.6 (the family G rules), step 2.7 (the family H rules), step 2.8 (the family I rules) and step 2.9 (the family J rules) and step 2.10 (the mapping confirmation) are `checked`. `SP-ACC-001` through `SP-ACC-008` are `checked`, and the other 15 bars are `not built`.** A command marked planned does not exist yet, or does not cover its bar yet. A bar moves to `checked` only when its command exists, has been run, and passed.
 
 ---
 
@@ -17,7 +17,7 @@ This register tracks every objective verification bar in Sneaky Pete, its accept
 | `SP-ACC-005` | With the calibrated threshold, sibling surprise flags every seeded odd-one-out route and no route in the fixed twins | Milestone 1 | `npm run verify` | `checked` |
 | `SP-ACC-006` | For each of `SP-01` to `SP-10` in lane 0: recall of at least 0.90 on vulnerable twins and zero findings on fixed twins | Milestone 1 | `npm run verify` | `checked` |
 | `SP-ACC-007` | The twin corpus (seeds 1 to 25 for all 50 entries, and graph seeds 1 to 200) regenerates byte-identically, and each pair's difference is confined to the files its manifest names | Milestone 2 | `npm run verify` | `checked` |
-| `SP-ACC-008` | For each of the 49 entries with a lane 0 rule: recall of at least 0.90, zero findings on fixed twins, a published Wilson interval, and a confirmed CWE and OWASP mapping | Milestone 2 | `sneaky-pete bench run` (planned) | `not built` |
+| `SP-ACC-008` | For each of the 49 entries with a lane 0 rule: recall of at least 0.90, zero findings on fixed twins, a published Wilson interval, and a confirmed CWE and OWASP mapping | Milestone 2 | `npm run verify` | `checked` |
 | `SP-ACC-009` | Evidence fusion scores a Brier score of at most 0.10 on held-out seeds 21 to 25 | Milestone 2 | Planned calibration suite | `not built` |
 | `SP-ACC-010` | The calibration corpus is run through each reference tool from the origin document that reads a repository, and per-entry results are published beside Sneaky Pete's | Milestone 2 | Planned comparison run | `not built` |
 | `SP-ACC-011` | For every entry with a lane 1 proof: zero proofs on fixed twins and recall of at least 0.90 on vulnerable twins; the security mutation score is reproduced exactly on 50 seeded test suites | Milestone 3 | `sneaky-pete bench run` (planned) | `not built` |
@@ -241,6 +241,12 @@ The recall matrix holds eighteen rows. Each of the five finds 20 of 20 vulnerabl
 
 `src/checks/sp46.ts` to `sp50.ts` are the lane 0 rules for `SP-46` to `SP-50`. `SP-46` is `model-output-to-sink` (an `eval` call); `SP-47` is `untrusted-content-tool-call` (a `runTool` call in a file with no `approve`); `SP-48` is `mcp-endpoint-without-auth` (a `listTools` call in a file with no `authorization`); `SP-49` is `model-key-in-client` (a public `NEXT_PUBLIC_` name that carries an API key); `SP-50` is `retrieval-without-isolation` (a `store.query(query)` call with one argument). The recall matrix holds forty-nine rows; each of the five finds 20 of 20 vulnerable twins and reports nothing on any fixed twin.
 
+### The mapping confirmation (2.10)
+
+`docs/mapping-confirmation.md` records the confirmation of 2026-12-21. The 40 distinct CWE ids in the catalog were read from `https://cwe.mitre.org/data/definitions/<number>.html` (CWE 5.1): every page answered HTTP 200 and its name matches the catalog entry. The OWASP Top 10:2025 categories were read from `https://owasp.org/Top10/2025/`. Every catalog entry has `mappingStatus: "confirmed"` now.
+
+One mapping changed. The official page of CWE-613 (Insufficient Session Expiration) marks the entry deprecated and its mapping usage PROHIBITED, and suggests CWE-1463 and CWE-1464. SP-12 therefore maps to CWE-1463 and CWE-1464; the catalog and the vision row changed together. The other 49 entries keep their mapping. With that, `SP-ACC-008` is `checked`: the recall matrix holds 49 rows, every row meets the bar, and every mapping is confirmed.
+
 ---
 
 ## What Is Not Verified
@@ -269,7 +275,7 @@ The recall matrix holds eighteen rows. Each of the five finds 20 of 20 vulnerabl
 **About the documents:**
 
 - **The statistics in `VISION.md`.** They were taken from search summaries of the sources, and the sources were not read in full.
-- **The CWE and OWASP mappings.** All 50 are drafts until `SP-ACC-008`.
+- **The CWE and OWASP mappings.** They were confirmed against the official pages on 2026-12-21; the names and the change of SP-12 are in [docs/mapping-confirmation.md](./docs/mapping-confirmation.md). The classification is the project's judgment and no second reviewer has checked it.
 - **The evidence grades.** They are a first judgment of how well each catalog entry is supported.
 - **Every default marked "pending calibration"** in the specification, section 7.11.
 - **The legal statements.** Nothing has been reviewed by a lawyer. That includes [LICENSE.md](./LICENSE.md) and [LEGAL.md](./LEGAL.md).

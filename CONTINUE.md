@@ -2,7 +2,7 @@
 
 ## Where It Stands (2026-12-21)
 
-**The foundation (`v0.1`) is built, and its steps F.1 (index) and F.2 (history) are `checked`; steps 1.1 (graph-app generator), 1.2 (graph and `nextjs-supabase` adapter), 1.3 (defense depth), 1.4 (the family A rules), 1.5 (the family B rules) and 1.6 (sibling surprise) are `checked`.** Milestone 2 step 2.1 (twin pairs for the remaining 37 entries), step 2.2 (the family C rules), step 2.3 (the family D rules), step 2.4 (the family E rules), step 2.5 (the family F rules), step 2.6 (the family G rules), step 2.7 (the family H rules), step 2.8 (the family I rules) and step 2.9 (the family J rules) are `checked`. `npm run verify` passes with 393 tests and a compliance check of 15 rules. `SP-ACC-001` through `SP-ACC-007` are `checked`, and the other 16 bars are `not built`.
+**The foundation (`v0.1`) is built, and its steps F.1 (index) and F.2 (history) are `checked`; steps 1.1 (graph-app generator), 1.2 (graph and `nextjs-supabase` adapter), 1.3 (defense depth), 1.4 (the family A rules), 1.5 (the family B rules) and 1.6 (sibling surprise) are `checked`.** Milestone 2 step 2.1 (twin pairs for the remaining 37 entries), step 2.2 (the family C rules), step 2.3 (the family D rules), step 2.4 (the family E rules), step 2.5 (the family F rules), step 2.6 (the family G rules), step 2.7 (the family H rules), step 2.8 (the family I rules), step 2.9 (the family J rules) and step 2.10 (the mapping confirmation) are `checked`. `npm run verify` passes with 393 tests and a compliance check of 15 rules. `SP-ACC-001` through `SP-ACC-008` are `checked`, and the other 15 bars are `not built`.
 
 - **What runs.** A lane 0 scan reads a folder, its git index and its git history, runs the checks for `SP-16`, `SP-41` and `SP-42`, and writes a report that is the same, byte for byte, for the same files, seed and time. The [README.md](./README.md) lists the commands and shows a run.
 - **What does not exist.** The other 47 checks, the security property graph, lane 1 and lane 2, the scope gate apart from the stop file, the HTTP gateway and the MCP adapter. The table in section 1.2 of the specification has the details.
@@ -169,10 +169,16 @@
 - **Tests.** `npm run verify` passes with 393 tests; the README example is 25,732 bytes with its new digest. With every entry tested except `SP-35`, the recall matrix has no "not tested" rows: the report tests cover that state and build the untested-family case synthetically.
 - **Documents.** The README 2.9 row is `checked`, the Milestone 2 roadmap cell says steps 2.1 to 2.9 `checked`, and VERIFICATION.md has the family J section.
 
+**Milestone 2, step 2.10 (2026-12-21):**
+
+- **2.10 is done.** `docs/mapping-confirmation.md` records the confirmation against the official CWE 5.1 pages (all 40 distinct CWE ids answered HTTP 200 and their names match) and the OWASP Top 10:2025 page. Every catalog entry has `mappingStatus: "confirmed"`. The page of CWE-613 marks it deprecated and its mapping use PROHIBITED, so SP-12 now maps to CWE-1463 and CWE-1464; the catalog and the vision row changed together. `SP-ACC-008` is `checked`.
+- **Tests.** `npm run verify` passes with 393 tests; the README example is 25,732 bytes with a new digest (the catalog digest is in the report).
+- **Documents.** The README 2.10 row is `checked`, the Milestone 2 roadmap cell says steps 2.1 to 2.10 `checked`, and VERIFICATION.md has the mapping confirmation section.
+
 ## Next Up
 
 1. **Scan applications, and let someone else read the findings.** The first scan read libraries, and the hand that wrote the patterns read its findings. The catalog is about applications that coding agents write. A few of the owner's own repositories are the next step: read every finding, and write down each flaw that is known to be there and was not found. Lane 0 reads and nothing else.
-2. **Continue Milestone 2**: steps 2.1 to 2.9 are `checked` (`SP-ACC-007` and the family C, D, E, F, G, H, I and J rules; all 49 lane 0 rules are built). Next is 2.10, the mapping confirmation (`SP-ACC-008` cannot pass while any mapping is `draft`); then evidence fusion (2.11) and the reference tools (2.12).
+2. **Continue Milestone 2**: steps 2.1 to 2.10 are `checked` (`SP-ACC-007` and `SP-ACC-008`, all 49 lane 0 rules and the confirmed mappings). Next is 2.11, evidence fusion: the Brier score must be at most 0.10 on held-out seeds 21 to 25 (`SP-ACC-009`); then 2.12, the reference tools (`SP-ACC-010`).
 
 ## Waiting on the Owner
 

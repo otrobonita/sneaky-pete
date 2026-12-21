@@ -8,7 +8,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 
 const EXPECTED_BYTES = 25732;
-const EXPECTED_SHA256 = '0c02c29415aa2d5f24d472f645e4415aecf103d21e994d2093d0226a5ae21369';
+const EXPECTED_SHA256 = 'aeb7e5582c1faf85de353b857c9f7beab9ac10671b6ea2e4f96f90b601a8492d';
 const NOW = '2026-12-19T10:00:00Z';
 const bin = join('dist', 'src', 'surfaces', 'bin.js');
 
