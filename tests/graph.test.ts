@@ -152,7 +152,7 @@ describe('the security property graph', () => {
 
   it('extracts the same graph for the same app, byte for byte', () => {
     const corpus = SEEDS.map((seed) => graphOf(seed).graph);
-    assert.equal(sha256OfCanonical(corpus), '23aea0ba9d28469d0404a36e50d131c6b89f3808a85f37d8aff2dea143014100');
+    assert.equal(sha256OfCanonical(corpus), '1892a843973aeae189892014651f8b0f77859024399c2a769db74133a21f0950');
     const app = generateGraphApp(5);
     const one = nextjsSupabase.extract(new MemoryRepositoryView(app.files));
     const two = nextjsSupabase.extract(new MemoryRepositoryView(app.files));

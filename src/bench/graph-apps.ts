@@ -116,6 +116,8 @@ interface Plan {
   hasMiddleware: boolean;
   extraRole: boolean;
   policies: PolicyPlan[];
+  /** The fixed sibling of seed 1: the odd route carries the rate-limit guard as well. */
+  fixedSibling?: boolean;
 }
 
 function makePlan(seed: number): Plan {
@@ -327,7 +329,7 @@ function itemRoutes(p: Plan): BuiltRoute[] {
 function siblingRoutes(p: Plan): BuiltRoute[] {
   const routes: BuiltRoute[] = [];
   SIBLINGS.forEach((sibling, index) => {
-    const odd = index === p.oddSibling;
+    const odd = p.fixedSibling !== true && index === p.oddSibling;
     const role = sibling === 'export' && p.extraRole;
     const imports = [
       "import { NextResponse } from 'next/server';",
@@ -449,8 +451,14 @@ function readmeSource(p: Plan): string {
  * The app of one graph seed: the files and the manifest that names every route, guard and data
  * policy that was generated. The same seed always gives the same bytes.
  */
-export function generateGraphApp(seed: number): GraphApp {
+export interface GraphAppOptions {
+  /** Give the seeded odd-one-out route the rate-limit guard too: the fixed twin. */
+  fixSibling?: boolean;
+}
+
+export function generateGraphApp(seed: number, options: GraphAppOptions = {}): GraphApp {
   const p = makePlan(seed);
+  if (options.fixSibling === true) p.fixedSibling = true;
   const files = new Map<string, string>();
   files.set('package.json', packageJson(p));
   files.set('tsconfig.json', tsconfigJson(p));
