@@ -9,28 +9,67 @@ permissions:
   contents: read
 
 jobs:
+  # Does the change touch only text and images? Then Linux checks it, and nobody waits for
+  # the other systems. Anything this step does not recognize counts as code.
+  scope:
+    runs-on: ubuntu-latest
+    outputs:
+      text-only: ${{ steps.files.outputs.text-only }}
+    steps:
+      # Regulated repos: pin every action to its full 40-char commit SHA instead of @v7
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 2  # HEAD^1 is the base of a pull request, and the previous main after a merge
+          persist-credentials: false
+
+      - name: Look at the changed files
+        id: files
+        run: |
+          text_only=false
+          if [ "$GITHUB_EVENT_NAME" != workflow_dispatch ]; then
+            files="$(git diff --name-only --no-renames HEAD^1 HEAD)"
+            echo "$files"
+            if [ -n "$files" ] && ! grep -qvE '^([^/]+\.md|specs/[^/]+\.md|docs/.+|pete-character/.+)$' <<< "$files"; then
+              text_only=true
+            fi
+          fi
+          echo "text-only=$text_only" | tee -a "$GITHUB_OUTPUT"
+
   verify:
+    needs: scope
     # The README promises Node.js 22 or later on any system. Check what it promises.
     strategy:
       fail-fast: false
       matrix:
         os: [ubuntu-latest, windows-latest, macos-latest]
         node: ['22', '24']
-    runs-on: ${{ matrix.os }}
+    # The ruleset of main requires all six jobs by name, so none may be left out. For a text
+    # change, the Windows and macOS jobs start on Linux and only say that they were skipped.
+    runs-on: ${{ needs.scope.outputs.text-only == 'true' && 'ubuntu-latest' || matrix.os }}
+    env:
+      SKIP: ${{ needs.scope.outputs.text-only == 'true' && matrix.os != 'ubuntu-latest' }}
     steps:
+      - name: Skip a text change on this system
+        if: env.SKIP == 'true'
+        run: echo "::notice::Only text or images changed, so this job was skipped. The Linux jobs run the checks."
+
       # Regulated repos: pin every action to its full 40-char commit SHA instead of @v7
       - uses: actions/checkout@v7
+        if: env.SKIP != 'true'
         with:
           persist-credentials: false
 
       - uses: actions/setup-node@v7
+        if: env.SKIP != 'true'
         with:
           node-version: ${{ matrix.node }}
           cache: npm
 
       - name: Install without lifecycle scripts
+        if: env.SKIP != 'true'
         run: npm ci --ignore-scripts
 
       # Type check, build, tests, compliance check, and the README example byte for byte
       - name: Verify
+        if: env.SKIP != 'true'
         run: npm run verify
