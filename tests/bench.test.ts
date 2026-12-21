@@ -10,7 +10,7 @@ import {
   reportedBy,
   reportsOnlyTheSeededFlaw,
 } from '../src/bench/recall.js';
-import { TWIN_ENTRIES, generateTwin } from '../src/bench/twins.js';
+import { generateTwin } from '../src/bench/twins.js';
 import type { LaneZeroCheck } from '../src/checks/check.js';
 import { LANE_ZERO_CHECKS } from '../src/checks/registry.js';
 import { ContentError, RECALL_MATRIX_FILE, parseRecallMatrix } from '../src/content/load.js';
@@ -42,7 +42,7 @@ describe('the recall matrix', () => {
   });
 
   it('holds one lane 0 row per built check, counted on the calibration seeds', () => {
-    assert.deepEqual(RECALL.rows.map((row) => [row.catalogId, row.lane]), TWIN_ENTRIES.map((id) => [id, 0]));
+    assert.deepEqual(RECALL.rows.map((row) => [row.catalogId, row.lane]), LANE_ZERO_CHECKS.map((check) => [check.catalogId, 0]));
     assert.deepEqual(CALIBRATION_SEEDS, { from: 1, to: 20 });
     for (const row of RECALL.rows) {
       assert.equal(row.seeded, 20);
@@ -164,7 +164,7 @@ describe('the recall matrix', () => {
 
   it('sorts the rows, whatever order the checks come in', () => {
     const reversed = countRecallMatrix(CATALOG, [...LANE_ZERO_CHECKS].reverse());
-    assert.deepEqual(reversed.rows.map((row) => row.catalogId), TWIN_ENTRIES);
+    assert.deepEqual(reversed.rows.map((row) => row.catalogId), LANE_ZERO_CHECKS.map((check) => check.catalogId));
     assert.equal(canonicalize(reversed), canonicalize(countRecallMatrix(CATALOG)));
   });
 
@@ -238,6 +238,6 @@ describe('the recall matrix', () => {
     assert.deepEqual(validateRecallMatrix(null), ['The recall matrix must hold an object.']);
     assert.throws(() => parseRecallMatrix('[]'), ContentError);
     assert.throws(() => parseRecallMatrix('{'), ContentError);
-    assert.equal(parseRecallMatrix(committed).rows.length, TWIN_ENTRIES.length);
+    assert.equal(parseRecallMatrix(committed).rows.length, LANE_ZERO_CHECKS.length);
   });
 });

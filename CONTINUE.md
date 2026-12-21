@@ -2,7 +2,7 @@
 
 ## Where It Stands (2026-12-21)
 
-**The foundation (`v0.1`) is built, and its steps F.1 (index) and F.2 (history) are `checked`; steps 1.1 (graph-app generator), 1.2 (graph and `nextjs-supabase` adapter), 1.3 (defense depth), 1.4 (the family A rules), 1.5 (the family B rules) and 1.6 (sibling surprise) are `checked`.** `npm run verify` passes with 357 tests and a compliance check of 15 rules. `SP-ACC-001` through `SP-ACC-006` are `checked`, and the other 17 bars are `not built`.
+**The foundation (`v0.1`) is built, and its steps F.1 (index) and F.2 (history) are `checked`; steps 1.1 (graph-app generator), 1.2 (graph and `nextjs-supabase` adapter), 1.3 (defense depth), 1.4 (the family A rules), 1.5 (the family B rules) and 1.6 (sibling surprise) are `checked`.** Milestone 2 step 2.1 (twin pairs for the remaining 37 entries) is `checked`. `npm run verify` passes with 357 tests and a compliance check of 15 rules. `SP-ACC-001` through `SP-ACC-007` are `checked`, and the other 16 bars are `not built`.
 
 - **What runs.** A lane 0 scan reads a folder, its git index and its git history, runs the checks for `SP-16`, `SP-41` and `SP-42`, and writes a report that is the same, byte for byte, for the same files, seed and time. The [README.md](./README.md) lists the commands and shows a run.
 - **What does not exist.** The other 47 checks, the security property graph, lane 1 and lane 2, the scope gate apart from the stop file, the HTTP gateway and the MCP adapter. The table in section 1.2 of the specification has the details.
@@ -115,10 +115,16 @@
 - **Tests.** `tests/sibling-surprise.test.ts`: on seeds 1 to 20 every seeded odd-one-out route is flagged (rate-limit, 9 of 9 siblings, 3.459 bits) and no route of a fixed twin is flagged; seeds 21 to 200 behave the same. `SP-ACC-005` is `checked`.
 - **Documents.** The README's 1.6 row is `checked`, the spec's 7.2 threshold is marked calibrated, and all six bars `SP-ACC-001` through `SP-ACC-006` are `checked`.
 
+**Milestone 2, step 2.1 (2026-12-21):**
+
+- **2.1 is done.** `src/bench/m2-twins.ts` builds twin pairs for the 37 entries that had none (families C to J); `TWIN_ENTRIES` holds all fifty entries and every entry has eight variants. The corpus is 1,250 pairs and its digest is new (`8f87a7a8331e4f8eb5c7f925607ab41fd01d1b964e12354ffeeee6588cc323a0`). The acceptance tests now loop over the built checks (13) rather than all twin entries, and `bench run` counts the built checks. `SP-ACC-007` is `checked`.
+- **Tests.** `npm run verify` passes with 357 tests; the twin fixture tests cover all 50 entries, and the built checks report nothing on the new twins for seeds 1 to 5.
+- **Documents.** The README 2.1 row and the Milestone 2 roadmap cell say step 2.1 `checked`; VERIFICATION.md has the twin corpus section.
+
 ## Next Up
 
 1. **Scan applications, and let someone else read the findings.** The first scan read libraries, and the hand that wrote the patterns read its findings. The catalog is about applications that coding agents write. A few of the owner's own repositories are the next step: read every finding, and write down each flaw that is known to be there and was not found. Lane 0 reads and nothing else.
-2. **Start Milestone 2** (`SP-ACC-007` to `SP-ACC-010`), now cut into steps in the README: 2.1 twin pairs for the other 37 entries, 2.2 to 2.9 the lane 0 rules of families C to J (with `SP-16`, `SP-41` and `SP-42` already built), 2.10 the mapping confirmation, 2.11 evidence fusion and 2.12 the reference tools. Milestone 1 is `checked` (`SP-ACC-001` through `SP-ACC-006`).
+2. **Continue Milestone 2**: step 2.1 is `checked` (`SP-ACC-007`). Next is 2.2, the lane 0 rules for family C, `SP-11` to `SP-15`; after that the other families (2.3 to 2.9), the mapping confirmation (2.10), evidence fusion (2.11) and the reference tools (2.12).
 
 ## Waiting on the Owner
 

@@ -316,7 +316,7 @@ function benchRun(io: CliIo, flags: Flags, rest: readonly string[]): number {
   const catalog: Catalog = loadCatalog(io.contentRoot);
   const pairs = CALIBRATION_SEEDS.to - CALIBRATION_SEEDS.from + 1;
   io.stderr(
-    `Checking ${String(pairs)} twin pairs for each of ${String(TWIN_ENTRIES.length)} entries · lane 0 · read-only\n`,
+    `Checking ${String(pairs)} twin pairs for each of ${String(builtCatalogIds().length)} entries · lane 0 · read-only\n`,
   );
   const matrix = countRecallMatrix(catalog);
   if (flags.out !== undefined) {
