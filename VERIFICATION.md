@@ -2,7 +2,7 @@
 
 This register tracks every objective verification bar in Sneaky Pete, its acceptance identifier from [specs/sneaky-pete-spec.md](./specs/sneaky-pete-spec.md), the command that verifies it, and its honest current status: `checked`, `not built` or `not run`.
 
-**As of 2026-12-21, the foundation (`v0.1`) is built and its steps F.1 (index) and F.2 (history) are `checked`; step 1.1 (graph-app generator) is `checked`. `SP-ACC-001` and `SP-ACC-002` are `checked`, and the other 21 bars are `not built`.** A command marked planned does not exist yet, or does not cover its bar yet. A bar moves to `checked` only when its command exists, has been run, and passed.
+**As of 2026-12-21, the foundation (`v0.1`) is built and its steps F.1 (index) and F.2 (history) are `checked`; steps 1.1 (graph-app generator), 1.2 (graph and `nextjs-supabase` adapter) and 1.3 (defense depth) are `checked`. `SP-ACC-001` through `SP-ACC-004` are `checked`, and the other 19 bars are `not built`.** A command marked planned does not exist yet, or does not cover its bar yet. A bar moves to `checked` only when its command exists, has been run, and passed.
 
 ---
 
@@ -12,8 +12,8 @@ This register tracks every objective verification bar in Sneaky Pete, its accept
 | :--- | :--- | :--- | :--- | :--- |
 | `SP-ACC-001` | Strict TypeScript compiles with zero errors; the catalog loads with exactly 50 entries; a lane 0 scan with `SP-16`, `SP-41` and `SP-42` finds each seeded flaw and reports nothing on each fixed twin for seeds 1 to 20; the report records the trigger, the catalog digest and its content stamp, and is byte-identical across 100 runs | Foundation Baseline (`v0.1`) | `npm run verify` | `checked` |
 | `SP-ACC-002` | The compliance check passes: required documents exist, the catalog file and the vision agree, every lane 0 check is read-only and no lane 2 check is intrusive, no unseeded randomness, no network imports in lane 0 modules, no real secrets in source or tests | Foundation Baseline (`v0.1`) | `npm run compliance:check` | `checked` |
-| `SP-ACC-003` | The `nextjs-supabase` adapter recovers 100% of the routes, guards and data policies in the manifests of graph seeds 1 to 200, and adds none | Milestone 1 | Planned graph recovery suite | `not built` |
-| `SP-ACC-004` | Defense depth equals the value from exhaustive path enumeration for every sink and guard kind in graph seeds 1 to 200 | Milestone 1 | Planned defense depth suite | `not built` |
+| `SP-ACC-003` | The `nextjs-supabase` adapter recovers 100% of the routes, guards and data policies in the manifests of graph seeds 1 to 200, and adds none | Milestone 1 | `npm run verify` | `checked` |
+| `SP-ACC-004` | Defense depth equals the value from exhaustive path enumeration for every sink and guard kind in graph seeds 1 to 200 | Milestone 1 | `npm run verify` | `checked` |
 | `SP-ACC-005` | With the calibrated threshold, sibling surprise flags every seeded odd-one-out route and no route in the fixed twins | Milestone 1 | Planned sibling surprise suite | `not built` |
 | `SP-ACC-006` | For each of `SP-01` to `SP-10` in lane 0: recall of at least 0.90 on vulnerable twins and zero findings on fixed twins | Milestone 1 | `sneaky-pete bench run` (planned) | `not built` |
 | `SP-ACC-007` | The twin corpus (seeds 1 to 25 for all 50 entries, and graph seeds 1 to 200) regenerates byte-identically, and each pair's difference is confined to the files its manifest names | Milestone 2 | `sneaky-pete bench generate` (planned) | `not built` |
@@ -43,7 +43,7 @@ This register tracks every objective verification bar in Sneaky Pete, its accept
 | Step | Result |
 | :--- | :--- |
 | Type check and build, with strict TypeScript | No error |
-| Tests | 332 of 332 passed, in thirteen test files |
+| Tests | 343 of 343 passed, in fifteen test files |
 | Compliance check | 15 rules, no violation |
 | README example | 17,050 bytes, same digest |
 
@@ -175,6 +175,16 @@ The graph-app generator is covered by `npm run verify`. `tests/graph-apps.test.t
 
 The adapter that will read these apps is not built yet (step 1.2).
 
+### The graph and the adapter (1.2)
+
+`tests/graph.test.ts` covers the graph and the `nextjs-supabase` adapter with `npm run verify`. For all 200 graph seeds it demands that the adapter recovers exactly the routes, guards and data policies of the manifest and adds none, with the same kinds and placements; that the table metadata and data-policy expressions match; that edges name existing nodes; and that each entry reaches its handler. It also pins one digest over the 200 extracted graphs.
+
+The adapter reads app-router route handlers, the middleware and SQL migrations, and the Supabase table calls in the handlers. Pages-router routes, server actions, webhook routes, the other sink kinds, client reachability and key usage are not read yet.
+
+### Defense depth (1.3)
+
+`tests/defense-depth.test.ts` covers defense depth with `npm run verify`. For all 200 graph seeds, every sink and every guard kind of section 7.1, the 0-1 breadth-first search in `src/graph/depth.ts` gives the same value as an exhaustive enumeration of every simple path from every untrusted entry to the sink, plus the data-policy guards that protect its asset. The test also checks a hand-built graph for the path, the policy contribution and the unreachable case, and that the result is the same every time.
+
 ---
 
 ## What Is Not Verified
@@ -198,6 +208,7 @@ The adapter that will read these apps is not built yet (step 1.2).
 - **The compliance check reads text.** It is a tripwire against drift, not a sandbox. A module name that is put together at run time is reported, but code that hides what it does from a text search is not found.
 - **Large repositories.** Memory was not measured, and speed only as the figure above. A file over 2 MiB is counted and not read.
 - **An unreadable file.** One file that cannot be read stops the scan of a whole folder. Leaving it out and naming it is not built.
+- **The `nextjs-supabase` adapter beyond the generated apps.** It is counted on the 200 generated graph apps only. Pages-router routes, server actions, webhook routes, client reachability, key usage and the other sink kinds are not read yet.
 
 **About the documents:**
 

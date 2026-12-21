@@ -144,10 +144,10 @@ function keyBlock(marked: boolean): string {
 
 // ---- The register row the status cases change ----
 
-const BAR_ROW = '| Planned graph recovery suite | `not built` |';
+const BAR_ROW = 'adds none | Milestone 1 | `npm run verify` | `checked` |';
 
 function bar(command: string, status: string): (content: string) => string {
-  return (content) => replaceOnce(content, BAR_ROW, `| ${command} | ${status} |`);
+  return (content) => replaceOnce(content, BAR_ROW, `adds none | Milestone 1 | ${command} | ${status} |`);
 }
 
 interface Case {
@@ -955,7 +955,7 @@ describe('what the compliance check lets through', () => {
     ['a key and a private key block with the fixture marker', () => changed({ 'tests/extra.test.ts': text(`const token = '${MARKED_KEY}';`, 'const pem = `', keyBlock(true), '`;') })],
     ['a status written without backticks', () => changed({ 'VERIFICATION.md': bar('Planned graph recovery suite', 'not run') })],
     ['a bar that is "not run" with a command that does not exist', () => changed({ 'VERIFICATION.md': bar('`npm run verify-all`', '`not run`') })],
-    ['a bar "checked" by a script of the package file', () => changed({ 'VERIFICATION.md': bar('`npm run verify`', '`checked`') })],
+    ['a bar "checked" by a script of the package file', () => changed({ 'VERIFICATION.md': bar('`npm run test`', '`checked`') })],
     ['a bar "checked" by a command of the engine', () => changed({ 'VERIFICATION.md': bar('`sneaky-pete bench run`', '`checked`') })],
     ['a bar "checked" by a command of the engine with arguments', () => changed({ 'VERIFICATION.md': bar('`sneaky-pete bench run --json`', '`checked`') })],
     [

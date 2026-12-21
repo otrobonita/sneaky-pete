@@ -2,7 +2,7 @@
 
 > **Scope:** A deterministic pen-test for codebases, built around a catalog of 50 breach classes that survive lint, types, tests and review. Three lanes (read the repository, test a disposable local copy, test a live target), proofs instead of guesses, and one command contract for people and bots.
 > **Domain boundary:** Static analysis over a security property graph, deterministic request probing, counted statistics, hashing and signatures. **No unseeded randomness, no network in lane 0.**
-> **Status:** The foundation (`v0.1`) is built. Section 1.2 says what it holds. Of the acceptance bars in section 12, `SP-ACC-001` and `SP-ACC-002` are `checked` and the other 21 are `not built`. Everything else in this document is specified and not built. Defaults marked *pending calibration* are starting values, not measured ones.
+> **Status:** The foundation (`v0.1`) is built. Section 1.2 says what it holds. Of the acceptance bars in section 12, `SP-ACC-001` through `SP-ACC-004` are `checked` and the other 19 are `not built`. The 200 graph apps, the graph, the `nextjs-supabase` adapter and defense depth are built for Milestone 1; the guard checks for families A and B and sibling surprise are not. Everything else in this document is specified and not built. Defaults marked *pending calibration* are starting values, not measured ones.
 
 This document is the canonical technical reference for [VISION.md](../VISION.md). Where the two disagree, this document is corrected first and the vision follows.
 
@@ -40,7 +40,7 @@ Sneaky Pete/
   src/repo/        repository readers (section 4.5)
   src/content/     loads the catalog and the recall matrix that ship with the engine
   src/planner/     triggers, tiers, environment registry (sneaky mode, planned)
-  src/graph/       security property graph and stack adapters (planned)
+  src/graph/       security property graph and stack adapters (partly built, see section 1.2)
   src/checks/      one module per catalog entry; three exist (section 3.2)
   src/oracles/     structural and canary proofs (planned)
   src/bench/       twin generator, graph-app generator and recall matrix; mutation operators (planned)
@@ -538,7 +538,7 @@ A *gate command* is a command line that runs a test, lint, type-check or scan to
 
 ---
 
-## 4. The Security Property Graph (`src/graph/`, planned)
+## 4. The Security Property Graph (`src/graph/`, partly built, see section 1.2)
 
 ### 4.1 Nodes and edges
 
@@ -557,9 +557,19 @@ export interface GraphNode {
   kind: NodeKind;
   guardKind?: GuardKind;
   guardPlacement?: GuardPlacement;
+  enforces?: GuardKind[];              // a data-policy guard: the kinds the policy enforces
+  policy?: {                           // a data-policy guard: what it matches
+    command: 'select' | 'insert' | 'update' | 'delete' | 'all';
+    roles: string[];
+    using: string | null;
+    withCheck: string | null;
+  };
   sinkKind?: SinkKind;
   untrusted?: boolean;                 // entries only
   location: SourceLocation | null;
+  rowLevelSecurity?: boolean;          // an asset
+  tenantColumn?: string | null;        // an asset
+  userColumn?: string | null;          // an asset
 }
 
 export type EdgeKind = 'flows-to' | 'reads' | 'writes' | 'protects';
@@ -570,6 +580,7 @@ export interface GraphEdge { from: string; to: string; kind: EdgeKind; }
 - `flows-to` runs in the direction a request travels: entry, guards and handlers in order, then sink.
 - `reads` and `writes` join a sink to an asset.
 - `protects` joins a data-level guard (a row-level security policy) to an asset. A path to that asset counts the policy as one guard of the kinds it enforces.
+- A data-policy guard has `guardKind: 'data-policy'`, placement `data` and the kinds the policy enforces in `enforces`. Its `protects` edge joins it to the asset.
 
 ### 4.2 Stable node identifiers
 
@@ -580,6 +591,8 @@ export interface GraphEdge { from: string; to: string; kind: EdgeKind; }
 | handler | `handler:<file>#<symbol>` | `handler:src/app/api/orders/[id]/route.ts#DELETE` |
 | sink | `sink:<file>:<line>` | `sink:src/app/api/orders/[id]/route.ts:42` |
 | asset | `asset:<type>:<name>` | `asset:table:public.orders` |
+
+A data-policy guard uses its policy name as the symbol: `guard:<file>#<policy name>`.
 
 ### 4.3 Stack adapters
 
@@ -611,9 +624,11 @@ The first adapter, `nextjs-supabase`, extracts:
 
 Later adapters (Express, FastAPI, Django, one older stack) emit the same node and edge kinds. Checks never read source text directly, only the graph and a small set of configuration readers. The three foundation rules are the exception: `SP-16`, `SP-41` and `SP-42` are text and configuration rules that need no graph, and they read files through `RepositoryView` (section 3.2).
 
+The version built for Milestone 1 reads what the graph apps write: app-router route handlers, the middleware, handler guards, schema validation calls, rate-limit calls, Supabase table calls, and tables and policies from SQL migrations. Pages-router routes, server actions, webhook routes, the other sink kinds, client reachability and key usage are not read yet.
+
 ### 4.4 Sibling groups
 
-Routes are siblings when they share the same parent path segment and touch the same asset. A group is used for sibling surprise only when it has at least four members besides the route in question.
+Routes are siblings when they share the same parent path segment and touch the same asset. A group is used for sibling surprise only when it has at least four members besides the route in question. `src/graph/siblings.ts` computes the used groups from the graph: same parent path and a common asset, with at least five members. `siblingGroupFor` returns the group of one entry, or null when its group is too small.
 
 ### 4.5 Repository readers (`src/repo/`)
 
@@ -805,7 +820,7 @@ One rule covers every formula: it is deterministic, it has an acceptance bar tha
          of the number of distinct guard nodes of kind k on p
 ```
 
-Computed by a 0-1 breadth-first search from a virtual source joined to every untrusted entry. A guard node of kind `k` has weight 1 and every other node has weight 0. Nodes are visited in order of identifier, so the result and the reported path are deterministic. A `protects` edge on the sink's asset adds 1 for the kinds the policy enforces.
+Computed by a 0-1 breadth-first search from a virtual source joined to every untrusted entry, in `src/graph/depth.ts`. A guard node of kind `k` has weight 1 and every other node has weight 0. Nodes are visited in order of identifier, so the result and the reported path are deterministic. A `protects` edge on the sink's asset adds 1 for the kinds the policy enforces: every distinct data-policy guard on the sink's asset that enforces `k` adds one, whether or not the path carries another guard of that kind. A sink that no untrusted entry reaches has depth infinity.
 
 ### 7.2 Sibling surprise
 
@@ -1276,7 +1291,7 @@ Whether the owner counts as a manufacturer under the Cyber Resilience Act, with 
 
 ## 12. Acceptance Bars (`SP-ACC-001` through `SP-ACC-023`)
 
-The two foundation bars are `checked`. The other 21 are `not built`. The live status is kept in [VERIFICATION.md](../VERIFICATION.md).
+The four bars `SP-ACC-001` through `SP-ACC-004` are `checked`. The other 19 are `not built`. The live status is kept in [VERIFICATION.md](../VERIFICATION.md).
 
 | ID | Bar | Milestone |
 | :--- | :--- | :--- |
