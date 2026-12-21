@@ -2,7 +2,7 @@
 
 This register tracks every objective verification bar in Sneaky Pete, its acceptance identifier from [specs/sneaky-pete-spec.md](./specs/sneaky-pete-spec.md), the command that verifies it, and its honest current status: `checked`, `not built` or `not run`.
 
-**As of 2026-12-21, the foundation (`v0.1`) is built and its steps F.1 (index) and F.2 (history) are `checked`; steps 1.1 (graph-app generator), 1.2 (graph and `nextjs-supabase` adapter), 1.3 (defense depth), 1.4 (the family A rules), 1.5 (the family B rules) and 1.6 (sibling surprise) are `checked`; Milestone 2 step 2.1 (twin pairs for the remaining 37 entries), step 2.2 (the family C rules) and step 2.3 (the family D rules) are `checked`. `SP-ACC-001` through `SP-ACC-007` are `checked`, and the other 16 bars are `not built`.** A command marked planned does not exist yet, or does not cover its bar yet. A bar moves to `checked` only when its command exists, has been run, and passed.
+**As of 2026-12-21, the foundation (`v0.1`) is built and its steps F.1 (index) and F.2 (history) are `checked`; steps 1.1 (graph-app generator), 1.2 (graph and `nextjs-supabase` adapter), 1.3 (defense depth), 1.4 (the family A rules), 1.5 (the family B rules) and 1.6 (sibling surprise) are `checked`; Milestone 2 step 2.1 (twin pairs for the remaining 37 entries), step 2.2 (the family C rules), step 2.3 (the family D rules) and step 2.4 (the family E rules) are `checked`. `SP-ACC-001` through `SP-ACC-007` are `checked`, and the other 16 bars are `not built`.** A command marked planned does not exist yet, or does not cover its bar yet. A bar moves to `checked` only when its command exists, has been run, and passed.
 
 ---
 
@@ -43,9 +43,9 @@ This register tracks every objective verification bar in Sneaky Pete, its accept
 | Step | Result |
 | :--- | :--- |
 | Type check and build, with strict TypeScript | No error |
-| Tests | 366 of 366 passed, in sixteen test files |
+| Tests | 371 of 371 passed, in sixteen test files |
 | Compliance check | 15 rules, no violation |
-| README example | 20,631 bytes, same digest |
+| README example | 21,576 bytes, same digest |
 
 The six `verify` jobs of GitHub Actions (Linux, Windows and macOS with Node.js 22 and 24) passed for the index change (pull request #9). Since 2026-12-21 a pull request runs the two Linux jobs; the full matrix runs on a push to `main` and on a manual run.
 
@@ -77,7 +77,7 @@ None of these is part of `npm run verify`, and nobody has to repeat one for a ba
 ### This repository, the README example and an unreadable file
 
 - **A scan of this repository with its own tool** (2026-12-21) exited with 0: no finding in 80 files, and the report counted `trackedIgnored: 0`. Seven binary files were left out and counted. Three files carry the fixture marker and were left out, and the report names them: `src/bench/twins.ts`, `tests/checks.test.ts` and `tests/report.test.ts`.
-- **The example in the README** was run as written. The vulnerable twin gives one finding at the line the README shows and exit code 1. The fixed twin gives none and exit code 0. With `--json`, the report of the vulnerable twin has 20,631 bytes and the SHA-256 digest `9a2c674b78055390d5b68723d0f3d00dfb2ec47631e719b947283b8016690447`, in two runs. Another machine should give the same bytes, and that has not been tried.
+- **The example in the README** was run as written. The vulnerable twin gives one finding at the line the README shows and exit code 1. The fixed twin gives none and exit code 0. With `--json`, the report of the vulnerable twin has 21,576 bytes and the SHA-256 digest `c09dcc04688f12403a3bdb06180a298e1d34ea67a03e93e596eb5fded418c9d9`, in two runs. Another machine should give the same bytes, and that has not been tried.
 - **A file that cannot be read.** A scan of a folder that held one file without read permission exited with 2, named the file on standard error and wrote no report.
 
 ### The names in three documents
@@ -211,11 +211,15 @@ The test also guards the calibration boundary: 9 of 9 siblings clear 3.0 bits, 8
 
 `src/checks/sp11.ts` to `sp15.ts` are the lane 0 rules for `SP-11` to `SP-15`. They read the working tree through `RepositoryView` with the foundation's file selection: code and configuration, test code and documentation left out. `SP-11` is `jwt-not-verified` (a token decoded without its signature, or `jwt.decode`); `SP-12` is `token-never-expires` (an `expiresIn` above 30 days); `SP-13` is `predictable-reset-token` (a reset token returned from a counter); `SP-14` is `weak-password-hash` (MD5, SHA-1 or SHA-256 over a password); `SP-15` is `open-redirect` (a `redirect(<request value>)` without an allow-list).
 
-The recall matrix holds eighteen rows. Each of the five finds 20 of 20 vulnerable twins and reports nothing on any fixed twin. The twin corpus digest is `2d284162be3741d5f8195cd1b05bfeb8dfd555b5a10eefc71d9bbbcae004cc2e`.
+The recall matrix holds eighteen rows. Each of the five finds 20 of 20 vulnerable twins and reports nothing on any fixed twin. The twin corpus digest is `eda340e851771c16983d605660705062c96f0158fc01cc82b97e74672d22903d`.
 
 ### The family D rules (2.3)
 
 `src/checks/sp17.ts` to `sp20.ts` are the lane 0 rules for `SP-17` to `SP-20`. `SP-17` is `secret-in-client-code` (a `NEXT_PUBLIC_` name that carries a secret-like value); `SP-18` is `development-default-in-production` (a debug flag or verbose error handler left on); `SP-19` is `cors-credentials-any-origin` (credentials allowed together with a wildcard or a reflected origin); `SP-20` is `insecure-cookie-flags` (a session cookie without HttpOnly, Secure and SameSite). The recall matrix holds twenty-two rows; each of the four finds 20 of 20 vulnerable twins and reports nothing on any fixed twin. `SP-17` leaves the privileged database key of `SP-08` to its own check.
+
+### The family E rules (2.4)
+
+`src/checks/sp21.ts` to `sp25.ts` are the lane 0 rules for `SP-21` to `SP-25`. `SP-21` is `xss-html-sink` (a DOM `innerHTML` assignment or `dangerouslySetInnerHTML`); `SP-22` is `secret-in-log` (a log call with password, secret or token); `SP-23` is `raw-sql-injection` (a query string concatenated with a `+`); `SP-24` is `code-execution-sink` (an `exec` or `execSync` call); `SP-25` is `path-traversal` (a `path.join` or `path.resolve` call without `basename` or `normalize`). The recall matrix holds twenty-seven rows; each of the five finds 20 of 20 vulnerable twins and reports nothing on any fixed twin.
 
 ---
 

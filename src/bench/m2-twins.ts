@@ -143,7 +143,7 @@ const SPECS: readonly SnippetSpec[] = [
     "  console.log('login failed', email, password);",
     '}',
   ], [
-    'export function logLogin{v}(email: string) {',
+    'export function logLogin{v}(email: string, password: string) {',
     "  console.log('login failed', email);",
     '}',
   ]),

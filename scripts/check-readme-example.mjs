@@ -7,8 +7,8 @@ import { mkdtempSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 
-const EXPECTED_BYTES = 20631;
-const EXPECTED_SHA256 = '9a2c674b78055390d5b68723d0f3d00dfb2ec47631e719b947283b8016690447';
+const EXPECTED_BYTES = 21576;
+const EXPECTED_SHA256 = 'c09dcc04688f12403a3bdb06180a298e1d34ea67a03e93e596eb5fded418c9d9';
 const NOW = '2026-12-19T10:00:00Z';
 const bin = join('dist', 'src', 'surfaces', 'bin.js');
 
