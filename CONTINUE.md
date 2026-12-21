@@ -2,7 +2,7 @@
 
 ## Where It Stands (2026-12-21)
 
-**The foundation (`v0.1`) is built, and its steps F.1 (index) and F.2 (history) are `checked`; steps 1.1 (graph-app generator), 1.2 (graph and `nextjs-supabase` adapter), 1.3 (defense depth), 1.4 (the family A rules) and 1.5 (the family B rules) are `checked`.** `npm run verify` passes with 353 tests and a compliance check of 15 rules. `SP-ACC-001` through `SP-ACC-004` and `SP-ACC-006` are `checked`, and the other 18 bars are `not built`.
+**The foundation (`v0.1`) is built, and its steps F.1 (index) and F.2 (history) are `checked`; steps 1.1 (graph-app generator), 1.2 (graph and `nextjs-supabase` adapter), 1.3 (defense depth), 1.4 (the family A rules), 1.5 (the family B rules) and 1.6 (sibling surprise) are `checked`.** `npm run verify` passes with 357 tests and a compliance check of 15 rules. `SP-ACC-001` through `SP-ACC-006` are `checked`, and the other 17 bars are `not built`.
 
 - **What runs.** A lane 0 scan reads a folder, its git index and its git history, runs the checks for `SP-16`, `SP-41` and `SP-42`, and writes a report that is the same, byte for byte, for the same files, seed and time. The [README.md](./README.md) lists the commands and shows a run.
 - **What does not exist.** The other 47 checks, the security property graph, lane 1 and lane 2, the scope gate apart from the stop file, the HTTP gateway and the MCP adapter. The table in section 1.2 of the specification has the details.
@@ -106,13 +106,19 @@
 **Milestone 1, step 1.5 (2026-12-21):**
 
 - **1.5 is done.** `src/bench/family-b.ts` builds twin pairs for `SP-06` to `SP-10`, and `src/checks/sp06.ts` to `sp10.ts` are their lane 0 rules: row-level security missing, a client policy that allows everyone, a privileged key reachable from client code or a public environment prefix (read by `src/checks/key-usage.ts`), an open storage bucket or policy (read by `src/checks/storage-rules.ts`), and a query with no tenant guard or tenant policy. `SP-ACC-006` is `checked`.
-- **Tests.** The five rules find 20 of 20 vulnerable twins and report nothing on the fixed twins; the recall matrix holds thirteen rows. `npm run verify` passes with 353 tests, and the README example is 18,930 bytes.
+- **Tests.** The five rules find 20 of 20 vulnerable twins and report nothing on the fixed twins; the recall matrix holds thirteen rows. `npm run verify` passes with 357 tests, and the README example is 18,930 bytes.
 - **Documents.** The README's 1.5 row is `checked`, and the acceptance count moves to five (`SP-ACC-001` to `SP-ACC-004`, plus `SP-ACC-006`).
+
+**Milestone 1, step 1.6 (2026-12-21):**
+
+- **1.6 is done.** `src/graph/siblings.ts` adds `siblingSurprises(graph)` with the formula of section 7.2 and `SIBLING_SURPRISE_THRESHOLD = 3.0` bits, calibrated on seeds 1 to 20. An entry node records the guard kinds its own chain calls (`guardKinds`), so a shared guard node cannot lend a kind to another route. `generateGraphApp(seed, { fixSibling: true })` gives the fixed twin: the seeded odd route carries the rate-limit guard too.
+- **Tests.** `tests/sibling-surprise.test.ts`: on seeds 1 to 20 every seeded odd-one-out route is flagged (rate-limit, 9 of 9 siblings, 3.459 bits) and no route of a fixed twin is flagged; seeds 21 to 200 behave the same. `SP-ACC-005` is `checked`.
+- **Documents.** The README's 1.6 row is `checked`, the spec's 7.2 threshold is marked calibrated, and all six bars `SP-ACC-001` through `SP-ACC-006` are `checked`.
 
 ## Next Up
 
 1. **Scan applications, and let someone else read the findings.** The first scan read libraries, and the hand that wrote the patterns read its findings. The catalog is about applications that coding agents write. A few of the owner's own repositories are the next step: read every finding, and write down each flaw that is known to be there and was not found. Lane 0 reads and nothing else.
-2. **Build Milestone 1, one step at a time** (`SP-ACC-003` to `SP-ACC-006`): sibling surprise is left, in step 1.6. The threshold is calibrated on the 200 graph apps, where each seed names its odd-one-out route.
+2. **Milestone 1 is complete** (`SP-ACC-001` through `SP-ACC-006` are `checked`). The next milestone is unstarted; its steps should be cut and calibrated the same way, one step at a time, each with its own seeded twins and a bar counted before the next starts.
 
 ## Waiting on the Owner
 

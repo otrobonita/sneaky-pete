@@ -12,7 +12,7 @@
 >
 > Pete looks for that door first. He reads your code the way an attacker would, and his report tells you what he found and what to fix first. He works only inside a scope that a person has signed, and he never hides what he is doing. A traditional pen-test is expensive, slow and needs a specialist, so most teams never get one. Pete is the baseline every team can afford on every change: he looks for the 50 most common ways that agent-written code gets breached. Think of him as your guide to more secure environments, apps and databases.
 
-> **Status (`v0.1`, the foundation):** The engine reads a repository, runs **13 of the 50 checks** and writes a report that can be reproduced byte for byte. Five of the 23 acceptance bars are `checked` (`SP-ACC-001` through `SP-ACC-004`, and `SP-ACC-006`). The other 18 are `not built`, and so are the local and live lanes, the scope gate and sneaky mode. Milestone 1 has its 200 graph apps, its graph, the `nextjs-supabase` adapter, defense depth and the guard checks for family A and family B; sibling surprise is not built yet. A clean report from this version says nothing about the 37 entries it does not test. The five milestones are planned in [VISION.md](./VISION.md), section 8, and the [roadmap](#roadmap) below says when each one is done.
+> **Status (`v0.1`, the foundation):** The engine reads a repository, runs **13 of the 50 checks** and writes a report that can be reproduced byte for byte. Six of the 23 acceptance bars are `checked` (`SP-ACC-001` through `SP-ACC-006`). The other 17 are `not built`, and so are the local and live lanes, the scope gate and sneaky mode. Milestone 1 has its 200 graph apps, its graph, the `nextjs-supabase` adapter, defense depth, the guard checks for family A and family B, and sibling surprise. A clean report from this version says nothing about the 37 entries it does not test. The five milestones are planned in [VISION.md](./VISION.md), section 8, and the [roadmap](#roadmap) below says when each one is done.
 
 > **Scope:** Authorized testing of your own code and systems only. Sneaky Pete gives the same report for the same input every time. Nothing here is legal advice.
 
@@ -47,7 +47,7 @@ Sneaky Pete assumes the team did everything right: the linter is clean, the test
 5. **Scoring.** Estimates what was probably missed and computes the smallest set of fixes that closes every attack path.
 6. **Report.** Writes hash-chained evidence, machine-readable output and a plain-language report that starts with the verdict and states how fresh its checks were.
 
-Of these six steps, Sneaky Pete today has part of step 2 (the graph, the `nextjs-supabase` adapter and defense depth), part of step 3 (thirteen checks, in lane 0), part of step 6 (the evidence chain, the JSON report and the plain-language report) and, from step 1, the stop file. Everything else is planned. [What Runs Today](#what-runs-today) has the details.
+Of these six steps, Sneaky Pete today has part of step 2 (the graph, the `nextjs-supabase` adapter and defense depth), part of step 3 (thirteen checks, in lane 0, and sibling surprise), part of step 6 (the evidence chain, the JSON report and the plain-language report) and, from step 1, the stop file. Everything else is planned. [What Runs Today](#what-runs-today) has the details.
 
 ### Sneaky mode
 
@@ -192,7 +192,7 @@ A milestone is too large to build and check in one piece, so the next one is cut
 | **1.3** | Defense depth (section 7.1) | It equals the value from exhaustive path enumeration for every sink and guard kind in the 200 apps. (`SP-ACC-004`) | `checked` |
 | **1.4** | Twin pairs and lane 0 rules for family A, `SP-01` to `SP-05` | Each of the five reaches a recall of at least 0.90 on the vulnerable twins of seeds 1 to 20, with no finding on a fixed twin. | `checked` |
 | **1.5** | Twin pairs and lane 0 rules for family B, `SP-06` to `SP-10` | The same for these five, which completes `SP-ACC-006`. | `checked` |
-| **1.6** | Sibling surprise, with its threshold set on seeds 1 to 20 (section 7.2) | Every seeded odd-one-out route is flagged, and no route in a fixed twin. (`SP-ACC-005`) | `not built` |
+| **1.6** | Sibling surprise, with its threshold set on seeds 1 to 20 (section 7.2) | Every seeded odd-one-out route is flagged, and no route in a fixed twin. (`SP-ACC-005`) | `checked` |
 
 Milestones 2 to 5 are cut the same way when the one before them is done, because what a milestone teaches changes the next one.
 

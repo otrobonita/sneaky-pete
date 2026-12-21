@@ -2,7 +2,7 @@
 
 This register tracks every objective verification bar in Sneaky Pete, its acceptance identifier from [specs/sneaky-pete-spec.md](./specs/sneaky-pete-spec.md), the command that verifies it, and its honest current status: `checked`, `not built` or `not run`.
 
-**As of 2026-12-21, the foundation (`v0.1`) is built and its steps F.1 (index) and F.2 (history) are `checked`; steps 1.1 (graph-app generator), 1.2 (graph and `nextjs-supabase` adapter), 1.3 (defense depth), 1.4 (the family A rules) and 1.5 (the family B rules) are `checked`. `SP-ACC-001` through `SP-ACC-004` and `SP-ACC-006` are `checked`, and the other 18 bars are `not built`.** A command marked planned does not exist yet, or does not cover its bar yet. A bar moves to `checked` only when its command exists, has been run, and passed.
+**As of 2026-12-21, the foundation (`v0.1`) is built and its steps F.1 (index) and F.2 (history) are `checked`; steps 1.1 (graph-app generator), 1.2 (graph and `nextjs-supabase` adapter), 1.3 (defense depth), 1.4 (the family A rules), 1.5 (the family B rules) and 1.6 (sibling surprise) are `checked`. `SP-ACC-001` through `SP-ACC-006` are `checked`, and the other 17 bars are `not built`.** A command marked planned does not exist yet, or does not cover its bar yet. A bar moves to `checked` only when its command exists, has been run, and passed.
 
 ---
 
@@ -14,8 +14,8 @@ This register tracks every objective verification bar in Sneaky Pete, its accept
 | `SP-ACC-002` | The compliance check passes: required documents exist, the catalog file and the vision agree, every lane 0 check is read-only and no lane 2 check is intrusive, no unseeded randomness, no network imports in lane 0 modules, no real secrets in source or tests | Foundation Baseline (`v0.1`) | `npm run compliance:check` | `checked` |
 | `SP-ACC-003` | The `nextjs-supabase` adapter recovers 100% of the routes, guards and data policies in the manifests of graph seeds 1 to 200, and adds none | Milestone 1 | `npm run verify` | `checked` |
 | `SP-ACC-004` | Defense depth equals the value from exhaustive path enumeration for every sink and guard kind in graph seeds 1 to 200 | Milestone 1 | `npm run verify` | `checked` |
-| `SP-ACC-005` | With the calibrated threshold, sibling surprise flags every seeded odd-one-out route and no route in the fixed twins | Milestone 1 | Planned sibling surprise suite | `not built` |
-| `SP-ACC-006` | For each of `SP-01` to `SP-10` in lane 0: recall of at least 0.90 on vulnerable twins and zero findings on fixed twins | Milestone 1 | `sneaky-pete bench run` (planned) | `not built` |
+| `SP-ACC-005` | With the calibrated threshold, sibling surprise flags every seeded odd-one-out route and no route in the fixed twins | Milestone 1 | `npm run verify` | `checked` |
+| `SP-ACC-006` | For each of `SP-01` to `SP-10` in lane 0: recall of at least 0.90 on vulnerable twins and zero findings on fixed twins | Milestone 1 | `npm run verify` | `checked` |
 | `SP-ACC-007` | The twin corpus (seeds 1 to 25 for all 50 entries, and graph seeds 1 to 200) regenerates byte-identically, and each pair's difference is confined to the files its manifest names | Milestone 2 | `sneaky-pete bench generate` (planned) | `not built` |
 | `SP-ACC-008` | For each of the 49 entries with a lane 0 rule: recall of at least 0.90, zero findings on fixed twins, a published Wilson interval, and a confirmed CWE and OWASP mapping | Milestone 2 | `sneaky-pete bench run` (planned) | `not built` |
 | `SP-ACC-009` | Evidence fusion scores a Brier score of at most 0.10 on held-out seeds 21 to 25 | Milestone 2 | Planned calibration suite | `not built` |
@@ -43,7 +43,7 @@ This register tracks every objective verification bar in Sneaky Pete, its accept
 | Step | Result |
 | :--- | :--- |
 | Type check and build, with strict TypeScript | No error |
-| Tests | 353 of 353 passed, in fifteen test files |
+| Tests | 357 of 357 passed, in sixteen test files |
 | Compliance check | 15 rules, no violation |
 | README example | 18,930 bytes, same digest |
 
@@ -196,6 +196,12 @@ The rules read only the graph that `src/graph/nextjs-supabase.ts` builds through
 `src/bench/family-b.ts` builds twin pairs for `SP-06` to `SP-10`, and `src/checks/sp06.ts` to `sp10.ts` are their lane 0 rules. `tests/twins.test.ts` and `tests/bench.test.ts` cover them with `npm run verify`: the recall matrix holds a row for every built check, and each of the five finds 20 of 20 vulnerable twins and nothing on any fixed twin.
 
 The data-layer rules read the graph. `SP-06` needs a table with a user or tenant column and no row-level security. `SP-07` needs a client policy that is always true or never names the caller's identity. `SP-10` needs a table with a tenant column, tenant depth 0 and no policy enforcing the tenant. `SP-08` reads configuration through `RepositoryView`: a privileged key in a module reachable from a client entry, or a `NEXT_PUBLIC_` name that carries a privileged key. `SP-09` reads SQL rules through `RepositoryView`: a public storage bucket, or a storage policy for `anon` or one that is always true.
+
+### Sibling surprise (1.6)
+
+`tests/sibling-surprise.test.ts` covers sibling surprise with `npm run verify`. `src/graph/siblings.ts` keeps the sibling groups of section 4.4 and adds `siblingSurprises(graph)`: for every route of every group, every guard kind the route itself does not carry is scored with `−log2((n − c + 1) / (n + 2))`, where `c` counts the siblings that carry such a guard. The threshold is `3.0` bits, calibrated on seeds 1 to 20: every seed flags exactly its seeded odd-one-out route (rate-limit, `n = 9`, `c = 9`, 3.459 bits), and the fixed twin of each seed flags nothing. Seeds 21 to 200 are the same.
+
+The test also guards the calibration boundary: 9 of 9 siblings clear 3.0 bits, 8 of 9 do not. The guard kinds a route carries are recorded on its entry node (`guardKinds`) from its own chain, so a guard node shared with another route cannot lend it a kind.
 
 ---
 

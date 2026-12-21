@@ -501,6 +501,14 @@ export function extractNextjsSupabase(repo: RepositoryView): Graph {
         if (from !== undefined && to !== undefined) addEdge(from, to, 'flows-to');
       }
 
+      const entryKinds = new Set<GuardKind>();
+      for (const guard of middleware) {
+        if (guard.matchers.some((matcher) => matcherCovers(matcher, route))) entryKinds.add('authn');
+      }
+      for (const call of guards) entryKinds.add(call.kind);
+      const entryNode = nodes.get(entry);
+      if (entryNode !== undefined) entryNode.guardKinds = [...entryKinds].sort(compareCodeUnits);
+
       for (const sink of sinkCallsIn(source, block)) {
         const line = lineAt(source, sink.at);
         const id = sinkId(file, line);

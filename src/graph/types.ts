@@ -42,6 +42,8 @@ export interface GraphNode {
   untrusted?: boolean; // entries only
   /** For an entry: a role condition exists only in client code that calls this route. */
   clientRoleCheck?: boolean;
+  /** For an entry: the guard kinds its own chain calls: edge middleware and handler guards. */
+  guardKinds?: GuardKind[];
   location: SourceLocation | null;
   /** For an asset: whether a migration enables row-level security on it. */
   rowLevelSecurity?: boolean;
