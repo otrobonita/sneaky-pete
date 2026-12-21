@@ -56,7 +56,7 @@ describe('twin fixtures', () => {
       }),
     );
     assert.equal(corpus.length, TWIN_ENTRIES.length * SEEDS.length);
-    assert.equal(sha256OfCanonical(corpus), 'bc5b7e92f523a24293f65bbb5525ec992f5c14d75ba52918ce795024d402bb36');
+    assert.equal(sha256OfCanonical(corpus), 'cb21fe1456e55bc18b3a5849b44dde7fc15c65c9b297509a57db29f4d6637bfc');
   });
 
   it('differ between seeds and between entries', () => {

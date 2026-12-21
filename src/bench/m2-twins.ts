@@ -254,13 +254,14 @@ const SPECS: readonly SnippetSpec[] = [
   ]),
   spec('SP-33', 'unbounded-input', 'src/lib/parse.ts', [
     'export function parseItems{v}(body: string) {',
-    '  return JSON.parse(body);',
+    '  const items = JSON.parse(body);',
+    '  return items.map((item: string) => item.trim());',
     '}',
   ], [
     'export function parseItems{v}(body: string) {',
     '  const items = JSON.parse(body);',
     "  if (items.length > 100) throw new Error('too many');",
-    '  return items;',
+    '  return items.map((item: string) => item.trim());',
     '}',
   ]),
   spec('SP-34', 'error-fails-open', 'src/auth/allow.ts', [
