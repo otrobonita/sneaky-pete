@@ -192,7 +192,7 @@
         "structural",
         "canary-read"
       ],
-      "status": "not built"
+      "status": "built"
     },
     {
       "id": "SP-07",
@@ -230,7 +230,7 @@
         "canary-read",
         "canary-write"
       ],
-      "status": "not built"
+      "status": "built"
     },
     {
       "id": "SP-08",
@@ -325,7 +325,7 @@
         "structural",
         "canary-read"
       ],
-      "status": "not built"
+      "status": "built"
     },
     {
       "id": "SP-11",

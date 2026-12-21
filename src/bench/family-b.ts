@@ -1,0 +1,275 @@
+// Twin pairs for family B (SP-06 to SP-10), the data-layer rules that read the security
+// property graph. Each twin is a small Next.js app-router project with a Supabase migration.
+
+import { Prng } from '../core/prng.js';
+import { compareCodeUnits } from '../core/text.js';
+import type { CatalogId, TwinManifest } from '../core/types.js';
+import type { TwinPair } from './twins.js';
+
+export const FAMILY_B_ENTRIES: readonly CatalogId[] = ['SP-06', 'SP-07', 'SP-10'];
+
+const RESOURCES = ['orders', 'invoices', 'tickets', 'bookings', 'projects', 'notes', 'events', 'reports'];
+
+export const FAMILY_B_VARIANTS: Readonly<Record<string, readonly string[]>> = {
+  'SP-06': RESOURCES,
+  'SP-07': [
+    'select-true', 'insert-true', 'update-true', 'delete-true',
+    'select-no-identity', 'insert-no-identity', 'update-no-identity', 'delete-no-identity',
+  ],
+  'SP-10': RESOURCES,
+};
+
+interface Plan {
+  catalogId: CatalogId;
+  seed: number;
+  variant: string;
+  resource: string;
+  root: '' | 'src/';
+}
+
+function makePlan(catalogId: CatalogId, seed: number): Plan {
+  const variants = FAMILY_B_VARIANTS[catalogId];
+  if (variants === undefined) throw new RangeError(`No family B twins exist for ${catalogId}.`);
+  if (!Number.isInteger(seed) || seed < 1) throw new RangeError('A twin seed is a whole number from 1.');
+  const variant = variants[(seed - 1) % variants.length];
+  if (variant === undefined) throw new RangeError(`No variant for seed ${String(seed)}.`);
+  const prng = new Prng(`sneaky-pete.family-b.v1:${catalogId}:${String(seed)}`);
+  return {
+    catalogId,
+    seed,
+    variant,
+    resource: catalogId === 'SP-07' ? prng.pick(RESOURCES) : variant,
+    root: prng.pick(['', 'src/'] as const),
+  };
+}
+
+function authSource(guards: readonly string[]): string {
+  const lines = ['export interface AuthUser {', '  id: string;', '  tenantId: string;', '  role: string;', '}', ''];
+  if (guards.includes('requireUser')) {
+    lines.push('export async function requireUser(): Promise<AuthUser> {', "  throw new Error('No session in this fixture.');", '}', '');
+  }
+  if (guards.includes('requireTenant')) {
+    lines.push('export function requireTenant(user: AuthUser): string {', '  return user.tenantId;', '}', '');
+  }
+  return `${lines.join('\n').trimEnd()}\n`;
+}
+
+function files(p: Plan, guards: readonly string[]): Map<string, string> {
+  const out = new Map<string, string>();
+  out.set(
+    'package.json',
+    `${JSON.stringify(
+      { name: `family-b-twin-${String(p.seed)}-${p.resource}`, private: true, type: 'module', dependencies: { next: '15.0.0', '@supabase/supabase-js': '2.45.0' } },
+      null,
+      2,
+    )}\n`,
+  );
+  out.set(
+    'tsconfig.json',
+    `${JSON.stringify(
+      { compilerOptions: { target: 'ES2022', module: 'ESNext', moduleResolution: 'Bundler', strict: true, paths: { '@/*': [`./${p.root}*`] } }, include: ['**/*.ts'] },
+      null,
+      2,
+    )}\n`,
+  );
+  out.set('.gitignore', 'node_modules/\n.next/\n.env\n');
+  out.set(`${p.root}lib/auth.ts`, authSource(guards));
+  out.set(
+    `${p.root}lib/supabase.ts`,
+    [
+      "import { createClient } from '@supabase/supabase-js';",
+      '',
+      'export function createServerClient() {',
+      "  return createClient(process.env.NEXT_PUBLIC_SUPABASE_URL ?? '', process.env.SUPABASE_ANON_KEY ?? '');",
+      '}',
+      '',
+    ].join('\n'),
+  );
+  return out;
+}
+
+function safeRoute(p: Plan): string {
+  return [
+    "import { NextResponse } from 'next/server';",
+    "import { createServerClient } from '@/lib/supabase';",
+    "import { requireUser } from '@/lib/auth';",
+    '',
+    'export async function GET() {',
+    '  await requireUser();',
+    '  const supabase = createServerClient();',
+    `  const { data } = await supabase.from('${p.resource}').select('*');`,
+    '  return NextResponse.json({ data });',
+    '}',
+    '',
+  ].join('\n');
+}
+
+function safeRouteFile(p: Plan): string {
+  return `${p.root}app/api/${p.resource}/route.ts`;
+}
+
+function lineOf(content: string, needle: string): number {
+  const at = content.indexOf(needle);
+  if (at < 0) throw new Error(`The generated twin has no ${needle}.`);
+  let line = 1;
+  for (let i = 0; i < at; i += 1) if (content.charAt(i) === '\n') line += 1;
+  return line;
+}
+
+function pair(
+  p: Plan,
+  detail: string,
+  detector: string,
+  file: string,
+  needle: string,
+  vulnerable: Map<string, string>,
+  fixed: Map<string, string>,
+): TwinPair {
+  const files = [...vulnerable.keys()].filter((name) => vulnerable.get(name) !== fixed.get(name)).sort(compareCodeUnits);
+  const line = lineOf(vulnerable.get(file) ?? '', needle);
+  const manifest: TwinManifest = {
+    version: 'sneaky-pete.twin.v1',
+    catalogId: p.catalogId,
+    seed: p.seed,
+    variant: p.variant,
+    subject: `${file}#${detector}:${detail}`,
+    location: { file, startLine: line, endLine: line },
+    files,
+  };
+  return { manifest, vulnerable, fixed };
+}
+
+// ---- SP-06: a user-data table with no row-level security ----
+
+function sp06Twin(p: Plan): TwinPair {
+  const table = `public.${p.resource}`;
+  const header = [
+    `create table ${table} (`,
+    '  id uuid primary key default gen_random_uuid(),',
+    '  user_id uuid not null,',
+    '  title text not null',
+    ');',
+    '',
+  ];
+  const vulnerable = files(p, ['requireUser']);
+  const fixed = files(p, ['requireUser']);
+  const migration = 'supabase/migrations/0001_init.sql';
+  const vulnSql = [`create table ${table} ( -- row level security is not enabled`, ...header.slice(1)].join('\n');
+  const fixedSql = [
+    `create table ${table} ( -- row level security is enabled below`,
+    ...header.slice(1),
+    `alter table ${table} enable row level security;`,
+    '',
+  ].join('\n');
+  vulnerable.set(migration, vulnSql);
+  fixed.set(migration, fixedSql);
+  vulnerable.set(safeRouteFile(p), safeRoute(p));
+  fixed.set(safeRouteFile(p), safeRoute(p));
+  return pair(p, table, 'table-without-row-level-security', migration, 'create table', vulnerable, fixed);
+}
+
+// ---- SP-07: a client policy that allows everyone ----
+
+function sp07Twin(p: Plan): TwinPair {
+  const table = `public.${p.resource}`;
+  const tokens = p.variant.split('-');
+  const command = tokens[0] ?? 'select';
+  const mode = p.variant.endsWith('no-identity') ? 'no-identity' : 'true';
+  const owns = `((select auth.uid()) = user_id)`;
+  const foreign = 'title is not null';
+  const name = `${p.resource}_${command}_policy`;
+  const line = (expr: string): string => {
+    if (command === 'insert') return `with check ${expr}`;
+    if (command === 'update') return `using ${expr} with check ${expr}`;
+    return `using ${expr}`;
+  };
+  const vulnExpr = mode === 'true' ? 'true' : foreign;
+  const vulnPolicy = `create policy ${name} on ${table} for ${command} to authenticated ${line(vulnExpr)};`;
+  const fixedPolicy = `create policy ${name} on ${table} for ${command} to authenticated ${line(owns)};`;
+  const header = [
+    `create table ${table} (`,
+    '  id uuid primary key default gen_random_uuid(),',
+    '  user_id uuid not null,',
+    '  title text not null',
+    ');',
+    '',
+    `alter table ${table} enable row level security;`,
+    '',
+  ];
+  const migration = 'supabase/migrations/0001_init.sql';
+  const vulnerable = files(p, ['requireUser']);
+  const fixed = files(p, ['requireUser']);
+  vulnerable.set(migration, `${[...header, vulnPolicy, ''].join('\n')}`);
+  fixed.set(migration, `${[...header, fixedPolicy, ''].join('\n')}`);
+  vulnerable.set(safeRouteFile(p), safeRoute(p));
+  fixed.set(safeRouteFile(p), safeRoute(p));
+  return pair(p, name, 'policy-allows-everyone', migration, 'create policy', vulnerable, fixed);
+}
+
+// ---- SP-10: a query with no tenant filter or policy ----
+
+function sp10Twin(p: Plan): TwinPair {
+  const table = `public.${p.resource}`;
+  const migration = 'supabase/migrations/0001_init.sql';
+  const sql = [
+    `create table ${table} (`,
+    '  id uuid primary key default gen_random_uuid(),',
+    '  tenant_id uuid not null,',
+    '  user_id uuid not null,',
+    '  title text not null',
+    ');',
+    '',
+    `alter table ${table} enable row level security;`,
+    '',
+  ].join('\n');
+  const routeFile = safeRouteFile(p);
+  const vulnerableRoute = [
+    "import { NextResponse } from 'next/server';",
+    "import { createServerClient } from '@/lib/supabase';",
+    "import { requireUser } from '@/lib/auth';",
+    '',
+    'export async function GET() {',
+    '  const user = await requireUser();',
+    '  void user;',
+    '  const supabase = createServerClient();',
+    `  const { data } = await supabase.from('${p.resource}').select('*');`,
+    '  return NextResponse.json({ data });',
+    '}',
+    '',
+  ].join('\n');
+  const fixedRoute = [
+    "import { NextResponse } from 'next/server';",
+    "import { createServerClient } from '@/lib/supabase';",
+    "import { requireTenant, requireUser } from '@/lib/auth';",
+    '',
+    'export async function GET() {',
+    '  const user = await requireUser();',
+    '  const tenant = requireTenant(user);',
+    '  const supabase = createServerClient();',
+    `  const { data } = await supabase.from('${p.resource}').select('*').eq('tenant_id', tenant);`,
+    '  return NextResponse.json({ data });',
+    '}',
+    '',
+  ].join('\n');
+  const vulnerable = files(p, ['requireUser']);
+  const fixed = files(p, ['requireTenant', 'requireUser']);
+  vulnerable.set(migration, sql);
+  fixed.set(migration, sql);
+  vulnerable.set(routeFile, vulnerableRoute);
+  fixed.set(routeFile, fixedRoute);
+  return pair(p, `GET /api/${p.resource}`, 'query-without-tenant-filter', routeFile, 'export async function GET(', vulnerable, fixed);
+}
+
+export function generateFamilyBTwin(catalogId: CatalogId, seed: number): TwinPair {
+  const p = makePlan(catalogId, seed);
+  switch (catalogId) {
+    case 'SP-06':
+      return sp06Twin(p);
+    case 'SP-07':
+      return sp07Twin(p);
+    case 'SP-10':
+      return sp10Twin(p);
+    default:
+      throw new RangeError(`No family B twins exist for ${catalogId}.`);
+  }
+}
