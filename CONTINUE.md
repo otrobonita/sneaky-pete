@@ -118,7 +118,7 @@
 ## Next Up
 
 1. **Scan applications, and let someone else read the findings.** The first scan read libraries, and the hand that wrote the patterns read its findings. The catalog is about applications that coding agents write. A few of the owner's own repositories are the next step: read every finding, and write down each flaw that is known to be there and was not found. Lane 0 reads and nothing else.
-2. **Milestone 1 is complete** (`SP-ACC-001` through `SP-ACC-006` are `checked`). The next milestone is unstarted; its steps should be cut and calibrated the same way, one step at a time, each with its own seeded twins and a bar counted before the next starts.
+2. **Start Milestone 2** (`SP-ACC-007` to `SP-ACC-010`), now cut into steps in the README: 2.1 twin pairs for the other 37 entries, 2.2 to 2.9 the lane 0 rules of families C to J (with `SP-16`, `SP-41` and `SP-42` already built), 2.10 the mapping confirmation, 2.11 evidence fusion and 2.12 the reference tools. Milestone 1 is `checked` (`SP-ACC-001` through `SP-ACC-006`).
 
 ## Waiting on the Owner
 
