@@ -33,7 +33,7 @@ GitHub runs these checks on every pull request and every push to `main`. All are
 
 | Workflow | What it runs | Also runs |
 | :--- | :--- | :--- |
-| `verify.yml` | `npm run verify` on Linux, Windows and macOS, with Node.js 22 and 24 | |
+| `verify.yml` | `npm run verify` on Linux with Node.js 22 and 24 for every pull request; on Linux, Windows and macOS with both versions for a push to `main` or a manual run | |
 | `secret-scan.yml` | gitleaks over the whole Git history, with findings redacted | |
 | `dependency-audit.yml` | `npm audit signatures` and `npm audit --audit-level=moderate` | Weekly |
 | `codeql.yml` | CodeQL static analysis of the JavaScript and TypeScript | Weekly |

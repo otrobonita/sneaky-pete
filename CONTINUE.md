@@ -7,7 +7,7 @@
 - **What runs.** A lane 0 scan reads a folder, its git index and its git history, runs the checks for `SP-16`, `SP-41` and `SP-42`, and writes a report that is the same, byte for byte, for the same files, seed and time. The [README.md](./README.md) lists the commands and shows a run.
 - **What does not exist.** The other 47 checks, the security property graph, lane 1 and lane 2, the scope gate apart from the stop file, the HTTP gateway and the MCP adapter. The table in section 1.2 of the specification has the details.
 - **Git.** The repository is public on GitHub, on the branch `main`. There is no tag and no release. `dist/`, `node_modules/` and `.private/` are ignored. Changes go through pull requests, which the owner merges, and every commit is signed.
-- **Where it ran.** On the owner's machine (Windows 11, Node.js 24), and on GitHub on Linux, Windows and macOS with Node.js 22 and 24. The README example gives the same bytes on all of them.
+- **Where it ran.** On the owner's machine (Windows 11, Node.js 24), and on GitHub on Linux, Windows and macOS with Node.js 22 and 24. The README example gives the same bytes on all of them. Since 2026-12-21 a pull request runs the two Linux jobs; the full matrix runs on a push to `main` and on a manual run.
 - **What is not verified** is listed at the end of the [verification register](./VERIFICATION.md). Read that list before you repeat a number from this repository.
 
 ## Completed

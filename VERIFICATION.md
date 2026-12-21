@@ -47,7 +47,7 @@ This register tracks every objective verification bar in Sneaky Pete, its accept
 | Compliance check | 15 rules, no violation |
 | README example | 18,930 bytes, same digest |
 
-The six `verify` jobs of GitHub Actions (Linux, Windows and macOS with Node.js 22 and 24) passed for the index change (pull request #9).
+The six `verify` jobs of GitHub Actions (Linux, Windows and macOS with Node.js 22 and 24) passed for the index change (pull request #9). Since 2026-12-21 a pull request runs the two Linux jobs; the full matrix runs on a push to `main` and on a manual run.
 
 **What the tests behind `SP-ACC-001` count:**
 
@@ -222,7 +222,7 @@ The test also guards the calibration boundary: 9 of 9 siblings clear 3.0 bits, 8
 
 **About the engine:**
 
-- **Other machines.** The counts above come from one machine. Since 2026-12-19, GitHub runs `npm run verify` on Linux, Windows and macOS with Node.js 22 and 24, and all six passed. That includes the README example, so its JSON report is byte-identical on those machines. No other report has been compared across machines.
+- **Other machines.** The counts above come from one machine. Since 2026-12-19, GitHub runs `npm run verify` on Linux, Windows and macOS with Node.js 22 and 24, and all six passed. That includes the README example, so its JSON report is byte-identical on those machines. No other report has been compared across machines. Since 2026-12-21 a pull request runs the two Linux jobs only; the full matrix runs on a push to `main` and on a manual run.
 - **The compliance check reads text.** It is a tripwire against drift, not a sandbox. A module name that is put together at run time is reported, but code that hides what it does from a text search is not found.
 - **Large repositories.** Memory was not measured, and speed only as the figure above. A file over 2 MiB is counted and not read.
 - **An unreadable file.** One file that cannot be read stops the scan of a whole folder. Leaving it out and naming it is not built.

@@ -10,11 +10,13 @@ permissions:
 
 jobs:
   verify:
-    # The README promises Node.js 22 or later on any system. Check what it promises.
+    # The README promises Node.js 22 or later on any system. A pull request is checked on
+    # Linux with both Node.js versions; a push to main (or a manual run) checks the full
+    # matrix: Linux, Windows and macOS with Node.js 22 and 24.
     strategy:
       fail-fast: false
       matrix:
-        os: [ubuntu-latest, windows-latest, macos-latest]
+        os: ${{ github.event_name == 'pull_request' && fromJSON('["ubuntu-latest"]') || fromJSON('["ubuntu-latest", "windows-latest", "macos-latest"]') }}
         node: ['22', '24']
     runs-on: ${{ matrix.os }}
     steps:
