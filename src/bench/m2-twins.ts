@@ -191,8 +191,8 @@ const SPECS: readonly SnippetSpec[] = [
     '  return JSON.parse(body);',
     '}',
   ], [
-    'export function webhookPayload{v}(body: string, signature: string) {',
-    "  if (!verifySignature(body, signature)) throw new Error('bad signature');",
+    'export function webhookPayload{v}(body: string) {',
+    "  if (!verifySignature(body)) throw new Error('bad signature');",
     '  return JSON.parse(body);',
     '}',
   ]),

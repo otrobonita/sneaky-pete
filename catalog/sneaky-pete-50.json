@@ -799,7 +799,7 @@
         "structural",
         "observation"
       ],
-      "status": "not built"
+      "status": "built"
     },
     {
       "id": "SP-27",
@@ -829,7 +829,7 @@
         "structural",
         "canary-write"
       ],
-      "status": "not built"
+      "status": "built"
     },
     {
       "id": "SP-28",
@@ -858,7 +858,7 @@
       "proofTypes": [
         "canary-write"
       ],
-      "status": "not built"
+      "status": "built"
     },
     {
       "id": "SP-29",
@@ -888,7 +888,7 @@
         "structural",
         "observation"
       ],
-      "status": "not built"
+      "status": "built"
     },
     {
       "id": "SP-30",
@@ -918,7 +918,7 @@
         "canary-read",
         "canary-write"
       ],
-      "status": "not built"
+      "status": "built"
     },
     {
       "id": "SP-31",
