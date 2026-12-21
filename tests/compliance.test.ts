@@ -268,8 +268,8 @@ const CASES: readonly Case[] = [
     name: 'an entry without a check says "built"',
     rule: 'catalog.status',
     file: CATALOG_FILE,
-    says: 'SP-01 has the status "built" and no registered check.',
-    files: () => withCatalog((catalog) => Object.assign(entryOf(catalog, 'SP-01'), { status: 'built' })),
+    says: 'SP-06 has the status "built" and no registered check.',
+    files: () => withCatalog((catalog) => Object.assign(entryOf(catalog, 'SP-06'), { status: 'built' })),
   },
   {
     name: 'an entry without a check says "calibrated"',
@@ -341,14 +341,14 @@ const CASES: readonly Case[] = [
     name: 'a recall that its counts do not give',
     rule: 'catalog.status',
     file: MATRIX_FILE,
-    says: 'SP-16: "recall" does not follow from "found" and "seeded".',
+    says: 'SP-01: "recall" does not follow from "found" and "seeded".',
     files: () => withMatrix((matrix) => Object.assign(matrix.rows[0] ?? {}, { recall: 0.5 })),
   },
   {
     name: 'a likelihood ratio raised by hand',
     rule: 'catalog.status',
     file: MATRIX_FILE,
-    says: 'SP-41: "likelihoodRatio" does not follow from the four counts.',
+    says: 'SP-02: "likelihoodRatio" does not follow from the four counts.',
     files: () => withMatrix((matrix) => Object.assign(matrix.rows[1] ?? {}, { likelihoodRatio: 1000 })),
   },
 
@@ -1121,8 +1121,8 @@ describe('reading imports', () => {
   });
 
   it('follows the imports of every check to modules that stay inside the process', () => {
-    // The real check modules reach only core modules. This guards the walk itself: a check
-    // that reached nothing would pass the isolation rule without being looked at.
+    // The real check modules reach only core and graph modules. This guards the walk itself: a
+    // check that reached nothing would pass the isolation rule without being looked at.
     const reached = new Set<string>();
     const builtIn = new Set<string>();
     const queue = [...REPOSITORY.keys()].filter((file) => file.startsWith('src/checks/'));
@@ -1145,6 +1145,11 @@ describe('reading imports', () => {
     assert.ok([...reached].some((file) => file.startsWith('src/core/')));
     // Hashing is the one thing a check takes from the runtime.
     assert.deepEqual([...builtIn], ['node:crypto']);
-    assert.ok([...reached].every((file) => file.startsWith('src/checks/') || file.startsWith('src/core/')), [...reached].join(' '));
+    assert.ok(
+      [...reached].every(
+        (file) => file.startsWith('src/checks/') || file.startsWith('src/core/') || file.startsWith('src/graph/'),
+      ),
+      [...reached].join(' '),
+    );
   });
 });

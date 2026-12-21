@@ -34,8 +34,14 @@ export interface GraphNode {
     using: string | null;
     withCheck: string | null;
   };
+  /** For a sink: what the query does, when the adapter knows. */
+  operation?: 'select' | 'insert' | 'update' | 'delete' | 'upsert';
+  /** For a sink: the query filters by a request-derived identifier. */
+  taintedIdentifier?: boolean;
   sinkKind?: SinkKind;
   untrusted?: boolean; // entries only
+  /** For an entry: a role condition exists only in client code that calls this route. */
+  clientRoleCheck?: boolean;
   location: SourceLocation | null;
   /** For an asset: whether a migration enables row-level security on it. */
   rowLevelSecurity?: boolean;

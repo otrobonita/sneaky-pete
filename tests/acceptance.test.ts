@@ -3,6 +3,7 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 import { TWIN_ENTRIES, generateTwin } from '../src/bench/twins.js';
+import { LANE_ZERO_CHECKS } from '../src/checks/registry.js';
 import { canonicalize } from '../src/core/canonical.js';
 import { catalogDigest } from '../src/core/catalog.js';
 import { verifyReport } from '../src/report/ledger.js';
@@ -10,6 +11,8 @@ import { CATALOG, NOW, TRIGGER, scanTree } from './helpers.js';
 
 const CALIBRATION = Array.from({ length: 20 }, (_, index) => index + 1);
 const HELD_OUT = [21, 22, 23, 24, 25];
+/** Section 3.2: the line-break promise belongs to the three foundation rules. */
+const LINE_BREAK_ENTRIES = ['SP-16', 'SP-41', 'SP-42'] as const;
 
 function assertSeededFlawOnly(id: (typeof TWIN_ENTRIES)[number], seed: number): void {
   const pair = generateTwin(id, seed);
@@ -25,12 +28,12 @@ function assertSeededFlawOnly(id: (typeof TWIN_ENTRIES)[number], seed: number): 
   assert.equal(finding.label, 'probable', where);
   assert.equal(finding.probability, 0.954545, where);
   assert.equal(finding.proof, null, where);
-  assert.deepEqual(flawed.summary, { proven: 0, probable: 1, indicators: 0, notTested: 47 }, where);
+  assert.deepEqual(flawed.summary, { proven: 0, probable: 1, indicators: 0, notTested: 50 - LANE_ZERO_CHECKS.length }, where);
   assert.deepEqual(verifyReport(flawed), [], where);
 
   const clean = scanTree(pair.fixed, { seed });
   assert.deepEqual(clean.findings.map((found) => found.subject), [], where);
-  assert.deepEqual(clean.summary, { proven: 0, probable: 0, indicators: 0, notTested: 47 }, where);
+  assert.deepEqual(clean.summary, { proven: 0, probable: 0, indicators: 0, notTested: 50 - LANE_ZERO_CHECKS.length }, where);
   assert.deepEqual(verifyReport(clean), [], where);
 }
 
@@ -56,7 +59,7 @@ describe('SP-ACC-001: the foundation', () => {
       ['a paragraph separator', '\u2029'],
     ];
     let compared = 0;
-    for (const id of TWIN_ENTRIES) {
+    for (const id of LINE_BREAK_ENTRIES) {
       for (const seed of [...CALIBRATION, ...HELD_OUT]) {
         const pair = generateTwin(id, seed);
         for (const kind of ['vulnerable', 'fixed'] as const) {

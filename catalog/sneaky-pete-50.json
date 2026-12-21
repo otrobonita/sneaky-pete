@@ -29,7 +29,7 @@
         "structural",
         "canary-write"
       ],
-      "status": "not built"
+      "status": "built"
     },
     {
       "id": "SP-02",
@@ -64,7 +64,7 @@
         "structural",
         "canary-read"
       ],
-      "status": "not built"
+      "status": "built"
     },
     {
       "id": "SP-03",
@@ -94,7 +94,7 @@
         "structural",
         "canary-write"
       ],
-      "status": "not built"
+      "status": "built"
     },
     {
       "id": "SP-04",
@@ -125,7 +125,7 @@
         "canary-read",
         "canary-write"
       ],
-      "status": "not built"
+      "status": "built"
     },
     {
       "id": "SP-05",
@@ -155,7 +155,7 @@
         "structural",
         "observation"
       ],
-      "status": "not built"
+      "status": "built"
     },
     {
       "id": "SP-06",

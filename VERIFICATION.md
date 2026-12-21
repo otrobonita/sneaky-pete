@@ -2,7 +2,7 @@
 
 This register tracks every objective verification bar in Sneaky Pete, its acceptance identifier from [specs/sneaky-pete-spec.md](./specs/sneaky-pete-spec.md), the command that verifies it, and its honest current status: `checked`, `not built` or `not run`.
 
-**As of 2026-12-21, the foundation (`v0.1`) is built and its steps F.1 (index) and F.2 (history) are `checked`; steps 1.1 (graph-app generator), 1.2 (graph and `nextjs-supabase` adapter) and 1.3 (defense depth) are `checked`. `SP-ACC-001` through `SP-ACC-004` are `checked`, and the other 19 bars are `not built`.** A command marked planned does not exist yet, or does not cover its bar yet. A bar moves to `checked` only when its command exists, has been run, and passed.
+**As of 2026-12-21, the foundation (`v0.1`) is built and its steps F.1 (index) and F.2 (history) are `checked`; steps 1.1 (graph-app generator), 1.2 (graph and `nextjs-supabase` adapter), 1.3 (defense depth) and 1.4 (the family A rules) are `checked`. `SP-ACC-001` through `SP-ACC-004` are `checked`, and the other 19 bars are `not built`.** A command marked planned does not exist yet, or does not cover its bar yet. A bar moves to `checked` only when its command exists, has been run, and passed.
 
 ---
 
@@ -43,9 +43,9 @@ This register tracks every objective verification bar in Sneaky Pete, its accept
 | Step | Result |
 | :--- | :--- |
 | Type check and build, with strict TypeScript | No error |
-| Tests | 343 of 343 passed, in fifteen test files |
+| Tests | 348 of 348 passed, in fifteen test files |
 | Compliance check | 15 rules, no violation |
-| README example | 17,050 bytes, same digest |
+| README example | 17,990 bytes, same digest |
 
 The six `verify` jobs of GitHub Actions (Linux, Windows and macOS with Node.js 22 and 24) passed for the index change (pull request #9).
 
@@ -77,7 +77,7 @@ None of these is part of `npm run verify`, and nobody has to repeat one for a ba
 ### This repository, the README example and an unreadable file
 
 - **A scan of this repository with its own tool** (2026-12-21) exited with 0: no finding in 80 files, and the report counted `trackedIgnored: 0`. Seven binary files were left out and counted. Three files carry the fixture marker and were left out, and the report names them: `src/bench/twins.ts`, `tests/checks.test.ts` and `tests/report.test.ts`.
-- **The example in the README** was run as written. The vulnerable twin gives one finding at the line the README shows and exit code 1. The fixed twin gives none and exit code 0. With `--json`, the report of the vulnerable twin has 17,050 bytes and the SHA-256 digest `7493063f803f2284c3d13d3df74bfa296f146fc767a7755c63967ad8dea75fa5`, in two runs. Another machine should give the same bytes, and that has not been tried.
+- **The example in the README** was run as written. The vulnerable twin gives one finding at the line the README shows and exit code 1. The fixed twin gives none and exit code 0. With `--json`, the report of the vulnerable twin has 17,990 bytes and the SHA-256 digest `e655d1ac8d1974164c767648bb387e39d46f879d91deee463e36cf6134fb33e4`, in two runs. Another machine should give the same bytes, and that has not been tried.
 - **A file that cannot be read.** A scan of a folder that held one file without read permission exited with 2, named the file on standard error and wrote no report.
 
 ### The names in three documents
@@ -184,6 +184,12 @@ The adapter reads app-router route handlers, the middleware and SQL migrations, 
 ### Defense depth (1.3)
 
 `tests/defense-depth.test.ts` covers defense depth with `npm run verify`. For all 200 graph seeds, every sink and every guard kind of section 7.1, the 0-1 breadth-first search in `src/graph/depth.ts` gives the same value as an exhaustive enumeration of every simple path from every untrusted entry to the sink, plus the data-policy guards that protect its asset. The test also checks a hand-built graph for the path, the policy contribution and the unreachable case, and that the result is the same every time.
+
+### The family A rules (1.4)
+
+`src/bench/family-a.ts` builds twin pairs for `SP-01` to `SP-05`, and `src/checks/sp01.ts` to `sp05.ts` are their lane 0 rules. `tests/twins.test.ts` and `tests/bench.test.ts` cover them with `npm run verify`: seeds 1 to 25 differ in exactly the files the manifest names, and the recall matrix holds a row for each built check, counted on seeds 1 to 20. All five find 20 of 20 vulnerable twins and report nothing on any fixed twin. `tests/acceptance.test.ts` scans each twin through the lane 0 scan; the line-break check stays on the three foundation entries.
+
+The rules read only the graph that `src/graph/nextjs-supabase.ts` builds through `RepositoryView`. `SP-01` reads the `authn` defense depth of a state-changing route. `SP-02` needs a read sink with a tainted identifier, ownership depth 0 and no data policy on its asset; `SP-03` is the same for update and delete sinks. `SP-04` needs a role condition in client code and role depth 0 on the server route. `SP-05` flags a matcher that excludes a sibling route, and a sink whose only guard has placement `edge`.
 
 ---
 

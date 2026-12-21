@@ -7,6 +7,7 @@ import { redactSecret } from '../core/hash.js';
 import { Prng } from '../core/prng.js';
 import { SYNTHETIC_VALUE_MARKER } from '../core/text.js';
 import type { CatalogId, TwinManifest } from '../core/types.js';
+import { FAMILY_A_ENTRIES, FAMILY_A_VARIANTS, generateFamilyATwin } from './family-a.js';
 import {
   fixtureHex,
   fixtureKey,
@@ -22,6 +23,7 @@ export interface TwinPair {
 
 /** The forms of the flaw, per entry. A seed picks one: `(seed - 1) mod count`. */
 export const TWIN_VARIANTS: Readonly<Record<string, readonly string[]>> = {
+  ...FAMILY_A_VARIANTS,
   'SP-16': [
     'ts-payment-key',
     'yaml-access-key',
@@ -59,7 +61,16 @@ export const TWIN_VARIANTS: Readonly<Record<string, readonly string[]>> = {
 };
 
 /** The catalog entries that have twins. */
-export const TWIN_ENTRIES: readonly CatalogId[] = ['SP-16', 'SP-41', 'SP-42'];
+export const TWIN_ENTRIES: readonly CatalogId[] = [
+  'SP-01',
+  'SP-02',
+  'SP-03',
+  'SP-04',
+  'SP-05',
+  'SP-16',
+  'SP-41',
+  'SP-42',
+];
 
 // Names carry no security word and no gate word, so that a name never sets off a rule.
 const ADJECTIVES = ['amber', 'quiet', 'northern', 'silver', 'gentle', 'rapid', 'little', 'bright'];
@@ -804,6 +815,7 @@ function renderService(r: Renderer): void {
  * manifest that says where the flaw is. The same input always gives the same bytes.
  */
 export function generateTwin(catalogId: CatalogId, seed: number): TwinPair {
+  if (FAMILY_A_ENTRIES.includes(catalogId)) return generateFamilyATwin(catalogId, seed);
   const plan = makePlan(catalogId, seed);
   const vulnerable = new Renderer(plan, true);
   renderService(vulnerable);

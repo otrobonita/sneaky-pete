@@ -199,11 +199,13 @@ function middlewareGuards(repo: RepositoryView, files: ReadonlySet<string>): Mid
     const source = repo.read(file);
     const block = functionBlocks(source).find((candidate) => candidate.name === 'middleware');
     if (block === undefined) continue;
+    const matcherAt = source.search(/matcher\s*:/);
+    const line = lineAt(source, matcherAt >= 0 ? matcherAt : block.start);
     guards.push({
       id: guardId(file, 'middleware'),
       file,
       matchers: middlewareMatchers(source),
-      location: { file, startLine: lineAt(source, block.start), endLine: lineAt(source, block.end) },
+      location: { file, startLine: line, endLine: line },
     });
   }
   return guards;
@@ -366,12 +368,27 @@ function guardCallsIn(files: ReadonlySet<string>,
 
 interface SinkCall {
   table: string;
-  operation: string;
+  operation: 'select' | 'insert' | 'update' | 'delete' | 'upsert';
+  taintedIdentifier: boolean;
   at: number;
+}
+
+/** The names a handler takes from `context.params`. */
+function parameterNames(body: string): Set<string> {
+  const names = new Set<string>();
+  for (const match of body.matchAll(/\{\s*([^}]+)\s*\}\s*=\s*await\s+context\.params/g)) {
+    const inside = match[1] ?? '';
+    for (const part of inside.split(',')) {
+      const local = (part.split(':').pop() ?? '').trim();
+      if (/^[A-Za-z_$][A-Za-z0-9_$]*$/.test(local)) names.add(local);
+    }
+  }
+  return names;
 }
 
 function sinkCallsIn(source: string, block: FunctionBlock): SinkCall[] {
   const body = source.slice(block.bodyStart, block.bodyEnd);
+  const params = parameterNames(body);
   const calls: SinkCall[] = [];
   for (const match of body.matchAll(/\.from\(\s*['"]([\w.]+)['"]\s*\)/g)) {
     const table = match[1];
@@ -380,10 +397,40 @@ function sinkCallsIn(source: string, block: FunctionBlock): SinkCall[] {
     const tail = body.slice(at + match[0].length);
     const stop = tail.indexOf(';');
     const chain = stop < 0 ? tail : tail.slice(0, stop);
-    const operation = /\.(select|insert|update|delete|upsert)\s*\(/.exec(chain)?.[1] ?? 'select';
-    calls.push({ table, operation, at: block.bodyStart + at });
+    const found = /\.(select|insert|update|delete|upsert)\s*\(/.exec(chain)?.[1];
+    const operation =
+      found === 'insert' || found === 'update' || found === 'delete' || found === 'upsert' ? found : 'select';
+    let taintedIdentifier = false;
+    for (const filter of chain.matchAll(/\.eq\(\s*['"][\w]+['"]\s*,\s*([^)]+?)\)/g)) {
+      if (params.has((filter[1] ?? '').trim())) taintedIdentifier = true;
+    }
+    calls.push({ table, operation, taintedIdentifier, at: block.bodyStart + at });
   }
   return calls;
+}
+
+function entryPathOf(id: string): string | null {
+  const space = id.indexOf(' ');
+  if (!id.startsWith('entry:') || space < 0) return null;
+  return id.slice(space + 1);
+}
+
+/** Marks the entries that client code with a role condition calls (rule SP-04). */
+function markClientRoleChecks(repo: RepositoryView, files: ReadonlySet<string>, nodes: Map<string, GraphNode>): void {
+  const entries = [...nodes.values()].filter((node) => node.kind === 'entry');
+  if (entries.length === 0) return;
+  for (const file of [...files].sort(compareCodeUnits)) {
+    if (!file.endsWith('.tsx') && !file.endsWith('.ts') && !file.endsWith('.jsx') && !file.endsWith('.js')) continue;
+    const source = repo.read(file);
+    if (!/^\s*['"]use client['"]/m.test(source.split('\n').slice(0, 5).join('\n'))) continue;
+    if (!/(\.role\s*[!=]==?)|([!=]==?[^\n]*\.role\b)/.test(source)) continue;
+    for (const quoted of source.matchAll(/['"`](\/api\/[^'"`\s]+)['"`]/g)) {
+      const path = quoted[1];
+      for (const entry of entries) {
+        if (entryPathOf(entry.id) === path) entry.clientRoleCheck = true;
+      }
+    }
+  }
 }
 
 /** Extracts the security property graph of a Next.js + Supabase repository. */
@@ -458,12 +505,15 @@ export function extractNextjsSupabase(repo: RepositoryView): Graph {
         const line = lineAt(source, sink.at);
         const id = sinkId(file, line);
         if (!nodes.has(id)) {
-          nodes.set(id, {
+          const node: GraphNode = {
             id,
             kind: 'sink',
             sinkKind: sinkKindFor(sink.operation),
+            operation: sink.operation,
             location: { file, startLine: line, endLine: line },
-          });
+          };
+          if (sink.taintedIdentifier) node.taintedIdentifier = true;
+          nodes.set(id, node);
         }
         addEdge(handler, id, 'flows-to');
         const table = sink.table.includes('.') ? sink.table : `public.${sink.table}`;
@@ -475,6 +525,8 @@ export function extractNextjsSupabase(repo: RepositoryView): Graph {
       }
     }
   }
+
+  markClientRoleChecks(repo, files, nodes);
 
   return {
     nodes: [...nodes.values()].sort((a, b) => compareCodeUnits(a.id, b.id)),

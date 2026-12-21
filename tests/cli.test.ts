@@ -4,6 +4,7 @@ import { copyFileSync, existsSync, mkdirSync, readFileSync, readdirSync, writeFi
 import { basename, dirname, join } from 'node:path';
 import { after, before, describe, it } from 'node:test';
 import { generateTwin } from '../src/bench/twins.js';
+import { LANE_ZERO_CHECKS } from '../src/checks/registry.js';
 import { CATALOG_FILE, RECALL_MATRIX_FILE } from '../src/content/load.js';
 import { canonicalize, toPrettyJson } from '../src/core/canonical.js';
 import type { CatalogEntry, RecallMatrix, RunReport, TwinManifest } from '../src/core/types.js';
@@ -57,7 +58,7 @@ describe('the catalog commands', () => {
     assert.equal(code, EXIT.ok);
     assert.equal(stderr, '');
     assert.equal(stdout.split('\n').filter((line) => /^SP-\d{2} /.test(line)).length, 50);
-    assert.ok(stdout.includes('3 of 50 entries have a built check.'));
+    assert.ok(stdout.includes(`${String(LANE_ZERO_CHECKS.length)} of 50 entries have a built check.`));
   });
 
   it('list the entries as canonical JSON and nothing else', () => {
@@ -118,7 +119,7 @@ describe('usage', () => {
       ['scan', clean, '--out', out],
       ['bench'],
       ['bench', 'generate'],
-      ['bench', 'generate', '--entry', 'SP-01', '--seed', '1', '--out', out],
+      ['bench', 'generate', '--entry', 'SP-06', '--seed', '1', '--out', out],
       ['bench', 'generate', '--entry', 'SP-16', '--out', out],
       ['bench', 'generate', '--entry', 'SP-16', '--seed', '0', '--out', out],
       ['bench', 'generate', '--entry', 'SP-16', '--seed', '1'],
@@ -150,9 +151,7 @@ describe('scan', () => {
     const { stderr } = cli(['scan', clean, '--now', NOW]);
     const files = PAIR.fixed.size;
     assert.deepEqual(stderr.split('\n'), [
-      `Checking ${String(files)} files for secrets in source · lane 0 · read-only`,
-      `Checking ${String(files)} files for verification switched off · lane 0 · read-only`,
-      `Checking ${String(files)} files for quality gates that cannot fail · lane 0 · read-only`,
+      ...LANE_ZERO_CHECKS.map((check) => `Checking ${String(files)} files for ${check.looksFor} · lane 0 · read-only`),
       '',
     ]);
   });
@@ -226,7 +225,7 @@ describe('scan', () => {
     const cases: [string, string, string][] = [
       ['no matrix', contentCopy('content-a', () => null), `${RECALL_MATRIX_FILE} is missing.`],
       ['a matrix for another catalog', contentCopy('content-b', (matrix) => ({ ...matrix, catalogVersion: '2025-01-01' })), 'was counted for catalog 2025-01-01'],
-      ['a matrix without a row', contentCopy('content-c', (matrix) => ({ ...matrix, rows: matrix.rows.slice(0, 2) })), 'no lane 0 row for SP-42'],
+      ['a matrix without a row', contentCopy('content-c', (matrix) => ({ ...matrix, rows: matrix.rows.filter((row) => row.catalogId !== 'SP-42') })), 'no lane 0 row for SP-42'],
       ['a matrix that does not validate', contentCopy('content-d', (matrix) => ({ ...matrix, rows: [...matrix.rows].reverse() })), 'does not validate'],
       ['no catalog', join(folder, 'no-content'), `${CATALOG_FILE} is missing.`],
     ];
@@ -328,10 +327,13 @@ describe('the bench commands', () => {
     const { code, stdout, stderr } = cli(['bench', 'run', '--json', '--out', out]);
     assert.equal(code, EXIT.ok);
     assert.equal(stdout, canonicalize(RECALL));
-    assert.equal(stderr, 'Checking 20 twin pairs for each of 3 entries · lane 0 · read-only\n');
+    assert.equal(
+      stderr,
+      `Checking 20 twin pairs for each of ${String(LANE_ZERO_CHECKS.length)} entries · lane 0 · read-only\n`,
+    );
     assert.equal(readFileSync(out, 'utf8'), readFileSync(join(ROOT, RECALL_MATRIX_FILE), 'utf8').replace(/\r\n/g, '\n'));
     const table = cli(['bench', 'run']).stdout;
-    assert.equal(table.split('\n').filter((line) => /^SP-\d{2} /.test(line)).length, 3);
+    assert.equal(table.split('\n').filter((line) => /^SP-\d{2} /.test(line)).length, LANE_ZERO_CHECKS.length);
     assert.ok(table.includes('upper bound'));
   });
 });
