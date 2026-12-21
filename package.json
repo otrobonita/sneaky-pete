@@ -1,7 +1,7 @@
 {
   "name": "sneaky-pete",
   "version": "0.1.0",
-  "description": "A deterministic pen-test for the breaches AI coding agents leave in code that passes every check.",
+  "description": "A pen-test for the breaches AI coding agents leave in code that passes every check.",
   "private": true,
   "license": "MIT",
   "type": "module",

@@ -33,10 +33,12 @@ GitHub runs these checks on every pull request and every push to `main`. All are
 
 | Workflow | What it runs | Also runs |
 | :--- | :--- | :--- |
-| `verify.yml` | `npm run verify` on Linux with Node.js 22 and 24 for every pull request; on Linux, Windows and macOS with both versions for a push to `main` or a manual run | |
+| `verify.yml` | `npm run verify` on Linux with Node.js 22 and 24 for every pull request; on Linux, Windows and macOS with both versions for a push to `main` or a manual run. When only text or images change, on Linux only | |
 | `secret-scan.yml` | gitleaks over the whole Git history, with findings redacted | |
 | `dependency-audit.yml` | `npm audit signatures` and `npm audit --audit-level=moderate` | Weekly |
 | `codeql.yml` | CodeQL static analysis of the JavaScript and TypeScript | Weekly |
+
+A text change touches only Markdown files in the root and in `specs/`, `docs/` and `pete-character/`. On a push to `main` the Windows and macOS jobs then pass without a check and say so; a pull request runs only the two Linux jobs.
 
 Dependabot proposes updates of the npm packages and of the actions every week; a person reviews them. An accepted finding of the secret scan goes in `.gitleaksignore` with its reason and date, and only when it is no credential. Run the scan locally with `gitleaks git --redact .` when gitleaks is installed.
 

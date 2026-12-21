@@ -4,9 +4,11 @@
   <img src="./pete-character/sneaky-pete-logo-badge-color.webp" alt="The Sneaky Pete badge: a man in a dark hooded jacket looks up at the viewer. The text says: Sneaky Pete, your first security snoop, a little look before the real thing." width="320">
 </p>
 
-**A deterministic pen-test for the breaches AI coding agents leave in code that passes every check.**
+**A pen-test for the breaches AI coding agents leave in code that passes every check.**
 
-> **Meet Pete.** Sneaky Pete, Pete for short, is a former attacker who changed sides. He knows the trade from the inside: the scanners that sweep the internet around the clock, the brokers who sell a way in, and the crews that run breaches like a business. He was recruited by the people he used to break in on, and now he works for you.
+Pete doesn't claim to replace other pen-tests. He goes after current attack techniques, works fast and is meant to run often. A modern, lightweight security test: it grants no certification, just a slightly more comfortable feeling.
+
+> **Meet Sneaky Pete**, or just Pete for short. Pete is a former attacker who changed sides. He knows the trade from the inside: the scanners that sweep the internet around the clock, the brokers who sell a way in, and the crews that run breaches like a business. He was recruited by the people he used to break in on, and now he works for you.
 >
 > What happened to Pete's old targets is not rare. Businesses and service providers everywhere guard data, access and keys, and someone is trying to get past those guards every second: for card data, API keys, company secrets and customer records. Most of those attempts are not clever. They look for one unguarded door. [Who breaks in](./docs/actors-overview.md) describes the actors behind well-known breaches, and what a pen-test catches of each.
 >
