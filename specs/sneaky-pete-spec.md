@@ -820,7 +820,7 @@ One rule covers every formula: it is deterministic, it has an acceptance bar tha
          of the number of distinct guard nodes of kind k on p
 ```
 
-Computed by a 0-1 breadth-first search from a virtual source joined to every untrusted entry. A guard node of kind `k` has weight 1 and every other node has weight 0. Nodes are visited in order of identifier, so the result and the reported path are deterministic. A `protects` edge on the sink's asset adds 1 for the kinds the policy enforces.
+Computed by a 0-1 breadth-first search from a virtual source joined to every untrusted entry, in `src/graph/depth.ts`. A guard node of kind `k` has weight 1 and every other node has weight 0. Nodes are visited in order of identifier, so the result and the reported path are deterministic. A `protects` edge on the sink's asset adds 1 for the kinds the policy enforces: every distinct data-policy guard on the sink's asset that enforces `k` adds one, whether or not the path carries another guard of that kind. A sink that no untrusted entry reaches has depth infinity.
 
 ### 7.2 Sibling surprise
 

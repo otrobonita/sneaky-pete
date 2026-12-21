@@ -189,7 +189,7 @@ A milestone is too large to build and check in one piece, so the next one is cut
 | **F.2** | The folder reader reads the history of the git directory, and runs no git program (section 4.5 of the specification) | `SP-16` finds a seeded secret that an earlier commit held and a later one removed, and reports nothing where no commit held one. | `checked` |
 | **1.1** | The generator for the 200 graph apps, each with a manifest of its routes, guards and data policies (section 8.2) | The 200 apps regenerate byte for byte, and each manifest names every route, guard and data policy that its app was generated with. | `checked` |
 | **1.2** | The graph with its identifiers and sibling groups, and the `nextjs-supabase` adapter (sections 4.1 to 4.4) | The adapter recovers every route, guard and data policy in the 200 manifests, and adds none. (`SP-ACC-003`) | `checked` |
-| **1.3** | Defense depth (section 7.1) | It equals the value from exhaustive path enumeration for every sink and guard kind in the 200 apps. (`SP-ACC-004`) | `not built` |
+| **1.3** | Defense depth (section 7.1) | It equals the value from exhaustive path enumeration for every sink and guard kind in the 200 apps. (`SP-ACC-004`) | `checked` |
 | **1.4** | Twin pairs and lane 0 rules for family A, `SP-01` to `SP-05` | Each of the five reaches a recall of at least 0.90 on the vulnerable twins of seeds 1 to 20, with no finding on a fixed twin. | `not built` |
 | **1.5** | Twin pairs and lane 0 rules for family B, `SP-06` to `SP-10` | The same for these five, which completes `SP-ACC-006`. | `not built` |
 | **1.6** | Sibling surprise, with its threshold set on seeds 1 to 20 (section 7.2) | Every seeded odd-one-out route is flagged, and no route in a fixed twin. (`SP-ACC-005`) | `not built` |
@@ -225,7 +225,7 @@ Sneaky Pete/
   src/report/                    the evidence chain, the scan and the plain-language report
   src/surfaces/                  the command line
   src/compliance/                the compliance check
-  tests/                         fourteen test files and their shared helpers
+  tests/                         fifteen test files and their shared helpers
   package.json  package-lock.json  tsconfig.json
 ```
 

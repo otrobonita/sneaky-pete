@@ -2,7 +2,7 @@
 
 This register tracks every objective verification bar in Sneaky Pete, its acceptance identifier from [specs/sneaky-pete-spec.md](./specs/sneaky-pete-spec.md), the command that verifies it, and its honest current status: `checked`, `not built` or `not run`.
 
-**As of 2026-12-21, the foundation (`v0.1`) is built and its steps F.1 (index) and F.2 (history) are `checked`; steps 1.1 (graph-app generator) and 1.2 (graph and `nextjs-supabase` adapter) are `checked`. `SP-ACC-001` and `SP-ACC-002` are `checked`, and the other 21 bars are `not built`.** A command marked planned does not exist yet, or does not cover its bar yet. A bar moves to `checked` only when its command exists, has been run, and passed.
+**As of 2026-12-21, the foundation (`v0.1`) is built and its steps F.1 (index) and F.2 (history) are `checked`; steps 1.1 (graph-app generator), 1.2 (graph and `nextjs-supabase` adapter) and 1.3 (defense depth) are `checked`. `SP-ACC-001` and `SP-ACC-002` are `checked`, and the other 21 bars are `not built`.** A command marked planned does not exist yet, or does not cover its bar yet. A bar moves to `checked` only when its command exists, has been run, and passed.
 
 ---
 
@@ -43,7 +43,7 @@ This register tracks every objective verification bar in Sneaky Pete, its accept
 | Step | Result |
 | :--- | :--- |
 | Type check and build, with strict TypeScript | No error |
-| Tests | 339 of 339 passed, in fourteen test files |
+| Tests | 343 of 343 passed, in fifteen test files |
 | Compliance check | 15 rules, no violation |
 | README example | 17,050 bytes, same digest |
 
@@ -180,6 +180,10 @@ The adapter that will read these apps is not built yet (step 1.2).
 `tests/graph.test.ts` covers the graph and the `nextjs-supabase` adapter with `npm run verify`. For all 200 graph seeds it demands that the adapter recovers exactly the routes, guards and data policies of the manifest and adds none, with the same kinds and placements; that the table metadata and data-policy expressions match; that edges name existing nodes; and that each entry reaches its handler. It also pins one digest over the 200 extracted graphs.
 
 The adapter reads app-router route handlers, the middleware and SQL migrations, and the Supabase table calls in the handlers. Pages-router routes, server actions, webhook routes, the other sink kinds, client reachability and key usage are not read yet.
+
+### Defense depth (1.3)
+
+`tests/defense-depth.test.ts` covers defense depth with `npm run verify`. For all 200 graph seeds, every sink and every guard kind of section 7.1, the 0-1 breadth-first search in `src/graph/depth.ts` gives the same value as an exhaustive enumeration of every simple path from every untrusted entry to the sink, plus the data-policy guards that protect its asset. The test also checks a hand-built graph for the path, the policy contribution and the unreachable case, and that the result is the same every time.
 
 ---
 
