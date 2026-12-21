@@ -2,7 +2,7 @@
 
 ## Where It Stands (2026-12-21)
 
-**The foundation (`v0.1`) is built, and its steps F.1 (index) and F.2 (history) are `checked`; step 1.1 (graph-app generator) is `checked`.** `npm run verify` passes with 332 tests and a compliance check of 15 rules. `SP-ACC-001` and `SP-ACC-002` are `checked`, and the other 21 bars are `not built`.
+**The foundation (`v0.1`) is built, and its steps F.1 (index) and F.2 (history) are `checked`; steps 1.1 (graph-app generator) and 1.2 (graph and `nextjs-supabase` adapter) are `checked`.** `npm run verify` passes with 339 tests and a compliance check of 15 rules. `SP-ACC-001` and `SP-ACC-002` are `checked`, and the other 21 bars are `not built`.
 
 - **What runs.** A lane 0 scan reads a folder, its git index and its git history, runs the checks for `SP-16`, `SP-41` and `SP-42`, and writes a report that is the same, byte for byte, for the same files, seed and time. The [README.md](./README.md) lists the commands and shows a run.
 - **What does not exist.** The other 47 checks, the security property graph, lane 1 and lane 2, the scope gate apart from the stop file, the HTTP gateway and the MCP adapter. The table in section 1.2 of the specification has the details.
@@ -32,7 +32,7 @@
 - **`src/report/`.** The evidence chain, the JSON report, the plain-language report, and the check of a report against its own chain.
 - **`src/surfaces/`.** The command line.
 - **`src/compliance/`.** The 15 rules of the compliance check, including the document checks that were run by hand before.
-- **`tests/`.** Thirteen test files and their shared helpers.
+- **`tests/`.** Fourteen test files and their shared helpers.
 - **License.** The MIT License in [LICENSE.md](./LICENSE.md), with a notice in [LEGAL.md](./LEGAL.md) (2026-12-19).
 
 **After the build, the same day:**
@@ -85,10 +85,16 @@
 - **Tests.** Eight new tests in `tests/graph-apps.test.ts` generate all 200 seeds, pin one digest over the corpus, check that the manifest names every route, guard and data policy in the generated source, and that the seeds differ. `npm run verify` passes with 332 tests, and the README example stays at 17,050 bytes.
 - **Documents.** Section 8.2 describes the graph apps and the manifest; the README 1.1 row is `checked`. The adapter is not built yet.
 
+**Milestone 1, step 1.2 (2026-12-21):**
+
+- **1.2 is done.** `src/graph/types.ts`, `ids.ts` and `siblings.ts` hold the graph, its stable identifiers and its sibling groups. `src/graph/nextjs-supabase.ts` is the first stack adapter: it reads app-router handlers, middleware and SQL migrations through `RepositoryView` and emits entries, handlers, guards, sinks, assets, data policies and the edges between them.
+- **Tests.** Seven new tests in `tests/graph.test.ts` recover every route, guard and data policy of all 200 manifests with their kinds and placements, and add none; they check the edges, the table metadata, the sibling groups, and pin a digest over the 200 extracted graphs. `npm run verify` passes with 339 tests.
+- **Documents.** Section 4 describes the extra node fields and what the adapter reads. The README 1.2 row is `checked`.
+
 ## Next Up
 
 1. **Scan applications, and let someone else read the findings.** The first scan read libraries, and the hand that wrote the patterns read its findings. The catalog is about applications that coding agents write. A few of the owner's own repositories are the next step: read every finding, and write down each flaw that is known to be there and was not found. Lane 0 reads and nothing else.
-2. **Build Milestone 1, one step at a time** (`SP-ACC-003` to `SP-ACC-006`), starting with step 1.2: the graph with its identifiers and sibling groups, and the `nextjs-supabase` adapter (sections 4.1 to 4.4). The graph-app generator of step 1.1 is done. After that come defense depth, the lane 0 rules for family A and for family B, and sibling surprise last, because its bar is counted on the twins that arrive with those rules.
+2. **Build Milestone 1, one step at a time** (`SP-ACC-003` to `SP-ACC-006`), starting with step 1.3: defense depth (section 7.1). The graph and its adapter of step 1.2 are done. After that come the lane 0 rules for family A, the lane 0 rules for family B, and sibling surprise last, because its bar is counted on the twins that arrive with those rules.
 
 ## Waiting on the Owner
 

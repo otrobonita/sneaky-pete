@@ -2,7 +2,7 @@
 
 This register tracks every objective verification bar in Sneaky Pete, its acceptance identifier from [specs/sneaky-pete-spec.md](./specs/sneaky-pete-spec.md), the command that verifies it, and its honest current status: `checked`, `not built` or `not run`.
 
-**As of 2026-12-21, the foundation (`v0.1`) is built and its steps F.1 (index) and F.2 (history) are `checked`; step 1.1 (graph-app generator) is `checked`. `SP-ACC-001` and `SP-ACC-002` are `checked`, and the other 21 bars are `not built`.** A command marked planned does not exist yet, or does not cover its bar yet. A bar moves to `checked` only when its command exists, has been run, and passed.
+**As of 2026-12-21, the foundation (`v0.1`) is built and its steps F.1 (index) and F.2 (history) are `checked`; steps 1.1 (graph-app generator) and 1.2 (graph and `nextjs-supabase` adapter) are `checked`. `SP-ACC-001` and `SP-ACC-002` are `checked`, and the other 21 bars are `not built`.** A command marked planned does not exist yet, or does not cover its bar yet. A bar moves to `checked` only when its command exists, has been run, and passed.
 
 ---
 
@@ -43,7 +43,7 @@ This register tracks every objective verification bar in Sneaky Pete, its accept
 | Step | Result |
 | :--- | :--- |
 | Type check and build, with strict TypeScript | No error |
-| Tests | 332 of 332 passed, in thirteen test files |
+| Tests | 339 of 339 passed, in fourteen test files |
 | Compliance check | 15 rules, no violation |
 | README example | 17,050 bytes, same digest |
 
@@ -175,6 +175,12 @@ The graph-app generator is covered by `npm run verify`. `tests/graph-apps.test.t
 
 The adapter that will read these apps is not built yet (step 1.2).
 
+### The graph and the adapter (1.2)
+
+`tests/graph.test.ts` covers the graph and the `nextjs-supabase` adapter with `npm run verify`. For all 200 graph seeds it demands that the adapter recovers exactly the routes, guards and data policies of the manifest and adds none, with the same kinds and placements; that the table metadata and data-policy expressions match; that edges name existing nodes; and that each entry reaches its handler. It also pins one digest over the 200 extracted graphs.
+
+The adapter reads app-router route handlers, the middleware and SQL migrations, and the Supabase table calls in the handlers. Pages-router routes, server actions, webhook routes, the other sink kinds, client reachability and key usage are not read yet.
+
 ---
 
 ## What Is Not Verified
@@ -198,6 +204,7 @@ The adapter that will read these apps is not built yet (step 1.2).
 - **The compliance check reads text.** It is a tripwire against drift, not a sandbox. A module name that is put together at run time is reported, but code that hides what it does from a text search is not found.
 - **Large repositories.** Memory was not measured, and speed only as the figure above. A file over 2 MiB is counted and not read.
 - **An unreadable file.** One file that cannot be read stops the scan of a whole folder. Leaving it out and naming it is not built.
+- **The `nextjs-supabase` adapter beyond the generated apps.** It is counted on the 200 generated graph apps only. Pages-router routes, server actions, webhook routes, client reachability, key usage and the other sink kinds are not read yet.
 
 **About the documents:**
 
