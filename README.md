@@ -1,7 +1,7 @@
 # Sneaky Pete
 
 <p align="center">
-  <img src="./docs/assets/logo.jpg" alt="The Sneaky Pete logo: a masked cartoon character in a knitted cap peeks over a laptop that shows an open padlock." width="280">
+  <img src="./pete-character/sneaky-pete-logo-badge-color.webp" alt="The Sneaky Pete badge: a man in a dark hooded jacket looks up at the viewer. The text says: Sneaky Pete, your first security snoop, a little look before the real thing." width="320">
 </p>
 
 **A deterministic pen-test for the breaches AI coding agents leave in code that passes every check.**
@@ -210,7 +210,8 @@ Sneaky Pete/
   LICENSE.md  LEGAL.md           the MIT License, and a notice on permission and local law
   SECURITY.md                    how to report a flaw in Sneaky Pete itself
   docs/                          the origin document and five research reports
-  docs/assets/logo.jpg           the logo, a temporary one
+  docs/assets/logo.jpg           the first logo, no longer shown
+  pete-character/                Pete as a character: three badges, the character sheets and a portrait
   specs/sneaky-pete-spec.md      the technical specification
   catalog/sneaky-pete-50.json    the 50 catalog entries
   bench/recall-matrix.json       counted recall for the three built checks
