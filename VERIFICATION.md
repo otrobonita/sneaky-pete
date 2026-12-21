@@ -2,7 +2,7 @@
 
 This register tracks every objective verification bar in Sneaky Pete, its acceptance identifier from [specs/sneaky-pete-spec.md](./specs/sneaky-pete-spec.md), the command that verifies it, and its honest current status: `checked`, `not built` or `not run`.
 
-**As of 2026-12-21, the foundation (`v0.1`) is built and its steps F.1 (index) and F.2 (history) are `checked`; steps 1.1 (graph-app generator), 1.2 (graph and `nextjs-supabase` adapter), 1.3 (defense depth), 1.4 (the family A rules), 1.5 (the family B rules) and 1.6 (sibling surprise) are `checked`; Milestone 2 step 2.1 (twin pairs for the remaining 37 entries), step 2.2 (the family C rules), step 2.3 (the family D rules), step 2.4 (the family E rules), step 2.5 (the family F rules) and step 2.6 (the family G rules) are `checked`. `SP-ACC-001` through `SP-ACC-007` are `checked`, and the other 16 bars are `not built`.** A command marked planned does not exist yet, or does not cover its bar yet. A bar moves to `checked` only when its command exists, has been run, and passed.
+**As of 2026-12-21, the foundation (`v0.1`) is built and its steps F.1 (index) and F.2 (history) are `checked`; steps 1.1 (graph-app generator), 1.2 (graph and `nextjs-supabase` adapter), 1.3 (defense depth), 1.4 (the family A rules), 1.5 (the family B rules) and 1.6 (sibling surprise) are `checked`; Milestone 2 step 2.1 (twin pairs for the remaining 37 entries), step 2.2 (the family C rules), step 2.3 (the family D rules), step 2.4 (the family E rules), step 2.5 (the family F rules), step 2.6 (the family G rules) and step 2.7 (the family H rules) are `checked`. `SP-ACC-001` through `SP-ACC-007` are `checked`, and the other 16 bars are `not built`.** A command marked planned does not exist yet, or does not cover its bar yet. A bar moves to `checked` only when its command exists, has been run, and passed.
 
 ---
 
@@ -43,9 +43,9 @@ This register tracks every objective verification bar in Sneaky Pete, its accept
 | Step | Result |
 | :--- | :--- |
 | Type check and build, with strict TypeScript | No error |
-| Tests | 380 of 380 passed, in sixteen test files |
+| Tests | 385 of 385 passed, in sixteen test files |
 | Compliance check | 15 rules, no violation |
-| README example | 23,277 bytes, same digest |
+| README example | 24,220 bytes, same digest |
 
 The six `verify` jobs of GitHub Actions (Linux, Windows and macOS with Node.js 22 and 24) passed for the index change (pull request #9). Since 2026-12-21 a pull request runs the two Linux jobs; the full matrix runs on a push to `main` and on a manual run.
 
@@ -77,7 +77,7 @@ None of these is part of `npm run verify`, and nobody has to repeat one for a ba
 ### This repository, the README example and an unreadable file
 
 - **A scan of this repository with its own tool** (2026-12-21) exited with 0: no finding in 80 files, and the report counted `trackedIgnored: 0`. Seven binary files were left out and counted. Three files carry the fixture marker and were left out, and the report names them: `src/bench/twins.ts`, `tests/checks.test.ts` and `tests/report.test.ts`.
-- **The example in the README** was run as written. The vulnerable twin gives one finding at the line the README shows and exit code 1. The fixed twin gives none and exit code 0. With `--json`, the report of the vulnerable twin has 23,277 bytes and the SHA-256 digest `a9a51e63149d53fe71d4bcd1cdc6b46b761cb5a0f585b2af184bb298d817baa1`, in two runs. Another machine should give the same bytes, and that has not been tried.
+- **The example in the README** was run as written. The vulnerable twin gives one finding at the line the README shows and exit code 1. The fixed twin gives none and exit code 0. With `--json`, the report of the vulnerable twin has 24,220 bytes and the SHA-256 digest `1fe0da39b15fed0a61df8bd50dfbf9b2abfd977c5a4105cea8a1c5d8820ad2ed`, in two runs. Another machine should give the same bytes, and that has not been tried.
 - **A file that cannot be read.** A scan of a folder that held one file without read permission exited with 2, named the file on standard error and wrote no report.
 
 ### The names in three documents
@@ -228,6 +228,10 @@ The recall matrix holds eighteen rows. Each of the five finds 20 of 20 vulnerabl
 ### The family G rules (2.6)
 
 `src/checks/sp31.ts` to `sp34.ts` are the lane 0 rules for `SP-31` to `SP-34` (`SP-35` has no lane 0 rule). `SP-31` is `no-brute-force-limit` (a `checkPassword` call in a file with no throttle); `SP-32` is `no-cost-quota` (a `callModel` call with no quota guard); `SP-33` is `unbounded-input` (a `.map` over a parsed list with no size limit in the file); `SP-34` is `error-fails-open` (a `return true` in a file with a `catch`). The recall matrix holds thirty-six rows; each of the four finds 20 of 20 vulnerable twins and reports nothing on any fixed twin.
+
+### The family H rules (2.7)
+
+`src/checks/sp36.ts` to `sp40.ts` are the lane 0 rules for `SP-36` to `SP-40`. `SP-36` is `hallucinated-package` (a look-alike name: a well-known name plus validate, utils or similar); `SP-37` is `known-exploited-dependency` (lodash below 4.17.21 in a manifest); `SP-38` is `unpinned-dependency` (a version written `*`, `^` or `~`); `SP-39` is `weak-pipeline-setting` (`permissions: write-all` in a workflow); `SP-40` is `unsafe-container-setting` (`USER root` in a Dockerfile). The recall matrix holds forty-one rows; each of the five finds 20 of 20 vulnerable twins and reports nothing on any fixed twin.
 
 ---
 
