@@ -175,7 +175,7 @@ A stage is done when its bars are counted and pass, and not before. Section 12 o
 | Stage | Delivers | Done when | Status |
 | :--- | :--- | :--- | :--- |
 | **Foundation (`v0.1`)** | Contracts, the catalog file, the CLI with three simple checks, one verify command | For each of the three checks, the seeded flaw is found in all 20 vulnerable twins and nothing is reported on the fixed twins. The report is the same, byte for byte, across 100 runs. The compliance check passes. (`SP-ACC-001`–`002`) | `checked` |
-| **Milestone 1** | Security property graph, the guard checks for families A and B | Every route, guard and data policy of 200 generated apps is recovered, and none is added. Defense depth equals the value from exhaustive path enumeration in each of them. Every seeded odd-one-out route is flagged. `SP-01` to `SP-10` each reach a recall of at least 0.90, with no finding on a fixed twin. (`SP-ACC-003`–`006`) | steps 1.1 to 1.3 `checked` |
+| **Milestone 1** | Security property graph, the guard checks for families A and B | Every route, guard and data policy of 200 generated apps is recovered, and none is added. Defense depth equals the value from exhaustive path enumeration in each of them. Every seeded odd-one-out route is flagged. `SP-01` to `SP-10` each reach a recall of at least 0.90, with no finding on a fixed twin. (`SP-ACC-003`–`006`) | `checked` |
 | **Milestone 2** | Every repository-reading check, twin fixtures for all 50, calibration | The 1,250 twin pairs regenerate byte for byte. Each of the 49 entries with a repository-reading check reaches a recall of at least 0.90, with no finding on a fixed twin and a published interval. The Brier score is at most 0.10 on the held-out pairs. The results of the reference tools on the same pairs are published beside Sneaky Pete's. (`SP-ACC-007`–`010`) | `not built` |
 | **Milestone 3** | Local-copy lane, canary proofs, the scope gate with scope files and the kill switch, the evidence chain | No proof on any fixed twin, and a recall of at least 0.90 on the vulnerable ones. Each of 1,000 bad tokens is refused, and each of 100 valid ones is accepted. A change of one byte in any evidence event is detected. Requests stay inside the budget, and none is sent once a stop file appears. (`SP-ACC-011`–`014`) | `not built` |
 | **Milestone 4** | Minimum fix set, honest reporting, content that fails closed when stale, more stacks | The minimum fix set has the size that exhaustive search finds, on 200 seeded graphs. The estimated-miss interval holds the true seeded count in at least 90% of 200 runs. Stale content is refused. Each of four new adapters passes `SP-ACC-003` and `SP-ACC-006` on its own generated apps. (`SP-ACC-015`–`017`) | `not built` |
@@ -195,8 +195,20 @@ A milestone is too large to build and check in one piece, so the next one is cut
 | **1.4** | Twin pairs and lane 0 rules for family A, `SP-01` to `SP-05` | Each of the five reaches a recall of at least 0.90 on the vulnerable twins of seeds 1 to 20, with no finding on a fixed twin. | `checked` |
 | **1.5** | Twin pairs and lane 0 rules for family B, `SP-06` to `SP-10` | The same for these five, which completes `SP-ACC-006`. | `checked` |
 | **1.6** | Sibling surprise, with its threshold set on seeds 1 to 20 (section 7.2) | Every seeded odd-one-out route is flagged, and no route in a fixed twin. (`SP-ACC-005`) | `checked` |
+| **2.1** | Twin pairs for the 37 entries that have none yet: `SP-11` to `SP-15`, `SP-17` to `SP-40`, and `SP-43` to `SP-50` (sections 8.1 and 8.2) | The corpus of seeds 1 to 25 for all 50 entries regenerates byte for byte, and every pair's difference is confined to the files its manifest names. (`SP-ACC-007`) | `not built` |
+| **2.2** | Lane 0 rules for family C, `SP-11` to `SP-15` | Each of the five reaches a recall of at least 0.90 on the vulnerable twins of seeds 1 to 20, with no finding on a fixed twin. | `not built` |
+| **2.3** | Lane 0 rules for family D, `SP-17` to `SP-20` | The same for these four; `SP-16` is built from the foundation. | `not built` |
+| **2.4** | Lane 0 rules for family E, `SP-21` to `SP-25` | Each of the five reaches a recall of at least 0.90 on the vulnerable twins of seeds 1 to 20, with no finding on a fixed twin. | `not built` |
+| **2.5** | Lane 0 rules for family F, `SP-26` to `SP-30` | The same for these five. | `not built` |
+| **2.6** | Lane 0 rules for family G, `SP-31` to `SP-34` | The same for these four; `SP-35` has no lane 0 rule. | `not built` |
+| **2.7** | Lane 0 rules for family H, `SP-36` to `SP-40` | Each of the five reaches a recall of at least 0.90 on the vulnerable twins of seeds 1 to 20, with no finding on a fixed twin. | `not built` |
+| **2.8** | Lane 0 rules for family I, `SP-43` to `SP-45` | The same for these three; `SP-41` and `SP-42` are built from the foundation. | `not built` |
+| **2.9** | Lane 0 rules for family J, `SP-46` to `SP-50` | The same for these five. | `not built` |
+| **2.10** | Confirm the CWE and OWASP Top 10 mappings of the catalog against the official pages (section 3.1) | No `mappingStatus` in the catalog is `draft` any more. | `not built` |
+| **2.11** | Evidence fusion (section 7.7) | The Brier score is at most 0.10 on the held-out seeds 21 to 25. (`SP-ACC-009`) | `not built` |
+| **2.12** | The reference tools that read a repository, run on the calibration corpus | The per-entry results of each reference tool are published beside Sneaky Pete's. (`SP-ACC-010`) | `not built` |
 
-Milestones 2 to 5 are cut the same way when the one before them is done, because what a milestone teaches changes the next one.
+Milestone 2 is cut the same way now that Milestone 1 is done: the twin pairs come first, so that every rule has twins to be counted on, and the mappings, the fusion and the reference tools come last. Milestones 3 to 5 are cut when the one before them is done, because what a milestone teaches changes the next one.
 
 Beyond version 1: an agent swarm that proposes hypotheses for Sneaky Pete to prove, a legal and regulatory track, a study of how common each of the 50 really is, and a module that replays a complete scan as an animated film.
 
