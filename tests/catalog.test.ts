@@ -60,7 +60,7 @@ describe('the catalog', () => {
     const built = CATALOG.entries.filter((entry) => entry.status !== 'not built').map((entry) => entry.id);
     assert.deepEqual(built, builtCatalogIds());
     assert.deepEqual(built, [
-      'SP-01', 'SP-02', 'SP-03', 'SP-04', 'SP-05', 'SP-06', 'SP-07', 'SP-08', 'SP-09', 'SP-10', 'SP-11', 'SP-12', 'SP-13', 'SP-14', 'SP-15', 'SP-16', 'SP-41', 'SP-42',
+      'SP-01', 'SP-02', 'SP-03', 'SP-04', 'SP-05', 'SP-06', 'SP-07', 'SP-08', 'SP-09', 'SP-10', 'SP-11', 'SP-12', 'SP-13', 'SP-14', 'SP-15', 'SP-16', 'SP-17', 'SP-18', 'SP-19', 'SP-20', 'SP-41', 'SP-42',
     ]);
     assert.equal(laneZeroCheckFor('SP-16')?.catalogId, 'SP-16');
     assert.equal(laneZeroCheckFor('SP-21'), null);
