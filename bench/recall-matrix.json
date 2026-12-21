@@ -152,6 +152,81 @@
       "seeded": 20
     },
     {
+      "catalogId": "SP-11",
+      "falsePositiveRate": 0,
+      "findingsOnFixed": 0,
+      "fixedTwins": 20,
+      "found": 20,
+      "lane": 0,
+      "likelihoodRatio": 21,
+      "recall": 1,
+      "recallInterval": [
+        0.83887,
+        1
+      ],
+      "seeded": 20
+    },
+    {
+      "catalogId": "SP-12",
+      "falsePositiveRate": 0,
+      "findingsOnFixed": 0,
+      "fixedTwins": 20,
+      "found": 20,
+      "lane": 0,
+      "likelihoodRatio": 21,
+      "recall": 1,
+      "recallInterval": [
+        0.83887,
+        1
+      ],
+      "seeded": 20
+    },
+    {
+      "catalogId": "SP-13",
+      "falsePositiveRate": 0,
+      "findingsOnFixed": 0,
+      "fixedTwins": 20,
+      "found": 20,
+      "lane": 0,
+      "likelihoodRatio": 21,
+      "recall": 1,
+      "recallInterval": [
+        0.83887,
+        1
+      ],
+      "seeded": 20
+    },
+    {
+      "catalogId": "SP-14",
+      "falsePositiveRate": 0,
+      "findingsOnFixed": 0,
+      "fixedTwins": 20,
+      "found": 20,
+      "lane": 0,
+      "likelihoodRatio": 21,
+      "recall": 1,
+      "recallInterval": [
+        0.83887,
+        1
+      ],
+      "seeded": 20
+    },
+    {
+      "catalogId": "SP-15",
+      "falsePositiveRate": 0,
+      "findingsOnFixed": 0,
+      "fixedTwins": 20,
+      "found": 20,
+      "lane": 0,
+      "likelihoodRatio": 21,
+      "recall": 1,
+      "recallInterval": [
+        0.83887,
+        1
+      ],
+      "seeded": 20
+    },
+    {
       "catalogId": "SP-16",
       "falsePositiveRate": 0,
       "findingsOnFixed": 0,

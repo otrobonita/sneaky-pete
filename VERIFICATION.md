@@ -2,7 +2,7 @@
 
 This register tracks every objective verification bar in Sneaky Pete, its acceptance identifier from [specs/sneaky-pete-spec.md](./specs/sneaky-pete-spec.md), the command that verifies it, and its honest current status: `checked`, `not built` or `not run`.
 
-**As of 2026-12-21, the foundation (`v0.1`) is built and its steps F.1 (index) and F.2 (history) are `checked`; steps 1.1 (graph-app generator), 1.2 (graph and `nextjs-supabase` adapter), 1.3 (defense depth), 1.4 (the family A rules), 1.5 (the family B rules) and 1.6 (sibling surprise) are `checked`; Milestone 2 step 2.1 (twin pairs for the remaining 37 entries) is `checked`. `SP-ACC-001` through `SP-ACC-007` are `checked`, and the other 16 bars are `not built`.** A command marked planned does not exist yet, or does not cover its bar yet. A bar moves to `checked` only when its command exists, has been run, and passed.
+**As of 2026-12-21, the foundation (`v0.1`) is built and its steps F.1 (index) and F.2 (history) are `checked`; steps 1.1 (graph-app generator), 1.2 (graph and `nextjs-supabase` adapter), 1.3 (defense depth), 1.4 (the family A rules), 1.5 (the family B rules) and 1.6 (sibling surprise) are `checked`; Milestone 2 step 2.1 (twin pairs for the remaining 37 entries) and step 2.2 (the family C rules) are `checked`. `SP-ACC-001` through `SP-ACC-007` are `checked`, and the other 16 bars are `not built`.** A command marked planned does not exist yet, or does not cover its bar yet. A bar moves to `checked` only when its command exists, has been run, and passed.
 
 ---
 
@@ -43,9 +43,9 @@ This register tracks every objective verification bar in Sneaky Pete, its accept
 | Step | Result |
 | :--- | :--- |
 | Type check and build, with strict TypeScript | No error |
-| Tests | 357 of 357 passed, in sixteen test files |
+| Tests | 362 of 362 passed, in sixteen test files |
 | Compliance check | 15 rules, no violation |
-| README example | 18,930 bytes, same digest |
+| README example | 19,875 bytes, same digest |
 
 The six `verify` jobs of GitHub Actions (Linux, Windows and macOS with Node.js 22 and 24) passed for the index change (pull request #9). Since 2026-12-21 a pull request runs the two Linux jobs; the full matrix runs on a push to `main` and on a manual run.
 
@@ -77,7 +77,7 @@ None of these is part of `npm run verify`, and nobody has to repeat one for a ba
 ### This repository, the README example and an unreadable file
 
 - **A scan of this repository with its own tool** (2026-12-21) exited with 0: no finding in 80 files, and the report counted `trackedIgnored: 0`. Seven binary files were left out and counted. Three files carry the fixture marker and were left out, and the report names them: `src/bench/twins.ts`, `tests/checks.test.ts` and `tests/report.test.ts`.
-- **The example in the README** was run as written. The vulnerable twin gives one finding at the line the README shows and exit code 1. The fixed twin gives none and exit code 0. With `--json`, the report of the vulnerable twin has 18,930 bytes and the SHA-256 digest `2258e18e7051ec4212aadf8ee812ef9921ed92d87ecaaae6ecbda36e3b2a660a`, in two runs. Another machine should give the same bytes, and that has not been tried.
+- **The example in the README** was run as written. The vulnerable twin gives one finding at the line the README shows and exit code 1. The fixed twin gives none and exit code 0. With `--json`, the report of the vulnerable twin has 19,875 bytes and the SHA-256 digest `01d24c5c43c7608793dc939262c45ad588a88d136d8d94343e4c64d02a2b5373`, in two runs. Another machine should give the same bytes, and that has not been tried.
 - **A file that cannot be read.** A scan of a folder that held one file without read permission exited with 2, named the file on standard error and wrote no report.
 
 ### The names in three documents
@@ -206,6 +206,12 @@ The test also guards the calibration boundary: 9 of 9 siblings clear 3.0 bits, 8
 ### The twin corpus (2.1)
 
 `src/bench/m2-twins.ts` builds twin pairs for the 37 entries that had none: `SP-11` to `SP-15`, `SP-17` to `SP-40` and `SP-43` to `SP-50`. `TWIN_ENTRIES` now holds all fifty entries, and every entry has eight variants. The corpus is 50 × 25 = 1,250 pairs and one digest (`8f87a7a8331e4f8eb5c7f925607ab41fd01d1b964e12354ffeeee6588cc323a0`) pins it. `tests/twins.test.ts` demands that every pair differs between seeds and entries, that the two trees differ in exactly the files the manifest names, that the flaw line lies inside the differing part of the file, that the variant comes from the seed, and that no file lies behind the twin's own ignore file. `npm run verify` passes with the same 357 tests, and the recall matrix is unchanged because no lane 0 rule for the new entries is built yet. The existing built checks report nothing on the new twins (checked for seeds 1 to 5 of all 37 entries during this step).
+
+### The family C rules (2.2)
+
+`src/checks/sp11.ts` to `sp15.ts` are the lane 0 rules for `SP-11` to `SP-15`. They read the working tree through `RepositoryView` with the foundation's file selection: code and configuration, test code and documentation left out. `SP-11` is `jwt-not-verified` (a token decoded without its signature, or `jwt.decode`); `SP-12` is `token-never-expires` (an `expiresIn` above 30 days); `SP-13` is `predictable-reset-token` (a reset token returned from a counter); `SP-14` is `weak-password-hash` (MD5, SHA-1 or SHA-256 over a password); `SP-15` is `open-redirect` (a `redirect(<request value>)` without an allow-list).
+
+The recall matrix holds eighteen rows. Each of the five finds 20 of 20 vulnerable twins and reports nothing on any fixed twin. The twin corpus digest is `2d284162be3741d5f8195cd1b05bfeb8dfd555b5a10eefc71d9bbbcae004cc2e`.
 
 ---
 

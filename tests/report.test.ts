@@ -280,7 +280,7 @@ describe('the report of a lane 0 scan', () => {
     assert.deepEqual(
       ran.map((event) => event.payload['skippedSynthetic']),
       LANE_ZERO_CHECKS.map((check) =>
-        check.catalogId === 'SP-16' || check.catalogId === 'SP-41' || check.catalogId === 'SP-42'
+        check.catalogId === 'SP-16' || check.catalogId === 'SP-41' || check.catalogId === 'SP-42' || /^SP-1[1-5]$/.test(check.catalogId)
           ? ['samples/flawed.sh']
           : [],
       ),
@@ -342,6 +342,7 @@ describe('the report of a lane 0 scan', () => {
           return [check.catalogId, ['fixtures/flawed.sh'], 0];
         }
         if (check.catalogId === 'SP-41') return [check.catalogId, [], 1];
+        if (/^SP-1[1-5]$/.test(check.catalogId)) return [check.catalogId, [], 1];
         return [check.catalogId, [], 0];
       }),
     );
