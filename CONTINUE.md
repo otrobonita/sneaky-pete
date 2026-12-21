@@ -44,7 +44,7 @@
 **Before publishing, the same day:**
 
 - **Names out of three more documents.** The name history and the reports on triggers and on openness were cleaned the way the interface report had been. It was folded into the first commit, so no published commit holds the names. A script compared each cleaned file with its original; the [verification register](./VERIFICATION.md) has the result. The origin document and the sources table of the vision keep their names. The owner decided that on 2026-12-19, because they list the reference tools and the sources.
-- **A logo.** `docs/assets/logo.jpg` is a temporary logo from the owner, a reduced copy of the image the owner supplied.
+- **A logo.** `docs/assets/logo.jpg` is the first logo from the owner, a reduced copy of the image the owner supplied. Since 2026-12-21 the README shows `pete-character/sneaky-pete-logo-badge-color.webp` instead, for now. The folder holds the owner's generated images of Pete.
 - **A later module.** The owner proposed a replay of a complete scan as an animated film. It is recorded as work beyond version 1: section 9.7 and open question 12 of the specification, section 9 of the vision, and finding 17 of the look-back trail.
 - **Kept outside the repository.** The unedited research and the full-size logo are in `.private/`, a folder on the owner's machine that git ignores.
 
@@ -86,7 +86,7 @@
   - A trademark clearance search for Sneaky Pete before any public launch.
   - Names in patterns. The rule followed in the code: a key format, a detector and a message get a neutral name, and a pattern holds the name of a tool, a command or a key prefix only where it cannot match without it. The owner has not confirmed this rule.
   - Which names stay in the cleaned documents. Open standards, laws, public bodies and foundations are named, and the name history names the package registries and the code host. Each file says at its top what it keeps. The owner has not confirmed that line.
-  - The logo. The one in `docs/assets/` is temporary.
+  - The logo. The color badge in `pete-character/` is used for now, and the first logo in `docs/assets/` is no longer shown.
   - Trimming the repository topics, which were suggested on 2026-12-20.
   - Whether the two checks that were run once by hand, the check of the tests and the scan of real code, become scripts in the repository. The verification register describes both.
   - Whether the plain-language report also ships in Swedish.

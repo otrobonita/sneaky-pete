@@ -27,7 +27,8 @@ Parts marked *planned* do not exist yet. Section 1.2 says what the foundation bu
 ```text
 Sneaky Pete/
   README.md  VISION.md  VERIFICATION.md  CONTINUE.md
-  docs/                                     origin document, research reports, the logo
+  docs/                                     origin document, research reports, the first logo
+  pete-character/                           images of Pete: the badges, the character sheets, a portrait
   specs/sneaky-pete-spec.md                 this document
   catalog/sneaky-pete-50.json               the 50 entries
   bench/recall-matrix.json                  counted recall for the built checks (section 8.4)
