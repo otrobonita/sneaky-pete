@@ -4,23 +4,16 @@ import { matchesGlob } from '../core/glob.js';
 import { sha256Hex } from '../core/hash.js';
 import { type IgnoreRule, isIgnored, parseIgnoreFile } from '../core/ignore.js';
 import { compareCodeUnits } from '../core/text.js';
-import { gitDirectoryOf } from './git.js';
+import { isBinaryBytes, MAX_FILE_BYTES } from './file-bytes.js';
+import { GitHistoryReader } from './git-history.js';
+import { gitCommonDirectoryOf, gitDirectoryOf, readHeadCommit } from './git.js';
 import { readIndex } from './index.js';
 import type { FileRecord, GitIndexInfo, RepositoryReader, SkippedFiles } from './reader.js';
 
-/** Files larger than this are counted and not read. */
-export const MAX_FILE_BYTES = 2 * 1024 * 1024;
+export { MAX_FILE_BYTES } from './file-bytes.js';
 
 // Never part of the first-party source: git's own data, installed packages, Sneaky Pete's state.
 const ALWAYS_SKIPPED = new Set(['.git', 'node_modules', '.sneaky-pete']);
-
-function isBinary(bytes: Uint8Array): boolean {
-  const limit = Math.min(bytes.length, 8192);
-  for (let i = 0; i < limit; i++) {
-    if (bytes[i] === 0) return true;
-  }
-  return false;
-}
 
 /** Every directory that has a path underneath it. */
 function ancestorDirectories(paths: Iterable<string>): Set<string> {
@@ -36,10 +29,10 @@ function ancestorDirectories(paths: Iterable<string>): Set<string> {
  * A repository read from a directory. It reads and nothing else: it follows no link, runs no
  * program and opens no connection. Files that git would ignore are left out, because they are
  * not part of the source. A file that the git index tracks is read whatever an ignore rule says
- * (specification, section 4.5). This reader cannot read git history.
+ * (specification, section 4.5). It reads earlier versions, newest first, from the objects of
+ * the git directory.
  */
 export class DirectoryRepositoryView implements RepositoryReader {
-  readonly historyAvailable = false;
   readonly skipped: Readonly<SkippedFiles>;
   readonly gitIndex: GitIndexInfo | null;
   private readonly counts: SkippedFiles = { binary: 0, tooLarge: 0, links: 0 };
@@ -47,6 +40,8 @@ export class DirectoryRepositoryView implements RepositoryReader {
   private readonly records = new Map<string, FileRecord>();
   private readonly tracked: ReadonlySet<string>;
   private readonly trackedDirectories: ReadonlySet<string>;
+  private readonly historyReader: GitHistoryReader | null;
+  private readonly historyOpenNote: string | null;
   private trackedIgnored = 0;
 
   constructor(root: string) {
@@ -69,10 +64,32 @@ export class DirectoryRepositoryView implements RepositoryReader {
         }
       }
     }
+    let historyReader: GitHistoryReader | null = null;
+    let historyOpenNote: string | null = null;
+    if (gitDirectory !== null) {
+      const head = readHeadCommit(root);
+      if (head !== null) {
+        const opened = GitHistoryReader.open(gitCommonDirectoryOf(gitDirectory), head);
+        historyReader = opened.reader;
+        historyOpenNote = opened.note;
+      }
+    }
+    this.historyReader = historyReader;
+    this.historyOpenNote = historyOpenNote;
     this.trackedDirectories = ancestorDirectories(this.tracked);
     this.walk(root, '', [], false, false);
     this.skipped = { ...this.counts };
     this.gitIndex = hasIndex ? { trackedIgnored: this.trackedIgnored, note } : null;
+  }
+
+  /** False when the folder has no git history this reader can read. */
+  get historyAvailable(): boolean {
+    return this.historyReader !== null && this.historyReader.ok;
+  }
+
+  /** Why git history could not be read, or null when it was read or there is none. */
+  get historyNote(): string | null {
+    return this.historyReader !== null ? this.historyReader.note : this.historyOpenNote;
   }
 
   private walk(
@@ -115,7 +132,7 @@ export class DirectoryRepositoryView implements RepositoryReader {
         continue;
       }
       const bytes = readFileSync(full);
-      if (isBinary(bytes)) {
+      if (isBinaryBytes(bytes)) {
         this.counts.binary++;
         continue;
       }
@@ -135,8 +152,12 @@ export class DirectoryRepositoryView implements RepositoryReader {
     return content;
   }
 
-  history(_file: string): string[] {
-    return [];
+  history(file: string): string[] {
+    if (this.historyReader === null) return [];
+    const versions = this.historyReader.history(file);
+    const current = this.contents.get(file);
+    if (current !== undefined && versions[0] === current) versions.shift();
+    return versions;
   }
 
   fileRecords(): FileRecord[] {

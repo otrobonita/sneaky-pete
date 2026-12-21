@@ -7,6 +7,7 @@ export class MemoryRepositoryView implements RepositoryReader {
   readonly historyAvailable: boolean;
   readonly skipped: Readonly<SkippedFiles> = { binary: 0, tooLarge: 0, links: 0 };
   readonly gitIndex: GitIndexInfo | null = null;
+  readonly historyNote: string | null = null;
   private readonly files: Map<string, string>;
   private readonly earlier: Map<string, string[]>;
 

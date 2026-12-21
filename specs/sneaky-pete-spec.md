@@ -529,7 +529,6 @@ A *gate command* is a command line that runs a test, lint, type-check or scan to
 
 **What `v0.1` leaves out**
 
-- Git history is not read from disk. The `SP-16` check reads history when the reader supplies it, and the directory reader does not yet (section 4.5). The `SP-16` coverage row says so.
 - `SP-42` reads one line at a time, apart from pipeline steps and jobs. A gate that is forced to succeed across several lines, such as a script that turns error handling off before the command, is not found.
 - `SP-41` reads one line at a time as well. A name and its value on two lines are not found, as when a container manifest writes `name:` on one line and `value:` on the next. For the same reason the check cannot see what a line belongs to: `verify=False` is reported whether it is an argument of an HTTP client or of a numeric routine (section 8.5).
 - Pipeline files are read as indented lines. They are not parsed as YAML. A step that is written in flow style, such as `- { run: npm test, continue-on-error: true }`, a setting that arrives through an anchor or a merge key, and a file that is included from another are not understood.
@@ -627,13 +626,15 @@ Two readers implement `RepositoryView`.
 
 The same `files` object carries a `note` when an index exists but cannot be used: a signature or version this reader does not know, a checksum that does not match, a truncated or malformed index, a path git could not track, a split index or a sparse index. The scan then falls back to the ignore rules, and the note names the reason. A repository with no index file yet has no tracked files, so that is not a note. A split index and a sparse checkout are detected and named in the note, not read.
 
+**The git history.** The directory reader walks the commits reachable from HEAD through the objects of the git directory, with Node built-ins and no git program. It reads loose objects and version 2 pack files, including the offset and reference delta encodings, and the commit, tree and blob formats. `history(file)` returns the distinct earlier contents of the path, newest first, from those commits; the working-tree content is not an earlier version. A version that is binary or larger than 2 MiB is left out, as in the working tree. Commits are ordered by their committer time, and equal times by object name. `historyAvailable` is false when no history can be read through the repository, as when there is no commit yet. A history that is incomplete because a commit object is missing, and a history that cannot be read at all, are named in a `historyNote` in the same `files` object, and the scan goes on.
+
 The repository commit in a report is read from the files of the git directory. No git program is run. It is `null` when the folder is not the top of a git repository, or has no commit yet.
 
 Limits in `v0.1`:
 
-- The directory reader does not read git history, so `historyAvailable` is false and `history` returns nothing.
 - The ignore rules cover the pattern language of `.gitignore` files in the tree, with two exceptions: POSIX character classes such as `[[:alpha:]]`, and a backslash inside a character class. A character class never matches a slash. A class whose range runs backwards, such as `[z-a]`, matches nothing, and it does not stop the scan: a pattern in the repository under test must never be able to do that.
-- The global ignore file and `.git/info/exclude` are not read. The index reader reads a SHA-1 repository only; a SHA-256 repository falls back the way an unreadable index does.
+- The global ignore file and `.git/info/exclude` are not read. The index reader reads a SHA-1 repository only; a SHA-256 repository falls back the way an unreadable index does. The history reader reads a SHA-1 repository, loose objects and version 2 pack files only; a version 1 pack index, an alternate object store and a replaced object are not read, and a shallow boundary is named as an incomplete history.
+- History is read for the files that the working tree holds. A path that a later commit deleted is not listed by the reader, so the history of a deleted file is not searched.
 - Files that are left out because they are binary, too large or links are counted in the `run-finished` event, not listed.
 - A file or a folder that cannot be read stops the scan. The command exits with 2, names the path on standard error and writes no report, so one unreadable file prevents a scan of the whole folder. Leaving such a file out and naming it in the report is not built.
 

@@ -31,6 +31,15 @@ export function gitDirectoryOf(root: string): string | null {
 }
 
 /**
+ * The git directory that holds the shared objects and references of a worktree, usually the git
+ * directory itself.
+ */
+export function gitCommonDirectoryOf(gitDirectory: string): string {
+  const common = readTrimmed(join(gitDirectory, 'commondir'));
+  return common === null ? gitDirectory : resolve(gitDirectory, common);
+}
+
+/**
  * The commit that HEAD names, read from the files of the git directory. No program is run.
  * Returns null when `root` is not the top of a git repository, or has no commit yet.
  */
@@ -44,8 +53,7 @@ export function readHeadCommit(root: string): string | null {
   if (reference === undefined || !SAFE_REF.test(reference) || reference.split('/').includes('..')) {
     return null;
   }
-  const common = readTrimmed(join(gitDirectory, 'commondir'));
-  const commonDirectory = common === null ? gitDirectory : resolve(gitDirectory, common);
+  const commonDirectory = gitCommonDirectoryOf(gitDirectory);
   for (const directory of [gitDirectory, commonDirectory]) {
     const loose = readTrimmed(join(directory, ...reference.split('/')));
     if (loose !== null && OBJECT_ID.test(loose)) return loose;
