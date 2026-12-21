@@ -8,6 +8,7 @@ import { Prng } from '../core/prng.js';
 import { SYNTHETIC_VALUE_MARKER } from '../core/text.js';
 import type { CatalogId, TwinManifest } from '../core/types.js';
 import { FAMILY_A_ENTRIES, FAMILY_A_VARIANTS, generateFamilyATwin } from './family-a.js';
+import { FAMILY_B_ENTRIES, FAMILY_B_VARIANTS, generateFamilyBTwin } from './family-b.js';
 import {
   fixtureHex,
   fixtureKey,
@@ -24,6 +25,7 @@ export interface TwinPair {
 /** The forms of the flaw, per entry. A seed picks one: `(seed - 1) mod count`. */
 export const TWIN_VARIANTS: Readonly<Record<string, readonly string[]>> = {
   ...FAMILY_A_VARIANTS,
+  ...FAMILY_B_VARIANTS,
   'SP-16': [
     'ts-payment-key',
     'yaml-access-key',
@@ -67,6 +69,11 @@ export const TWIN_ENTRIES: readonly CatalogId[] = [
   'SP-03',
   'SP-04',
   'SP-05',
+  'SP-06',
+  'SP-07',
+  'SP-08',
+  'SP-09',
+  'SP-10',
   'SP-16',
   'SP-41',
   'SP-42',
@@ -816,6 +823,7 @@ function renderService(r: Renderer): void {
  */
 export function generateTwin(catalogId: CatalogId, seed: number): TwinPair {
   if (FAMILY_A_ENTRIES.includes(catalogId)) return generateFamilyATwin(catalogId, seed);
+  if (FAMILY_B_ENTRIES.includes(catalogId)) return generateFamilyBTwin(catalogId, seed);
   const plan = makePlan(catalogId, seed);
   const vulnerable = new Renderer(plan, true);
   renderService(vulnerable);

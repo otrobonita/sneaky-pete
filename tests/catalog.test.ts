@@ -59,9 +59,11 @@ describe('the catalog', () => {
   it('marks as built exactly the entries that have a registered check', () => {
     const built = CATALOG.entries.filter((entry) => entry.status !== 'not built').map((entry) => entry.id);
     assert.deepEqual(built, builtCatalogIds());
-    assert.deepEqual(built, ['SP-01', 'SP-02', 'SP-03', 'SP-04', 'SP-05', 'SP-16', 'SP-41', 'SP-42']);
+    assert.deepEqual(built, [
+      'SP-01', 'SP-02', 'SP-03', 'SP-04', 'SP-05', 'SP-06', 'SP-07', 'SP-08', 'SP-09', 'SP-10', 'SP-16', 'SP-41', 'SP-42',
+    ]);
     assert.equal(laneZeroCheckFor('SP-16')?.catalogId, 'SP-16');
-    assert.equal(laneZeroCheckFor('SP-06'), null);
+    assert.equal(laneZeroCheckFor('SP-11'), null);
   });
 
   it('keeps lane 0 read-only and without requests for every entry that has it', () => {

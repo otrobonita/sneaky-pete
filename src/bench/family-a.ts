@@ -143,10 +143,11 @@ function migration(p: Plan): string {
   return [
     `create table public.${p.resource} (`,
     '  id uuid primary key default gen_random_uuid(),',
-    '  tenant_id uuid not null,',
     '  user_id uuid not null,',
     '  title text not null',
     ');',
+    '',
+    `alter table public.${p.resource} enable row level security;`,
     '',
   ].join('\n');
 }
