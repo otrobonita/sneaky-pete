@@ -268,8 +268,8 @@ const CASES: readonly Case[] = [
     name: 'an entry without a check says "built"',
     rule: 'catalog.status',
     file: CATALOG_FILE,
-    says: 'SP-36 has the status "built" and no registered check.',
-    files: () => withCatalog((catalog) => Object.assign(entryOf(catalog, 'SP-36'), { status: 'built' })),
+    says: 'SP-43 has the status "built" and no registered check.',
+    files: () => withCatalog((catalog) => Object.assign(entryOf(catalog, 'SP-43'), { status: 'built' })),
   },
   {
     name: 'an entry without a check says "calibrated"',
