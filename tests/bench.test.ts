@@ -52,7 +52,7 @@ describe('the recall matrix', () => {
     }
     assert.equal(recallRowFor(RECALL, 'SP-16', 0)?.catalogId, 'SP-16');
     assert.equal(recallRowFor(RECALL, 'SP-16', 1), null);
-    assert.equal(recallRowFor(RECALL, 'SP-01', 0), null);
+    assert.equal(recallRowFor(RECALL, 'SP-06', 0), null);
   });
 
   it('finds the seeded flaw in every vulnerable twin and nothing in any fixed twin', () => {
@@ -159,7 +159,7 @@ describe('the recall matrix', () => {
 
     // A row with other counts is accepted when its values are the ones those counts give.
     const counts = { seeded: 20, found: 10, fixedTwins: 20, findingsOnFixed: 1 };
-    assert.deepEqual(errorsAfter((matrix) => Object.assign(matrix.rows[0] ?? {}, counts, derivedValues(counts))), []);
+    assert.deepEqual(errorsAfter((matrix) => Object.assign(matrix.rows.find((row) => row.catalogId === 'SP-16') ?? {}, counts, derivedValues(counts))), []);
   });
 
   it('sorts the rows, whatever order the checks come in', () => {
@@ -177,11 +177,11 @@ describe('the recall matrix', () => {
     });
     const counts = { seeded: 1, found: 0, fixedTwins: 1, findingsOnFixed: 1 };
     assert.deepEqual(derivedValues(counts), { recall: 0, recallInterval: [0, 0.793457], falsePositiveRate: 1, likelihoodRatio: 0.5 });
-    assert.deepEqual(errorsAfter((matrix) => Object.assign(matrix.rows[0] ?? {}, counts, derivedValues(counts))), []);
+    assert.deepEqual(errorsAfter((matrix) => Object.assign(matrix.rows.find((row) => row.catalogId === 'SP-16') ?? {}, counts, derivedValues(counts))), []);
   });
 
   it('gives one error for one count that is no count, and checks a row whose fixed twins all report', () => {
-    const first = (change: Record<string, unknown>): string[] => errorsAfter((matrix) => Object.assign(matrix.rows[0] ?? {}, change));
+    const first = (change: Record<string, unknown>): string[] => errorsAfter((matrix) => Object.assign(matrix.rows.find((row) => row.catalogId === 'SP-16') ?? {}, change));
     for (const [field, value] of [['seeded', 30.5], ['found', 1.5], ['fixedTwins', 30.5], ['findingsOnFixed', 0.5]] as const) {
       assert.deepEqual(first({ [field]: value }), [`SP-16: "${field}" must be a whole, non-negative number.`]);
     }
@@ -209,22 +209,22 @@ describe('the recall matrix', () => {
       ['"seeds" must hold', (matrix) => Object.assign(matrix, { seeds: { from: 20, to: 1 } })],
       ['rows must be sorted', (matrix) => matrix.rows.reverse()],
       ['rows must be sorted', (matrix) => matrix.rows.push({ ...(matrix.rows[2] ?? assert.fail()) })],
-      ['"found" cannot exceed', (matrix) => Object.assign(matrix.rows[0] ?? {}, { found: 21 })],
-      ['"findingsOnFixed" cannot exceed', (matrix) => Object.assign(matrix.rows[0] ?? {}, { findingsOnFixed: 21 })],
-      ['"recall" must lie', (matrix) => Object.assign(matrix.rows[0] ?? {}, { recall: 1.2 })],
-      ['"recallInterval" must hold', (matrix) => Object.assign(matrix.rows[0] ?? {}, { recallInterval: [0.5] })],
-      ['"likelihoodRatio" must be', (matrix) => Object.assign(matrix.rows[0] ?? {}, { likelihoodRatio: 0 })],
-      ['a lane must be', (matrix) => Object.assign(matrix.rows[0] ?? {}, { lane: 3 })],
-      ['unknown catalog identifier', (matrix) => Object.assign(matrix.rows[0] ?? {}, { catalogId: 'XX-16' })],
-      ['"seeded" must be', (matrix) => Object.assign(matrix.rows[0] ?? {}, { seeded: -1 })],
-      ['at least one vulnerable twin and one fixed twin', (matrix) => Object.assign(matrix.rows[0] ?? {}, { seeded: 0, found: 0 })],
-      ['at least one vulnerable twin and one fixed twin', (matrix) => Object.assign(matrix.rows[0] ?? {}, { fixedTwins: 0 })],
+      ['"found" cannot exceed', (matrix) => Object.assign(matrix.rows.find((row) => row.catalogId === 'SP-16') ?? {}, { found: 21 })],
+      ['"findingsOnFixed" cannot exceed', (matrix) => Object.assign(matrix.rows.find((row) => row.catalogId === 'SP-16') ?? {}, { findingsOnFixed: 21 })],
+      ['"recall" must lie', (matrix) => Object.assign(matrix.rows.find((row) => row.catalogId === 'SP-16') ?? {}, { recall: 1.2 })],
+      ['"recallInterval" must hold', (matrix) => Object.assign(matrix.rows.find((row) => row.catalogId === 'SP-16') ?? {}, { recallInterval: [0.5] })],
+      ['"likelihoodRatio" must be', (matrix) => Object.assign(matrix.rows.find((row) => row.catalogId === 'SP-16') ?? {}, { likelihoodRatio: 0 })],
+      ['a lane must be', (matrix) => Object.assign(matrix.rows.find((row) => row.catalogId === 'SP-16') ?? {}, { lane: 3 })],
+      ['unknown catalog identifier', (matrix) => Object.assign(matrix.rows.find((row) => row.catalogId === 'SP-16') ?? {}, { catalogId: 'XX-16' })],
+      ['"seeded" must be', (matrix) => Object.assign(matrix.rows.find((row) => row.catalogId === 'SP-16') ?? {}, { seeded: -1 })],
+      ['at least one vulnerable twin and one fixed twin', (matrix) => Object.assign(matrix.rows.find((row) => row.catalogId === 'SP-16') ?? {}, { seeded: 0, found: 0 })],
+      ['at least one vulnerable twin and one fixed twin', (matrix) => Object.assign(matrix.rows.find((row) => row.catalogId === 'SP-16') ?? {}, { fixedTwins: 0 })],
       // Values that are each in range, and are not the ones the counts give.
-      ['"recall" does not follow', (matrix) => Object.assign(matrix.rows[0] ?? {}, { recall: 0.5 })],
-      ['"recallInterval" is not the Wilson interval', (matrix) => Object.assign(matrix.rows[0] ?? {}, { recallInterval: [0.9, 1] })],
-      ['"falsePositiveRate" does not follow', (matrix) => Object.assign(matrix.rows[0] ?? {}, { falsePositiveRate: 0.05 })],
-      ['"likelihoodRatio" does not follow', (matrix) => Object.assign(matrix.rows[0] ?? {}, { likelihoodRatio: 1000 })],
-      ['"likelihoodRatio" does not follow', (matrix) => Object.assign(matrix.rows[0] ?? {}, { found: 10, recall: 0.5 })],
+      ['"recall" does not follow', (matrix) => Object.assign(matrix.rows.find((row) => row.catalogId === 'SP-16') ?? {}, { recall: 0.5 })],
+      ['"recallInterval" is not the Wilson interval', (matrix) => Object.assign(matrix.rows.find((row) => row.catalogId === 'SP-16') ?? {}, { recallInterval: [0.9, 1] })],
+      ['"falsePositiveRate" does not follow', (matrix) => Object.assign(matrix.rows.find((row) => row.catalogId === 'SP-16') ?? {}, { falsePositiveRate: 0.05 })],
+      ['"likelihoodRatio" does not follow', (matrix) => Object.assign(matrix.rows.find((row) => row.catalogId === 'SP-16') ?? {}, { likelihoodRatio: 1000 })],
+      ['"likelihoodRatio" does not follow', (matrix) => Object.assign(matrix.rows.find((row) => row.catalogId === 'SP-16') ?? {}, { found: 10, recall: 0.5 })],
     ];
     for (const [expected, change] of cases) {
       const errors = errorsAfter(change);
@@ -232,12 +232,12 @@ describe('the recall matrix', () => {
     }
     // One wrong value gives one error, so each rule above is the one that fired.
     assert.deepEqual(
-      errorsAfter((matrix) => Object.assign(matrix.rows[0] ?? {}, { likelihoodRatio: 1000 })),
+      errorsAfter((matrix) => Object.assign(matrix.rows.find((row) => row.catalogId === 'SP-16') ?? {}, { likelihoodRatio: 1000 })),
       ['SP-16: "likelihoodRatio" does not follow from the four counts.'],
     );
     assert.deepEqual(validateRecallMatrix(null), ['The recall matrix must hold an object.']);
     assert.throws(() => parseRecallMatrix('[]'), ContentError);
     assert.throws(() => parseRecallMatrix('{'), ContentError);
-    assert.equal(parseRecallMatrix(committed).rows.length, 3);
+    assert.equal(parseRecallMatrix(committed).rows.length, TWIN_ENTRIES.length);
   });
 });

@@ -6,6 +6,7 @@ import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 import { fixtureKey, fixtureSecret } from '../src/bench/secrets.js';
 import { generateTwin } from '../src/bench/twins.js';
+import { LANE_ZERO_CHECKS } from '../src/checks/registry.js';
 import { canonicalize } from '../src/core/canonical.js';
 import { FAMILY_IDS } from '../src/core/catalog.js';
 import { redactSecret, sha256Hex, sha256OfCanonical } from '../src/core/hash.js';
@@ -30,6 +31,10 @@ function copyOf<T>(value: T): T {
 
 const TWIN = generateTwin('SP-16', 1);
 const REPORT = scanTree(TWIN.vulnerable, { seed: 1 });
+const BUILT = LANE_ZERO_CHECKS.length;
+const NOT_TESTED = 50 - BUILT;
+const NOT_TESTED_ONLY = NOT_TESTED - 1;
+const TESTED_IDS = new Set<string>(LANE_ZERO_CHECKS.map((check) => check.catalogId));
 
 describe('the evidence chain', () => {
   it('hashes each event together with the one before it (9.1)', () => {
@@ -92,9 +97,7 @@ describe('the report of a lane 0 scan', () => {
       'trigger-received',
       'scope-checked',
       ...files.map(() => 'file-read'),
-      'check-ran',
-      'check-ran',
-      'check-ran',
+      ...LANE_ZERO_CHECKS.map(() => 'check-ran'),
       'finding-recorded',
       'run-finished',
     ]);
@@ -113,7 +116,7 @@ describe('the report of a lane 0 scan', () => {
     }
 
     const ran = REPORT.evidence.filter((event) => event.kind === 'check-ran');
-    assert.deepEqual(ran.map((event) => event.payload['catalogId']), ['SP-16', 'SP-41', 'SP-42']);
+    assert.deepEqual(ran.map((event) => event.payload['catalogId']), LANE_ZERO_CHECKS.map((check) => check.catalogId));
     for (const event of ran) {
       assert.deepEqual(Object.keys(event.payload).sort(), [
         'catalogId', 'filesChecked', 'findings', 'historyRead', 'lane', 'skippedOutOfScope', 'skippedSynthetic',
@@ -122,12 +125,12 @@ describe('the report of a lane 0 scan', () => {
       assert.equal(event.payload['historyRead'], false);
       assert.deepEqual(event.payload['skippedSynthetic'], []);
     }
-    assert.deepEqual(ran.map((event) => event.payload['findings']), [1, 0, 0]);
+    assert.deepEqual(ran.map((event) => event.payload['findings']), LANE_ZERO_CHECKS.map((check) => (check.catalogId === 'SP-16' ? 1 : 0)));
 
     const finished = REPORT.evidence[REPORT.evidence.length - 1];
     assert.ok(finished !== undefined);
     assert.deepEqual(finished.payload, {
-      summary: { proven: 0, probable: 1, indicators: 0, notTested: 47 },
+      summary: { proven: 0, probable: 1, indicators: 0, notTested: NOT_TESTED },
       findingsDigest: sha256OfCanonical(REPORT.findings),
       coverageDigest: sha256OfCanonical(REPORT.coverage),
       estimatesDigest: sha256OfCanonical(REPORT.estimates),
@@ -161,7 +164,7 @@ describe('the report of a lane 0 scan', () => {
       assert.equal(row.lane, 0);
       if (row.catalogId === 'SP-16') {
         assert.deepEqual([row.state, row.reason], ['tested', 'Working tree only. This reader does not read git history.']);
-      } else if (row.catalogId === 'SP-41' || row.catalogId === 'SP-42') {
+      } else if (TESTED_IDS.has(row.catalogId)) {
         assert.deepEqual([row.state, row.reason], ['tested', '']);
       } else if (row.catalogId === 'SP-35') {
         assert.deepEqual([row.state, row.reason], ['cannot test', NO_LANE_ZERO_RULE_REASON]);
@@ -169,8 +172,8 @@ describe('the report of a lane 0 scan', () => {
         assert.deepEqual([row.state, row.reason], ['not tested', NOT_BUILT_REASON], row.catalogId);
       }
     }
-    assert.equal(REPORT.coverage.filter((row) => row.state === 'not tested').length, 46);
-    assert.equal(REPORT.summary.notTested, 47);
+    assert.equal(REPORT.coverage.filter((row) => row.state === 'not tested').length, NOT_TESTED_ONLY);
+    assert.equal(REPORT.summary.notTested, NOT_TESTED);
     // A reader that reads history leaves nothing out of the secrets check.
     const withHistory = scanTree(TWIN.fixed, { history: new Map() });
     assert.equal(withHistory.coverage.find((row) => row.catalogId === 'SP-16')?.reason, '');
@@ -274,7 +277,14 @@ describe('the report of a lane 0 scan', () => {
     );
     assert.deepEqual(one.findings.map((finding) => finding.subject), ['scripts/install.sh#tls-verification-off.flag']);
     const ran = one.evidence.filter((event) => event.kind === 'check-ran');
-    assert.deepEqual(ran.map((event) => event.payload['skippedSynthetic']), [['samples/flawed.sh'], ['samples/flawed.sh'], ['samples/flawed.sh']]);
+    assert.deepEqual(
+      ran.map((event) => event.payload['skippedSynthetic']),
+      LANE_ZERO_CHECKS.map((check) =>
+        check.catalogId === 'SP-16' || check.catalogId === 'SP-41' || check.catalogId === 'SP-42'
+          ? ['samples/flawed.sh']
+          : [],
+      ),
+    );
     const marked = '1 file carries the synthetic-fixture marker and was left out.';
     assert.equal(one.coverage.find((row) => row.catalogId === 'SP-41')?.reason, marked);
     assert.equal(one.coverage.find((row) => row.catalogId === 'SP-16')?.reason, `Working tree only. This reader does not read git history. ${marked}`);
@@ -288,7 +298,7 @@ describe('the report of a lane 0 scan', () => {
           '  samples/flawed.sh',
           '  Anyone can put that marker in a file. Check that each of these is a fixture.',
           '',
-          'Not tested (46):',
+          `Not tested (${String(NOT_TESTED_ONLY)}):`,
         ].join('\n'),
       ),
     );
@@ -312,7 +322,10 @@ describe('the report of a lane 0 scan', () => {
     );
     assert.deepEqual(two.findings, []);
     assert.equal(two.coverage.find((row) => row.catalogId === 'SP-42')?.reason, '2 files carry the synthetic-fixture marker and were left out.');
-    assert.deepEqual(two.evidence.find((event) => event.kind === 'check-ran')?.payload['skippedSynthetic'], ['samples/a.sh', 'samples/b.sh']);
+    assert.deepEqual(
+      two.evidence.find((event) => event.kind === 'check-ran' && event.payload['catalogId'] === 'SP-16')?.payload['skippedSynthetic'],
+      ['samples/a.sh', 'samples/b.sh'],
+    );
 
     // Without the marker the same file is read, and its flaw is found.
     const unmarked = scanTree(tree({ 'samples/flawed.sh': text('#!/bin/sh', flawed) }));
@@ -322,11 +335,16 @@ describe('the report of a lane 0 scan', () => {
     // tests. That check counts it as out of scope and does not name it.
     const inTests = scanTree(tree({ 'fixtures/flawed.sh': text(`# ${SYNTHETIC_FILE_MARKER}`, flawed) }));
     const byCheck = inTests.evidence.filter((event) => event.kind === 'check-ran');
-    assert.deepEqual(byCheck.map((event) => [event.payload['catalogId'], event.payload['skippedSynthetic'], event.payload['skippedOutOfScope']]), [
-      ['SP-16', ['fixtures/flawed.sh'], 0],
-      ['SP-41', [], 1],
-      ['SP-42', ['fixtures/flawed.sh'], 0],
-    ]);
+    assert.deepEqual(
+      byCheck.map((event) => [event.payload['catalogId'], event.payload['skippedSynthetic'], event.payload['skippedOutOfScope']]),
+      LANE_ZERO_CHECKS.map((check) => {
+        if (check.catalogId === 'SP-16' || check.catalogId === 'SP-42') {
+          return [check.catalogId, ['fixtures/flawed.sh'], 0];
+        }
+        if (check.catalogId === 'SP-41') return [check.catalogId, [], 1];
+        return [check.catalogId, [], 0];
+      }),
+    );
   });
 
   it('sorts findings by catalog entry and subject, and counts them per family', () => {
@@ -345,7 +363,7 @@ describe('the report of a lane 0 scan', () => {
       ['SP-41', 'scripts/b.sh#world-writable', 2],
       ['SP-42', 'package.json#gate-forced-to-succeed', 3],
     ]);
-    assert.deepEqual(report.summary, { proven: 0, probable: 4, indicators: 0, notTested: 47 });
+    assert.deepEqual(report.summary, { proven: 0, probable: 4, indicators: 0, notTested: NOT_TESTED });
     assert.deepEqual(report.estimates.map((estimate) => estimate.family), [...FAMILY_IDS]);
     assert.deepEqual(report.estimates.map((estimate) => estimate.found), [0, 0, 0, 1, 0, 0, 0, 0, 3, 0]);
     for (const estimate of report.estimates) {
@@ -360,7 +378,10 @@ describe('the report of a lane 0 scan', () => {
     const key = fixtureKey('registry-token', prng);
     const report = scanTree(tree({ 'src/config.ts': text(`const first = "${key}"; const second = "${key}";`) }));
     assert.equal(report.findings.length, 1);
-    assert.equal(report.evidence.find((event) => event.kind === 'check-ran')?.payload['findings'], 1);
+    assert.equal(
+      report.evidence.find((event) => event.kind === 'check-ran' && event.payload['catalogId'] === 'SP-16')?.payload['findings'],
+      1,
+    );
     assert.deepEqual(verifyReport(report), []);
   });
 
@@ -399,7 +420,7 @@ describe('the report of a lane 0 scan', () => {
     });
     // 0.5 odds on a prior of 0.5 gives 1/3, which is below the threshold for 'probable'.
     assert.deepEqual(report.findings.map((finding) => [finding.label, finding.probability]), [['indicator', 0.333333]]);
-    assert.deepEqual(report.summary, { proven: 0, probable: 0, indicators: 1, notTested: 47 });
+    assert.deepEqual(report.summary, { proven: 0, probable: 0, indicators: 1, notTested: NOT_TESTED });
     assert.deepEqual(report.estimates.map((estimate) => estimate.found), [0, 0, 0, 0, 0, 0, 0, 0, 0, 0]);
     assert.ok(renderPlain(report, CATALOG).includes('1 indicator is listed apart and not counted.'));
   });
@@ -417,11 +438,10 @@ describe('the report of a lane 0 scan', () => {
       gateSteps: [],
       onProgress: (line) => lines.push(line),
     });
-    assert.deepEqual(lines, [
-      'Checking 1 file for secrets in source · lane 0 · read-only',
-      'Checking 1 file for verification switched off · lane 0 · read-only',
-      'Checking 1 file for quality gates that cannot fail · lane 0 · read-only',
-    ]);
+    assert.deepEqual(
+      lines,
+      LANE_ZERO_CHECKS.map((check) => `Checking 1 file for ${check.looksFor} · lane 0 · read-only`),
+    );
   });
 });
 
@@ -437,7 +457,7 @@ describe('tamper detection', () => {
       ['a changed label', (report) => Object.assign(report.findings[0] ?? {}, { label: 'indicator' })],
       ['a removed finding', (report) => report.findings.pop()],
       ['an added finding', (report) => report.findings.push({ ...(report.findings[0] ?? assert.fail()) })],
-      ['a changed coverage row', (report) => Object.assign(report.coverage[0] ?? {}, { state: 'tested', reason: '' })],
+      ['a changed coverage row', (report) => Object.assign(report.coverage.find((row) => row.state !== 'tested') ?? assert.fail(), { state: 'tested', reason: '' })],
       ['a removed coverage row', (report) => report.coverage.pop()],
       ['a changed summary', (report) => Object.assign(report.summary, { probable: 0 })],
       ['a changed time', (report) => Object.assign(report.run, { now: '2026-01-01T00:00:00.000Z' })],
@@ -481,14 +501,18 @@ describe('the plain-language report', () => {
       '7. Evidence',
     ]);
     const verdict = lines.slice(lines.indexOf('1. Verdict') + 2, lines.indexOf('2. What was tested, and what was not')).join('\n');
-    assert.ok(verdict.startsWith('0 proven findings and 1 probable finding. 3 of the 50 catalog entries were tested, and 47 were not.'));
+    assert.ok(
+      verdict.startsWith(
+        `0 proven findings and 1 probable finding. ${String(BUILT)} of the 50 catalog entries were tested, and ${String(NOT_TESTED)} were not.`,
+      ),
+    );
     assert.ok(verdict.includes(`Fix first: SP-16 at ${TWIN.manifest.location.file}:${String(TWIN.manifest.location.startLine)}.`));
   });
 
   it('says what was tested, what was not, and why', () => {
     assert.ok(plain.includes('Lane 0 only: the repository was read. Nothing was run and no request was sent.'));
-    assert.ok(plain.includes('Tested (3):'));
-    assert.ok(plain.includes('Not tested (46):'));
+    assert.ok(plain.includes(`Tested (${String(BUILT)}):`));
+    assert.ok(plain.includes(`Not tested (${String(NOT_TESTED_ONLY)}):`));
     assert.ok(plain.includes(`  ${NOT_BUILT_REASON}`));
     assert.ok(plain.includes('Cannot test (1):'));
     assert.ok(plain.includes('SP-35  Race conditions on state changes.'));
@@ -562,7 +586,11 @@ describe('the plain-language report', () => {
 
   it('does not call a run with no finding clean', () => {
     const clean = renderPlain(scanTree(TWIN.fixed, { seed: 1 }), CATALOG);
-    assert.ok(clean.includes('No proven or probable finding. 3 of the 50 catalog entries were tested, and 47 were not.'));
+    assert.ok(
+      clean.includes(
+        `No proven or probable finding. ${String(BUILT)} of the 50 catalog entries were tested, and ${String(NOT_TESTED)} were not.`,
+      ),
+    );
     assert.ok(clean.includes('This is not a clean bill of health'));
     assert.ok(clean.includes('There is no finding to order.'));
     assert.ok(/4\. Findings by family\n\nNone\.\n/.test(clean));

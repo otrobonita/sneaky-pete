@@ -1,13 +1,18 @@
 import { compareCodeUnits } from '../core/text.js';
 import type { CatalogId } from '../core/types.js';
 import type { LaneZeroCheck } from './check.js';
+import { sp01 } from './sp01.js';
+import { sp02 } from './sp02.js';
+import { sp03 } from './sp03.js';
+import { sp04 } from './sp04.js';
+import { sp05 } from './sp05.js';
 import { sp16 } from './sp16.js';
 import { sp41 } from './sp41.js';
 import { sp42 } from './sp42.js';
 
 /** Every lane 0 check that is built, in catalog order. */
-export const LANE_ZERO_CHECKS: readonly LaneZeroCheck[] = [sp16, sp41, sp42].sort((a, b) =>
-  compareCodeUnits(a.catalogId, b.catalogId),
+export const LANE_ZERO_CHECKS: readonly LaneZeroCheck[] = [sp01, sp02, sp03, sp04, sp05, sp16, sp41, sp42].sort(
+  (a, b) => compareCodeUnits(a.catalogId, b.catalogId),
 );
 
 export function laneZeroCheckFor(catalogId: CatalogId): LaneZeroCheck | null {
