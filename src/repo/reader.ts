@@ -32,6 +32,8 @@ export interface RepositoryReader extends RepositoryView {
   fileRecords(): FileRecord[];
   readonly skipped: Readonly<SkippedFiles>;
   readonly gitIndex: GitIndexInfo | null;
+  /** Why git history could not be read, or null when it was read or there is none to read. */
+  readonly historyNote: string | null;
 }
 
 /** The record of a file whose content is held as text. Its bytes are the UTF-8 encoding. */

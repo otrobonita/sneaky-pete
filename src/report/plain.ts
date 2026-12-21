@@ -90,6 +90,8 @@ export function renderPlain(report: RunReport, catalog: Catalog): string {
     }
     const note = left['note'];
     if (typeof note === 'string' && note !== '') line(note);
+    const historyNote = left['historyNote'];
+    if (typeof historyNote === 'string' && historyNote !== '') line(historyNote);
   }
   line();
   line(`Tested (${String(tested.length)}):`);

@@ -234,6 +234,7 @@ export function scanLaneZero(input: ScanInput): RunReport {
     files['trackedIgnored'] = reader.gitIndex.trackedIgnored;
     if (reader.gitIndex.note !== null) files['note'] = reader.gitIndex.note;
   }
+  if (reader.historyNote !== null) files['historyNote'] = reader.historyNote;
 
   ledger.append('run-finished', {
     summary: asPayload(summary),
