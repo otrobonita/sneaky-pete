@@ -14,7 +14,7 @@ Pete doesn't claim to replace other pen-tests. He goes after current attack tech
 >
 > Pete looks for that door first. He reads your code the way an attacker would, and his report tells you what he found and what to fix first. He works only inside a scope that a person has signed, and he never hides what he is doing. A traditional pen-test is expensive, slow and needs a specialist, so most teams never get one. Pete is the baseline every team can afford on every change: he looks for the 50 most common ways that agent-written code gets breached. Think of him as your guide to more secure environments, apps and databases.
 
-> **Status (`v0.1`, the foundation):** The engine reads a repository, runs **44 of the 50 checks** and writes a report that can be reproduced byte for byte. Seven of the 23 acceptance bars are `checked` (`SP-ACC-001` through `SP-ACC-007`). The other 16 are `not built`, and so are the local and live lanes, the scope gate and sneaky mode. Milestone 1 has its 200 graph apps, its graph, the `nextjs-supabase` adapter, defense depth, the guard checks for family A and family B, and sibling surprise. All fifty entries have twin pairs. A clean report from this version says nothing about the 37 entries it does not test. The five milestones are planned in [VISION.md](./VISION.md), section 8, and the [roadmap](#roadmap) below says when each one is done.
+> **Status (`v0.1`, the foundation):** The engine reads a repository, runs **49 of the 50 checks** and writes a report that can be reproduced byte for byte. Seven of the 23 acceptance bars are `checked` (`SP-ACC-001` through `SP-ACC-007`). The other 16 are `not built`, and so are the local and live lanes, the scope gate and sneaky mode. Milestone 1 has its 200 graph apps, its graph, the `nextjs-supabase` adapter, defense depth, the guard checks for family A and family B, and sibling surprise. All fifty entries have twin pairs. A clean report from this version says nothing about the 37 entries it does not test. The five milestones are planned in [VISION.md](./VISION.md), section 8, and the [roadmap](#roadmap) below says when each one is done.
 
 > **Scope:** Authorized testing of your own code and systems only. Sneaky Pete gives the same report for the same input every time. Nothing here is legal advice.
 
@@ -49,7 +49,7 @@ Sneaky Pete assumes the team did everything right: the linter is clean, the test
 5. **Scoring.** Estimates what was probably missed and computes the smallest set of fixes that closes every attack path.
 6. **Report.** Writes hash-chained evidence, machine-readable output and a plain-language report that starts with the verdict and states how fresh its checks were.
 
-Of these six steps, Sneaky Pete today has part of step 2 (the graph, the `nextjs-supabase` adapter and defense depth), part of step 3 (forty-four checks, in lane 0, and sibling surprise), part of step 6 (the evidence chain, the JSON report and the plain-language report) and, from step 1, the stop file. Everything else is planned. [What Runs Today](#what-runs-today) has the details.
+Of these six steps, Sneaky Pete today has part of step 2 (the graph, the `nextjs-supabase` adapter and defense depth), part of step 3 (forty-nine checks, in lane 0, and sibling surprise), part of step 6 (the evidence chain, the JSON report and the plain-language report) and, from step 1, the stop file. Everything else is planned. [What Runs Today](#what-runs-today) has the details.
 
 ### Sneaky mode
 
@@ -101,7 +101,7 @@ npm run verify
 | `bench run` | Counts the recall matrix on the twin pairs |
 | `compliance [path]` | Checks this repository against its own rules |
 
-The forty-four built checks are `SP-01` to `SP-45` except `SP-35` (routes, data-layer rules, secrets in source, token and redirect checks, browser defaults, injection sinks, trust boundaries, rate or error handling, supply-chain checks, and debug and agent-config checks).
+The forty-nine built checks are `SP-01` to `SP-50` except `SP-35` (every repository-reading rule in the catalog: routes, data, tokens, redirects, browser defaults, injection sinks, trust boundaries, rate and error handling, supply-chain checks, debug and agent-config checks, and model use).
 
 ### Try it
 
@@ -120,14 +120,14 @@ SNEAKY PETE REPORT
 
 1. Verdict
 
-0 proven findings and 1 probable finding. 44 of the 50 catalog entries were tested, and 6 were not.
+0 proven findings and 1 probable finding. 49 of the 50 catalog entries were tested, and 1 were not.
 Fix first: SP-41 at bin/deploy.sh:6. A command runs with certificate verification switched off. Remove the flag and fix the certificate chain or the trust store instead.
 ```
 
 The second scan exits with 0 and says:
 
 ```text
-No proven or probable finding. 44 of the 50 catalog entries were tested, and 6 were not.
+No proven or probable finding. 49 of the 50 catalog entries were tested, and 1 were not.
 This is not a clean bill of health: it says nothing about the entries that were not tested.
 ```
 
