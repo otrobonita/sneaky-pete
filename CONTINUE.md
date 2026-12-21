@@ -2,7 +2,7 @@
 
 ## Where It Stands (2026-12-21)
 
-**The foundation (`v0.1`) is built, and its steps F.1 (index) and F.2 (history) are `checked`; steps 1.1 (graph-app generator), 1.2 (graph and `nextjs-supabase` adapter), 1.3 (defense depth) and 1.4 (the family A rules) are `checked`.** `npm run verify` passes with 351 tests and a compliance check of 15 rules. `SP-ACC-001` through `SP-ACC-004` are `checked`, and the other 19 bars are `not built`.
+**The foundation (`v0.1`) is built, and its steps F.1 (index) and F.2 (history) are `checked`; steps 1.1 (graph-app generator), 1.2 (graph and `nextjs-supabase` adapter), 1.3 (defense depth), 1.4 (the family A rules) and 1.5 (the family B rules) are `checked`.** `npm run verify` passes with 353 tests and a compliance check of 15 rules. `SP-ACC-001` through `SP-ACC-004` and `SP-ACC-006` are `checked`, and the other 18 bars are `not built`.
 
 - **What runs.** A lane 0 scan reads a folder, its git index and its git history, runs the checks for `SP-16`, `SP-41` and `SP-42`, and writes a report that is the same, byte for byte, for the same files, seed and time. The [README.md](./README.md) lists the commands and shows a run.
 - **What does not exist.** The other 47 checks, the security property graph, lane 1 and lane 2, the scope gate apart from the stop file, the HTTP gateway and the MCP adapter. The table in section 1.2 of the specification has the details.
@@ -103,16 +103,16 @@
 - **Tests.** The five rules find 20 of 20 vulnerable twins and report nothing on the fixed twins for seeds 1 to 20 and on seeds 21 to 25; the recall matrix holds eight rows. `npm run verify` passes with 351 tests, and the README example is 18,554 bytes with its new digest.
 - **Documents.** The README's 1.4 row is `checked`, and the text about the built checks is updated. The twin corpus digest and the graph digest are new.
 
-**Milestone 1, step 1.5 (in progress, 2026-12-21):**
+**Milestone 1, step 1.5 (2026-12-21):**
 
-- **Built so far.** `SP-06` (a user-data table without row-level security), `SP-07` (a client policy that allows everyone) and `SP-10` (a query with no tenant guard or tenant policy) have lane 0 rules in `src/checks/sp06.ts`, `sp07.ts` and `sp10.ts`, and twin pairs in `src/bench/family-b.ts`. The recall matrix holds eleven rows, each 20 of 20 on the vulnerable twins and none on the fixed twins.
-- **Remaining for 1.5.** `SP-08` (a privileged database key reachable from client code or under a public environment prefix) and `SP-09` (an open storage bucket or rules file). The README's 1.5 row stays `not built` until both are done.
-- **Tests.** `npm run verify` passes with 351 tests, and the README example is 18,554 bytes.
+- **1.5 is done.** `src/bench/family-b.ts` builds twin pairs for `SP-06` to `SP-10`, and `src/checks/sp06.ts` to `sp10.ts` are their lane 0 rules: row-level security missing, a client policy that allows everyone, a privileged key reachable from client code or a public environment prefix (read by `src/checks/key-usage.ts`), an open storage bucket or policy (read by `src/checks/storage-rules.ts`), and a query with no tenant guard or tenant policy. `SP-ACC-006` is `checked`.
+- **Tests.** The five rules find 20 of 20 vulnerable twins and report nothing on the fixed twins; the recall matrix holds thirteen rows. `npm run verify` passes with 353 tests, and the README example is 18,930 bytes.
+- **Documents.** The README's 1.5 row is `checked`, and the acceptance count moves to five (`SP-ACC-001` to `SP-ACC-004`, plus `SP-ACC-006`).
 
 ## Next Up
 
 1. **Scan applications, and let someone else read the findings.** The first scan read libraries, and the hand that wrote the patterns read its findings. The catalog is about applications that coding agents write. A few of the owner's own repositories are the next step: read every finding, and write down each flaw that is known to be there and was not found. Lane 0 reads and nothing else.
-2. **Build Milestone 1, one step at a time** (`SP-ACC-003` to `SP-ACC-006`), in step 1.5: `SP-06`, `SP-07` and `SP-10` are done; `SP-08` and `SP-09` remain, then sibling surprise last (step 1.6), because its bar is counted on the twins that arrive with those rules.
+2. **Build Milestone 1, one step at a time** (`SP-ACC-003` to `SP-ACC-006`): sibling surprise is left, in step 1.6. The threshold is calibrated on the 200 graph apps, where each seed names its odd-one-out route.
 
 ## Waiting on the Owner
 

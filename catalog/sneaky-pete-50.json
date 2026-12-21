@@ -261,7 +261,7 @@
       "proofTypes": [
         "observation"
       ],
-      "status": "not built"
+      "status": "built"
     },
     {
       "id": "SP-09",
@@ -293,7 +293,7 @@
         "canary-read",
         "observation"
       ],
-      "status": "not built"
+      "status": "built"
     },
     {
       "id": "SP-10",

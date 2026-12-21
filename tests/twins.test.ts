@@ -55,7 +55,7 @@ describe('twin fixtures', () => {
       }),
     );
     assert.equal(corpus.length, TWIN_ENTRIES.length * SEEDS.length);
-    assert.equal(sha256OfCanonical(corpus), '753691a7d3ae57e7227f5d6b9672dbf0b84ba06f08776a4c2ae417380b67478b');
+    assert.equal(sha256OfCanonical(corpus), '539829632f62702cfa312eef98e0d0e39e6756961371278d81f2871e1ff62caa');
   });
 
   it('differ between seeds and between entries', () => {
@@ -181,9 +181,9 @@ describe('twin fixtures', () => {
 
   it('exist only for the entries that have them, and only for seeds from 1', () => {
     assert.deepEqual([...TWIN_ENTRIES], [
-      'SP-01', 'SP-02', 'SP-03', 'SP-04', 'SP-05', 'SP-06', 'SP-07', 'SP-10', 'SP-16', 'SP-41', 'SP-42',
+      'SP-01', 'SP-02', 'SP-03', 'SP-04', 'SP-05', 'SP-06', 'SP-07', 'SP-08', 'SP-09', 'SP-10', 'SP-16', 'SP-41', 'SP-42',
     ]);
-    assert.throws(() => generateTwin('SP-08', 1), RangeError);
+    assert.throws(() => generateTwin('SP-11', 1), RangeError);
     assert.throws(() => generateTwin('SP-16', 0), RangeError);
     assert.throws(() => generateTwin('SP-16', 1.5), RangeError);
   });

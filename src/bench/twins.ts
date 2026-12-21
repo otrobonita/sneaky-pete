@@ -71,6 +71,8 @@ export const TWIN_ENTRIES: readonly CatalogId[] = [
   'SP-05',
   'SP-06',
   'SP-07',
+  'SP-08',
+  'SP-09',
   'SP-10',
   'SP-16',
   'SP-41',

@@ -6,15 +6,25 @@ import { compareCodeUnits } from '../core/text.js';
 import type { CatalogId, TwinManifest } from '../core/types.js';
 import type { TwinPair } from './twins.js';
 
-export const FAMILY_B_ENTRIES: readonly CatalogId[] = ['SP-06', 'SP-07', 'SP-10'];
+export const FAMILY_B_ENTRIES: readonly CatalogId[] = ['SP-06', 'SP-07', 'SP-08', 'SP-09', 'SP-10'];
 
 const RESOURCES = ['orders', 'invoices', 'tickets', 'bookings', 'projects', 'notes', 'events', 'reports'];
+const CLIENT_MODULES = ['lib/admin.ts', 'lib/supabase-admin.ts', 'lib/service-role.ts', 'server/admin.ts'];
+const ENV_FILES = ['next.config.js', 'next.config.mjs', 'next.config.ts', 'vercel.json'];
 
 export const FAMILY_B_VARIANTS: Readonly<Record<string, readonly string[]>> = {
   'SP-06': RESOURCES,
   'SP-07': [
     'select-true', 'insert-true', 'update-true', 'delete-true',
     'select-no-identity', 'insert-no-identity', 'update-no-identity', 'delete-no-identity',
+  ],
+  'SP-08': [
+    'client-admin', 'client-supabase-admin', 'client-service-role', 'client-server-admin',
+    'env-next-js', 'env-next-mjs', 'env-next-ts', 'env-vercel',
+  ],
+  'SP-09': [
+    'bucket-uploads', 'bucket-assets', 'bucket-media', 'bucket-exports',
+    'policy-select', 'policy-insert', 'policy-update', 'policy-delete',
   ],
   'SP-10': RESOURCES,
 };
@@ -38,7 +48,8 @@ function makePlan(catalogId: CatalogId, seed: number): Plan {
     catalogId,
     seed,
     variant,
-    resource: catalogId === 'SP-07' ? prng.pick(RESOURCES) : variant,
+    resource:
+      catalogId === 'SP-07' || catalogId === 'SP-08' || catalogId === 'SP-09' ? prng.pick(RESOURCES) : variant,
     root: prng.pick(['', 'src/'] as const),
   };
 }
@@ -260,6 +271,113 @@ function sp10Twin(p: Plan): TwinPair {
   return pair(p, `GET /api/${p.resource}`, 'query-without-tenant-filter', routeFile, 'export async function GET(', vulnerable, fixed);
 }
 
+// ---- SP-08: a privileged database key reachable from client code, or under a public prefix ----
+
+function sp08Twin(p: Plan): TwinPair {
+  const index = (FAMILY_B_VARIANTS['SP-08'] ?? []).indexOf(p.variant);
+  const routeFile = safeRouteFile(p);
+  const vulnerable = files(p, ['requireUser']);
+  const fixed = files(p, ['requireUser']);
+  vulnerable.set(routeFile, safeRoute(p));
+  fixed.set(routeFile, safeRoute(p));
+
+  if (p.variant.startsWith('client-')) {
+    const moduleRelative = CLIENT_MODULES[index] ?? CLIENT_MODULES[0] ?? 'lib/admin.ts';
+    const moduleFile = `${p.root}${moduleRelative}`;
+    const specifier = `@/${moduleRelative.replace(/\.ts$/, '')}`;
+    const clientFile = `${p.root}app/admin/page.tsx`;
+    const clientSource = [
+      "'use client';",
+      '',
+      `import { createAdminClient } from '${specifier}';`,
+      '',
+      'export default function AdminPage() {',
+      '  void createAdminClient;',
+      '  return <p>Admin</p>;',
+      '}',
+      '',
+    ].join('\n');
+    vulnerable.set(clientFile, clientSource);
+    fixed.set(clientFile, clientSource);
+    const vulnerableModule = [
+      "import { createClient } from '@supabase/supabase-js';",
+      '',
+      'export function createAdminClient() {',
+      "  return createClient(process.env.NEXT_PUBLIC_SUPABASE_URL ?? '', process.env.SUPABASE_SERVICE_ROLE_KEY ?? '');",
+      '}',
+      '',
+    ].join('\n');
+    vulnerable.set(moduleFile, vulnerableModule);
+    fixed.set(moduleFile, vulnerableModule.replace('SUPABASE_SERVICE_ROLE_KEY', 'SUPABASE_ANON_KEY'));
+    return pair(
+      p,
+      'SUPABASE_SERVICE_ROLE_KEY',
+      'privileged-key-reachable-from-client',
+      moduleFile,
+      'SUPABASE_SERVICE_ROLE_KEY',
+      vulnerable,
+      fixed,
+    );
+  }
+
+  const envFile = `${p.root}${ENV_FILES[index - 4] ?? ENV_FILES[0] ?? 'next.config.js'}`;
+  const envName = 'NEXT_PUBLIC_SUPABASE_SERVICE_ROLE_KEY';
+  let vulnerableText: string;
+  if (envFile.endsWith('.json')) {
+    vulnerableText = `${JSON.stringify({ env: { [envName]: '@supabase-service-role-key' } }, null, 2)}\n`;
+  } else {
+    vulnerableText = [
+      '/** Next config for this fixture. */',
+      'const nextConfig = {',
+      '  env: {',
+      `    ${envName}: process.env.SUPABASE_SERVICE_ROLE_KEY,`,
+      '  },',
+      '};',
+      '',
+      'export default nextConfig;',
+      '',
+    ].join('\n');
+  }
+  const fixedText = vulnerableText.replace(envName, 'SUPABASE_SERVICE_ROLE_KEY');
+  vulnerable.set(envFile, vulnerableText);
+  fixed.set(envFile, fixedText);
+  return pair(p, envName, 'privileged-key-public-env', envFile, envName, vulnerable, fixed);
+}
+
+// ---- SP-09: a bucket or rules file that lets anyone list or write without an identity ----
+
+function sp09Twin(p: Plan): TwinPair {
+  const file = 'supabase/migrations/0001_storage.sql';
+  const routeFile = safeRouteFile(p);
+  const vulnerable = files(p, ['requireUser']);
+  const fixed = files(p, ['requireUser']);
+  vulnerable.set(routeFile, safeRoute(p));
+  fixed.set(routeFile, safeRoute(p));
+
+  if (p.variant.startsWith('bucket-')) {
+    const bucket = p.variant.slice('bucket-'.length);
+    const statement = `insert into storage.buckets (id, name, public) values ('${bucket}', '${bucket}', true);`;
+    const fixedStatement = `insert into storage.buckets (id, name, public) values ('${bucket}', '${bucket}', false);`;
+    vulnerable.set(file, `${statement}\n`);
+    fixed.set(file, `${fixedStatement}\n`);
+    return pair(p, bucket, 'public-storage-bucket', file, 'insert into storage.buckets', vulnerable, fixed);
+  }
+
+  const command = p.variant.slice('policy-'.length);
+  const name = `open_${command}_policy`;
+  const clause =
+    command === 'insert'
+      ? "with check (bucket_id = 'uploads')"
+      : command === 'update'
+        ? "using (bucket_id = 'uploads') with check (bucket_id = 'uploads')"
+        : "using (bucket_id = 'uploads')";
+  const statement = `create policy ${name} on storage.objects for ${command} to anon ${clause};`;
+  const fixedStatement = statement.replace(' to anon ', ' to authenticated ');
+  vulnerable.set(file, `${statement}\n`);
+  fixed.set(file, `${fixedStatement}\n`);
+  return pair(p, name, 'anonymous-storage-policy', file, 'create policy', vulnerable, fixed);
+}
+
 export function generateFamilyBTwin(catalogId: CatalogId, seed: number): TwinPair {
   const p = makePlan(catalogId, seed);
   switch (catalogId) {
@@ -267,6 +385,10 @@ export function generateFamilyBTwin(catalogId: CatalogId, seed: number): TwinPai
       return sp06Twin(p);
     case 'SP-07':
       return sp07Twin(p);
+    case 'SP-08':
+      return sp08Twin(p);
+    case 'SP-09':
+      return sp09Twin(p);
     case 'SP-10':
       return sp10Twin(p);
     default:

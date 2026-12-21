@@ -2,7 +2,7 @@
 
 > **Scope:** A deterministic pen-test for codebases, built around a catalog of 50 breach classes that survive lint, types, tests and review. Three lanes (read the repository, test a disposable local copy, test a live target), proofs instead of guesses, and one command contract for people and bots.
 > **Domain boundary:** Static analysis over a security property graph, deterministic request probing, counted statistics, hashing and signatures. **No unseeded randomness, no network in lane 0.**
-> **Status:** The foundation (`v0.1`) is built. Section 1.2 says what it holds. Of the acceptance bars in section 12, `SP-ACC-001` through `SP-ACC-004` are `checked` and the other 19 are `not built`. The 200 graph apps, the graph, the `nextjs-supabase` adapter and defense depth are built for Milestone 1; the guard checks for families A and B and sibling surprise are not. Everything else in this document is specified and not built. Defaults marked *pending calibration* are starting values, not measured ones.
+> **Status:** The foundation (`v0.1`) is built. Section 1.2 says what it holds. Of the acceptance bars in section 12, `SP-ACC-001` through `SP-ACC-004` and `SP-ACC-006` are `checked` and the other 18 are `not built`. The 200 graph apps, the graph, the `nextjs-supabase` adapter and defense depth are built for Milestone 1; the guard checks for families A and B are built, and sibling surprise is not. Everything else in this document is specified and not built. Defaults marked *pending calibration* are starting values, not measured ones.
 
 This document is the canonical technical reference for [VISION.md](../VISION.md). Where the two disagree, this document is corrected first and the vision follows.
 
@@ -1291,7 +1291,7 @@ Whether the owner counts as a manufacturer under the Cyber Resilience Act, with 
 
 ## 12. Acceptance Bars (`SP-ACC-001` through `SP-ACC-023`)
 
-The four bars `SP-ACC-001` through `SP-ACC-004` are `checked`. The other 19 are `not built`. The live status is kept in [VERIFICATION.md](../VERIFICATION.md).
+The five bars `SP-ACC-001` through `SP-ACC-004` and `SP-ACC-006` are `checked`. The other 18 are `not built`. The live status is kept in [VERIFICATION.md](../VERIFICATION.md).
 
 | ID | Bar | Milestone |
 | :--- | :--- | :--- |

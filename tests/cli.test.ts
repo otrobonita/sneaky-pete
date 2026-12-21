@@ -119,7 +119,7 @@ describe('usage', () => {
       ['scan', clean, '--out', out],
       ['bench'],
       ['bench', 'generate'],
-      ['bench', 'generate', '--entry', 'SP-08', '--seed', '1', '--out', out],
+      ['bench', 'generate', '--entry', 'SP-11', '--seed', '1', '--out', out],
       ['bench', 'generate', '--entry', 'SP-16', '--out', out],
       ['bench', 'generate', '--entry', 'SP-16', '--seed', '0', '--out', out],
       ['bench', 'generate', '--entry', 'SP-16', '--seed', '1'],
