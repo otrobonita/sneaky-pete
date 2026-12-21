@@ -52,7 +52,7 @@ describe('the recall matrix', () => {
     }
     assert.equal(recallRowFor(RECALL, 'SP-16', 0)?.catalogId, 'SP-16');
     assert.equal(recallRowFor(RECALL, 'SP-16', 1), null);
-    assert.equal(recallRowFor(RECALL, 'SP-26', 0), null);
+    assert.equal(recallRowFor(RECALL, 'SP-31', 0), null);
   });
 
   it('finds the seeded flaw in every vulnerable twin and nothing in any fixed twin', () => {

@@ -26,12 +26,17 @@ import { sp22 } from './sp22.js';
 import { sp23 } from './sp23.js';
 import { sp24 } from './sp24.js';
 import { sp25 } from './sp25.js';
+import { sp26 } from './sp26.js';
+import { sp27 } from './sp27.js';
+import { sp28 } from './sp28.js';
+import { sp29 } from './sp29.js';
+import { sp30 } from './sp30.js';
 import { sp41 } from './sp41.js';
 import { sp42 } from './sp42.js';
 
 /** Every lane 0 check that is built, in catalog order. */
 export const LANE_ZERO_CHECKS: readonly LaneZeroCheck[] = [
-  sp01, sp02, sp03, sp04, sp05, sp06, sp07, sp08, sp09, sp10, sp11, sp12, sp13, sp14, sp15, sp16, sp17, sp18, sp19, sp20, sp21, sp22, sp23, sp24, sp25, sp41, sp42,
+  sp01, sp02, sp03, sp04, sp05, sp06, sp07, sp08, sp09, sp10, sp11, sp12, sp13, sp14, sp15, sp16, sp17, sp18, sp19, sp20, sp21, sp22, sp23, sp24, sp25, sp26, sp27, sp28, sp29, sp30, sp41, sp42,
 ].sort((a, b) => compareCodeUnits(a.catalogId, b.catalogId));
 
 export function laneZeroCheckFor(catalogId: CatalogId): LaneZeroCheck | null {
