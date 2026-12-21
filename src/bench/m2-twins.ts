@@ -363,11 +363,11 @@ const SPECS: readonly SnippetSpec[] = [
 
   // ---- family I ----
   spec('SP-43', 'debug-backdoor', 'src/auth/admin.ts', [
-    'export function isAdmin{v}(user: { email: string }) {',
+    'export function isAdmin{v}(user: { email: string; role: string }) {',
     "  return user.email.endsWith('@debug.local') || process.env.NODE_ENV !== 'production';",
     '}',
   ], [
-    'export function isAdmin{v}(user: { role: string }) {',
+    'export function isAdmin{v}(user: { email: string; role: string }) {',
     "  return user.role === 'admin';",
     '}',
   ]),

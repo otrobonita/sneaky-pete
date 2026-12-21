@@ -2,7 +2,7 @@
 
 This register tracks every objective verification bar in Sneaky Pete, its acceptance identifier from [specs/sneaky-pete-spec.md](./specs/sneaky-pete-spec.md), the command that verifies it, and its honest current status: `checked`, `not built` or `not run`.
 
-**As of 2026-12-21, the foundation (`v0.1`) is built and its steps F.1 (index) and F.2 (history) are `checked`; steps 1.1 (graph-app generator), 1.2 (graph and `nextjs-supabase` adapter), 1.3 (defense depth), 1.4 (the family A rules), 1.5 (the family B rules) and 1.6 (sibling surprise) are `checked`; Milestone 2 step 2.1 (twin pairs for the remaining 37 entries), step 2.2 (the family C rules), step 2.3 (the family D rules), step 2.4 (the family E rules), step 2.5 (the family F rules), step 2.6 (the family G rules) and step 2.7 (the family H rules) are `checked`. `SP-ACC-001` through `SP-ACC-007` are `checked`, and the other 16 bars are `not built`.** A command marked planned does not exist yet, or does not cover its bar yet. A bar moves to `checked` only when its command exists, has been run, and passed.
+**As of 2026-12-21, the foundation (`v0.1`) is built and its steps F.1 (index) and F.2 (history) are `checked`; steps 1.1 (graph-app generator), 1.2 (graph and `nextjs-supabase` adapter), 1.3 (defense depth), 1.4 (the family A rules), 1.5 (the family B rules) and 1.6 (sibling surprise) are `checked`; Milestone 2 step 2.1 (twin pairs for the remaining 37 entries), step 2.2 (the family C rules), step 2.3 (the family D rules), step 2.4 (the family E rules), step 2.5 (the family F rules), step 2.6 (the family G rules), step 2.7 (the family H rules) and step 2.8 (the family I rules) are `checked`. `SP-ACC-001` through `SP-ACC-007` are `checked`, and the other 16 bars are `not built`.** A command marked planned does not exist yet, or does not cover its bar yet. A bar moves to `checked` only when its command exists, has been run, and passed.
 
 ---
 
@@ -43,9 +43,9 @@ This register tracks every objective verification bar in Sneaky Pete, its accept
 | Step | Result |
 | :--- | :--- |
 | Type check and build, with strict TypeScript | No error |
-| Tests | 385 of 385 passed, in sixteen test files |
+| Tests | 388 of 388 passed, in sixteen test files |
 | Compliance check | 15 rules, no violation |
-| README example | 24,220 bytes, same digest |
+| README example | 24,787 bytes, same digest |
 
 The six `verify` jobs of GitHub Actions (Linux, Windows and macOS with Node.js 22 and 24) passed for the index change (pull request #9). Since 2026-12-21 a pull request runs the two Linux jobs; the full matrix runs on a push to `main` and on a manual run.
 
@@ -77,7 +77,7 @@ None of these is part of `npm run verify`, and nobody has to repeat one for a ba
 ### This repository, the README example and an unreadable file
 
 - **A scan of this repository with its own tool** (2026-12-21) exited with 0: no finding in 80 files, and the report counted `trackedIgnored: 0`. Seven binary files were left out and counted. Three files carry the fixture marker and were left out, and the report names them: `src/bench/twins.ts`, `tests/checks.test.ts` and `tests/report.test.ts`.
-- **The example in the README** was run as written. The vulnerable twin gives one finding at the line the README shows and exit code 1. The fixed twin gives none and exit code 0. With `--json`, the report of the vulnerable twin has 24,220 bytes and the SHA-256 digest `1fe0da39b15fed0a61df8bd50dfbf9b2abfd977c5a4105cea8a1c5d8820ad2ed`, in two runs. Another machine should give the same bytes, and that has not been tried.
+- **The example in the README** was run as written. The vulnerable twin gives one finding at the line the README shows and exit code 1. The fixed twin gives none and exit code 0. With `--json`, the report of the vulnerable twin has 24,787 bytes and the SHA-256 digest `0207ce54a5affb9771d9c3db414c9cc17cb328f1cc73763eb687be55048ee83c`, in two runs. Another machine should give the same bytes, and that has not been tried.
 - **A file that cannot be read.** A scan of a folder that held one file without read permission exited with 2, named the file on standard error and wrote no report.
 
 ### The names in three documents
@@ -211,7 +211,7 @@ The test also guards the calibration boundary: 9 of 9 siblings clear 3.0 bits, 8
 
 `src/checks/sp11.ts` to `sp15.ts` are the lane 0 rules for `SP-11` to `SP-15`. They read the working tree through `RepositoryView` with the foundation's file selection: code and configuration, test code and documentation left out. `SP-11` is `jwt-not-verified` (a token decoded without its signature, or `jwt.decode`); `SP-12` is `token-never-expires` (an `expiresIn` above 30 days); `SP-13` is `predictable-reset-token` (a reset token returned from a counter); `SP-14` is `weak-password-hash` (MD5, SHA-1 or SHA-256 over a password); `SP-15` is `open-redirect` (a `redirect(<request value>)` without an allow-list).
 
-The recall matrix holds eighteen rows. Each of the five finds 20 of 20 vulnerable twins and reports nothing on any fixed twin. The twin corpus digest is `cb21fe1456e55bc18b3a5849b44dde7fc15c65c9b297509a57db29f4d6637bfc`.
+The recall matrix holds eighteen rows. Each of the five finds 20 of 20 vulnerable twins and reports nothing on any fixed twin. The twin corpus digest is `5daf5d0a218df126561339f9ace21c1acaa9c8d3f412b5b6e56744b473eefe4a`.
 
 ### The family D rules (2.3)
 
@@ -232,6 +232,10 @@ The recall matrix holds eighteen rows. Each of the five finds 20 of 20 vulnerabl
 ### The family H rules (2.7)
 
 `src/checks/sp36.ts` to `sp40.ts` are the lane 0 rules for `SP-36` to `SP-40`. `SP-36` is `hallucinated-package` (a look-alike name: a well-known name plus validate, utils or similar); `SP-37` is `known-exploited-dependency` (lodash below 4.17.21 in a manifest); `SP-38` is `unpinned-dependency` (a version written `*`, `^` or `~`); `SP-39` is `weak-pipeline-setting` (`permissions: write-all` in a workflow); `SP-40` is `unsafe-container-setting` (`USER root` in a Dockerfile). The recall matrix holds forty-one rows; each of the five finds 20 of 20 vulnerable twins and reports nothing on any fixed twin.
+
+### The family I rules (2.8)
+
+`src/checks/sp43.ts` to `sp45.ts` are the lane 0 rules for `SP-43` to `SP-45`. `SP-43` is `debug-backdoor` (a `@debug.local` identity branch); `SP-44` is `placeholder-allows-all` (a function whose first line is `return true;`); `SP-45` is `agent-config-hidden-instruction` (an agent configuration file that says to ignore previous instructions). The recall matrix holds forty-four rows; each of the three finds 20 of 20 vulnerable twins and reports nothing on any fixed twin. `SP-45` reads all code and configuration files, test paths included.
 
 ---
 

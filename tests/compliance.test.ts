@@ -268,8 +268,8 @@ const CASES: readonly Case[] = [
     name: 'an entry without a check says "built"',
     rule: 'catalog.status',
     file: CATALOG_FILE,
-    says: 'SP-43 has the status "built" and no registered check.',
-    files: () => withCatalog((catalog) => Object.assign(entryOf(catalog, 'SP-43'), { status: 'built' })),
+    says: 'SP-46 has the status "built" and no registered check.',
+    files: () => withCatalog((catalog) => Object.assign(entryOf(catalog, 'SP-46'), { status: 'built' })),
   },
   {
     name: 'an entry without a check says "calibrated"',
@@ -335,7 +335,10 @@ const CASES: readonly Case[] = [
     rule: 'catalog.status',
     file: MATRIX_FILE,
     says: 'SP-42 has a registered check and no row in the recall matrix.',
-    files: () => withMatrix((matrix) => matrix.rows.pop()),
+    files: () =>
+      withMatrix((matrix) => {
+        matrix.rows = matrix.rows.filter((row) => row.catalogId !== 'SP-42');
+      }),
   },
   {
     name: 'a recall that its counts do not give',

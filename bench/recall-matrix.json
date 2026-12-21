@@ -615,6 +615,51 @@
         1
       ],
       "seeded": 20
+    },
+    {
+      "catalogId": "SP-43",
+      "falsePositiveRate": 0,
+      "findingsOnFixed": 0,
+      "fixedTwins": 20,
+      "found": 20,
+      "lane": 0,
+      "likelihoodRatio": 21,
+      "recall": 1,
+      "recallInterval": [
+        0.83887,
+        1
+      ],
+      "seeded": 20
+    },
+    {
+      "catalogId": "SP-44",
+      "falsePositiveRate": 0,
+      "findingsOnFixed": 0,
+      "fixedTwins": 20,
+      "found": 20,
+      "lane": 0,
+      "likelihoodRatio": 21,
+      "recall": 1,
+      "recallInterval": [
+        0.83887,
+        1
+      ],
+      "seeded": 20
+    },
+    {
+      "catalogId": "SP-45",
+      "falsePositiveRate": 0,
+      "findingsOnFixed": 0,
+      "fixedTwins": 20,
+      "found": 20,
+      "lane": 0,
+      "likelihoodRatio": 21,
+      "recall": 1,
+      "recallInterval": [
+        0.83887,
+        1
+      ],
+      "seeded": 20
     }
   ],
   "seeds": {
