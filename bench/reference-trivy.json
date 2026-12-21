@@ -1,0 +1,331 @@
+{
+  "version": "sneaky-pete.reference-tool.v1",
+  "tool": "trivy",
+  "toolVersion": "0.77.0",
+  "date": "2026-12-21",
+  "scanners": [
+    "secret",
+    "misconfig"
+  ],
+  "command": "trivy fs --format json --scanners secret,misconfig --output /corpus/trivy-secret-misconfig.json /corpus",
+  "corpus": {
+    "entries": 50,
+    "seeds": {
+      "from": 1,
+      "to": 20
+    },
+    "twins": 2000
+  },
+  "rows": [
+    {
+      "catalogId": "SP-01",
+      "flaggedOnVulnerable": 0,
+      "flaggedOnFixed": 0,
+      "ruleIds": []
+    },
+    {
+      "catalogId": "SP-02",
+      "flaggedOnVulnerable": 0,
+      "flaggedOnFixed": 0,
+      "ruleIds": []
+    },
+    {
+      "catalogId": "SP-03",
+      "flaggedOnVulnerable": 0,
+      "flaggedOnFixed": 0,
+      "ruleIds": []
+    },
+    {
+      "catalogId": "SP-04",
+      "flaggedOnVulnerable": 0,
+      "flaggedOnFixed": 0,
+      "ruleIds": []
+    },
+    {
+      "catalogId": "SP-05",
+      "flaggedOnVulnerable": 0,
+      "flaggedOnFixed": 0,
+      "ruleIds": []
+    },
+    {
+      "catalogId": "SP-06",
+      "flaggedOnVulnerable": 0,
+      "flaggedOnFixed": 0,
+      "ruleIds": []
+    },
+    {
+      "catalogId": "SP-07",
+      "flaggedOnVulnerable": 0,
+      "flaggedOnFixed": 0,
+      "ruleIds": []
+    },
+    {
+      "catalogId": "SP-08",
+      "flaggedOnVulnerable": 0,
+      "flaggedOnFixed": 0,
+      "ruleIds": []
+    },
+    {
+      "catalogId": "SP-09",
+      "flaggedOnVulnerable": 0,
+      "flaggedOnFixed": 0,
+      "ruleIds": []
+    },
+    {
+      "catalogId": "SP-10",
+      "flaggedOnVulnerable": 0,
+      "flaggedOnFixed": 0,
+      "ruleIds": []
+    },
+    {
+      "catalogId": "SP-11",
+      "flaggedOnVulnerable": 0,
+      "flaggedOnFixed": 0,
+      "ruleIds": []
+    },
+    {
+      "catalogId": "SP-12",
+      "flaggedOnVulnerable": 0,
+      "flaggedOnFixed": 0,
+      "ruleIds": []
+    },
+    {
+      "catalogId": "SP-13",
+      "flaggedOnVulnerable": 0,
+      "flaggedOnFixed": 0,
+      "ruleIds": []
+    },
+    {
+      "catalogId": "SP-14",
+      "flaggedOnVulnerable": 0,
+      "flaggedOnFixed": 0,
+      "ruleIds": []
+    },
+    {
+      "catalogId": "SP-15",
+      "flaggedOnVulnerable": 0,
+      "flaggedOnFixed": 0,
+      "ruleIds": []
+    },
+    {
+      "catalogId": "SP-16",
+      "flaggedOnVulnerable": 20,
+      "flaggedOnFixed": 20,
+      "ruleIds": [
+        "DS-0026",
+        "aws-access-key-id",
+        "github-pat",
+        "private-key",
+        "stripe-secret-token"
+      ]
+    },
+    {
+      "catalogId": "SP-17",
+      "flaggedOnVulnerable": 0,
+      "flaggedOnFixed": 0,
+      "ruleIds": []
+    },
+    {
+      "catalogId": "SP-18",
+      "flaggedOnVulnerable": 0,
+      "flaggedOnFixed": 0,
+      "ruleIds": []
+    },
+    {
+      "catalogId": "SP-19",
+      "flaggedOnVulnerable": 0,
+      "flaggedOnFixed": 0,
+      "ruleIds": []
+    },
+    {
+      "catalogId": "SP-20",
+      "flaggedOnVulnerable": 0,
+      "flaggedOnFixed": 0,
+      "ruleIds": []
+    },
+    {
+      "catalogId": "SP-21",
+      "flaggedOnVulnerable": 0,
+      "flaggedOnFixed": 0,
+      "ruleIds": []
+    },
+    {
+      "catalogId": "SP-22",
+      "flaggedOnVulnerable": 0,
+      "flaggedOnFixed": 0,
+      "ruleIds": []
+    },
+    {
+      "catalogId": "SP-23",
+      "flaggedOnVulnerable": 0,
+      "flaggedOnFixed": 0,
+      "ruleIds": []
+    },
+    {
+      "catalogId": "SP-24",
+      "flaggedOnVulnerable": 0,
+      "flaggedOnFixed": 0,
+      "ruleIds": []
+    },
+    {
+      "catalogId": "SP-25",
+      "flaggedOnVulnerable": 0,
+      "flaggedOnFixed": 0,
+      "ruleIds": []
+    },
+    {
+      "catalogId": "SP-26",
+      "flaggedOnVulnerable": 0,
+      "flaggedOnFixed": 0,
+      "ruleIds": []
+    },
+    {
+      "catalogId": "SP-27",
+      "flaggedOnVulnerable": 0,
+      "flaggedOnFixed": 0,
+      "ruleIds": []
+    },
+    {
+      "catalogId": "SP-28",
+      "flaggedOnVulnerable": 0,
+      "flaggedOnFixed": 0,
+      "ruleIds": []
+    },
+    {
+      "catalogId": "SP-29",
+      "flaggedOnVulnerable": 0,
+      "flaggedOnFixed": 0,
+      "ruleIds": []
+    },
+    {
+      "catalogId": "SP-30",
+      "flaggedOnVulnerable": 0,
+      "flaggedOnFixed": 0,
+      "ruleIds": []
+    },
+    {
+      "catalogId": "SP-31",
+      "flaggedOnVulnerable": 0,
+      "flaggedOnFixed": 0,
+      "ruleIds": []
+    },
+    {
+      "catalogId": "SP-32",
+      "flaggedOnVulnerable": 0,
+      "flaggedOnFixed": 0,
+      "ruleIds": []
+    },
+    {
+      "catalogId": "SP-33",
+      "flaggedOnVulnerable": 0,
+      "flaggedOnFixed": 0,
+      "ruleIds": []
+    },
+    {
+      "catalogId": "SP-34",
+      "flaggedOnVulnerable": 0,
+      "flaggedOnFixed": 0,
+      "ruleIds": []
+    },
+    {
+      "catalogId": "SP-35",
+      "flaggedOnVulnerable": 0,
+      "flaggedOnFixed": 0,
+      "ruleIds": []
+    },
+    {
+      "catalogId": "SP-36",
+      "flaggedOnVulnerable": 0,
+      "flaggedOnFixed": 0,
+      "ruleIds": []
+    },
+    {
+      "catalogId": "SP-37",
+      "flaggedOnVulnerable": 0,
+      "flaggedOnFixed": 0,
+      "ruleIds": []
+    },
+    {
+      "catalogId": "SP-38",
+      "flaggedOnVulnerable": 0,
+      "flaggedOnFixed": 0,
+      "ruleIds": []
+    },
+    {
+      "catalogId": "SP-39",
+      "flaggedOnVulnerable": 0,
+      "flaggedOnFixed": 0,
+      "ruleIds": []
+    },
+    {
+      "catalogId": "SP-40",
+      "flaggedOnVulnerable": 0,
+      "flaggedOnFixed": 0,
+      "ruleIds": []
+    },
+    {
+      "catalogId": "SP-41",
+      "flaggedOnVulnerable": 20,
+      "flaggedOnFixed": 20,
+      "ruleIds": [
+        "DS-0026"
+      ]
+    },
+    {
+      "catalogId": "SP-42",
+      "flaggedOnVulnerable": 20,
+      "flaggedOnFixed": 20,
+      "ruleIds": [
+        "DS-0026"
+      ]
+    },
+    {
+      "catalogId": "SP-43",
+      "flaggedOnVulnerable": 0,
+      "flaggedOnFixed": 0,
+      "ruleIds": []
+    },
+    {
+      "catalogId": "SP-44",
+      "flaggedOnVulnerable": 0,
+      "flaggedOnFixed": 0,
+      "ruleIds": []
+    },
+    {
+      "catalogId": "SP-45",
+      "flaggedOnVulnerable": 0,
+      "flaggedOnFixed": 0,
+      "ruleIds": []
+    },
+    {
+      "catalogId": "SP-46",
+      "flaggedOnVulnerable": 0,
+      "flaggedOnFixed": 0,
+      "ruleIds": []
+    },
+    {
+      "catalogId": "SP-47",
+      "flaggedOnVulnerable": 0,
+      "flaggedOnFixed": 0,
+      "ruleIds": []
+    },
+    {
+      "catalogId": "SP-48",
+      "flaggedOnVulnerable": 0,
+      "flaggedOnFixed": 0,
+      "ruleIds": []
+    },
+    {
+      "catalogId": "SP-49",
+      "flaggedOnVulnerable": 0,
+      "flaggedOnFixed": 0,
+      "ruleIds": []
+    },
+    {
+      "catalogId": "SP-50",
+      "flaggedOnVulnerable": 0,
+      "flaggedOnFixed": 0,
+      "ruleIds": []
+    }
+  ]
+}
