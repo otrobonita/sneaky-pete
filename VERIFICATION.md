@@ -2,7 +2,7 @@
 
 This register tracks every objective verification bar in Sneaky Pete, its acceptance identifier from [specs/sneaky-pete-spec.md](./specs/sneaky-pete-spec.md), the command that verifies it, and its honest current status: `checked`, `not built` or `not run`.
 
-**As of 2026-12-21, the foundation (`v0.1`) is built and its steps F.1 (index) and F.2 (history) are `checked`. `SP-ACC-001` and `SP-ACC-002` are `checked`, and the other 21 bars are `not built`.** A command marked planned does not exist yet, or does not cover its bar yet. A bar moves to `checked` only when its command exists, has been run, and passed.
+**As of 2026-12-21, the foundation (`v0.1`) is built and its steps F.1 (index) and F.2 (history) are `checked`; step 1.1 (graph-app generator) is `checked`. `SP-ACC-001` and `SP-ACC-002` are `checked`, and the other 21 bars are `not built`.** A command marked planned does not exist yet, or does not cover its bar yet. A bar moves to `checked` only when its command exists, has been run, and passed.
 
 ---
 
@@ -43,7 +43,7 @@ This register tracks every objective verification bar in Sneaky Pete, its accept
 | Step | Result |
 | :--- | :--- |
 | Type check and build, with strict TypeScript | No error |
-| Tests | 324 of 324 passed, in twelve test files |
+| Tests | 332 of 332 passed, in thirteen test files |
 | Compliance check | 15 rules, no violation |
 | README example | 17,050 bytes, same digest |
 
@@ -168,6 +168,12 @@ On 2026-12-20 the command line scanned the owner's repositories. No repository h
 The history reader is covered by `npm run verify`. The new tests build loose objects and a version 2 pack with an offset delta and a reference delta at run time, read earlier contents newest first, and make `SP-16` find a seeded secret that an earlier commit held and a later commit removed, and report nothing where no commit held one. An unreadable history is named in the report and does not stop the scan.
 
 On 2026-12-21 a scan of this repository with its own tool read its history (`historyRead: true`) and reported 0 findings. That is not evidence that the history holds no secret: nobody has checked its 26 commits for one.
+
+### The graph-app generator (1.1)
+
+The graph-app generator is covered by `npm run verify`. `tests/graph-apps.test.ts` generates the 200 seeds and demands that each manifest names every route, guard, data policy and table in the generated source, and nothing else; that the sibling seed marks one odd-one-out route; and that the corpus stays at a pinned digest. The 200 apps regenerate byte for byte.
+
+The adapter that will read these apps is not built yet (step 1.2).
 
 ---
 
