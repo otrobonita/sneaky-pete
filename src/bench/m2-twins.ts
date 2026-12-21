@@ -78,8 +78,7 @@ const SPECS: readonly SnippetSpec[] = [
     '}',
   ], [
     'export function redirectAfterLogin{v}(next: string) {',
-    "  if (!next.startsWith('/')) throw new Error('bad redirect');",
-    '  return redirect(next);',
+    '  return redirect(safePath(next));',
     '}',
   ]),
 
@@ -497,7 +496,7 @@ export function generateM2Twin(catalogId: CatalogId, seed: number): TwinPair {
     catalogId,
     seed,
     variant,
-    subject: `${entry.file}#${entry.detector}:${variant}`,
+    subject: `${entry.file}#${entry.detector}`,
     location: { file: entry.file, startLine: line, endLine: line },
     files,
   };

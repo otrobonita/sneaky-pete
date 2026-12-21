@@ -354,7 +354,7 @@
       "proofTypes": [
         "canary-read"
       ],
-      "status": "not built"
+      "status": "built"
     },
     {
       "id": "SP-12",
@@ -383,7 +383,7 @@
       "proofTypes": [
         "canary-read"
       ],
-      "status": "not built"
+      "status": "built"
     },
     {
       "id": "SP-13",
@@ -412,7 +412,7 @@
       "proofTypes": [
         "observation"
       ],
-      "status": "not built"
+      "status": "built"
     },
     {
       "id": "SP-14",
@@ -436,7 +436,7 @@
       "proofTypes": [
         "structural"
       ],
-      "status": "not built"
+      "status": "built"
     },
     {
       "id": "SP-15",
@@ -472,7 +472,7 @@
         "canary-write",
         "observation"
       ],
-      "status": "not built"
+      "status": "built"
     },
     {
       "id": "SP-16",
