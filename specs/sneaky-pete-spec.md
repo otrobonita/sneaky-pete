@@ -43,7 +43,7 @@ Sneaky Pete/
   src/graph/       security property graph and stack adapters (planned)
   src/checks/      one module per catalog entry; three exist (section 3.2)
   src/oracles/     structural and canary proofs (planned)
-  src/bench/       twin generator and recall matrix; mutation operators (planned)
+  src/bench/       twin generator, graph-app generator and recall matrix; mutation operators (planned)
   src/report/      evidence ledger, the lane 0 scan, plain-language report; SARIF (planned)
   src/surfaces/    cli; http and mcp (planned)
   src/compliance/  the compliance check of section 11
@@ -959,6 +959,22 @@ The generator states the expected subject and location on its own. It does not a
 Fixtures are generated on demand and are not committed. Regenerating from the same seed gives the same bytes.
 
 The foundation generates the calibration and held-out pairs of its three entries, 75 pairs. The pairs of the other entries arrive with their checks, and the graph seeds with Milestone 1.
+
+**The graph apps.** `src/bench/graph-apps.ts` generates graph seed `s` from the label `sneaky-pete.graph-app.v1:<s>`: a small Next.js app-router project with a Supabase migration. The app has collection routes, `[id]` routes, sibling routes under one parent path, guard helpers, a schema validation call, a rate-limit helper, optionally middleware, and row-level security policies. The manifest names every route, guard, data policy and table the generator wrote, and the seeded odd-one-out route of the sibling group (section 4.4):
+
+```typescript
+export interface GraphAppManifest {
+  version: 'sneaky-pete.graph-app.v1';
+  seed: number;
+  routes: GraphAppRoute[];            // id: entry:<METHOD> <route pattern>
+  guards: GraphAppGuard[];            // id: guard:<file>#<symbol>; kind and placement
+  dataPolicies: GraphAppDataPolicy[]; // id: guard:<file>#<policy>; table, command, roles, expressions, enforces
+  tables: GraphAppTable[];            // name, row-level security, tenant and user columns
+  siblingSeed: GraphAppSiblingSeed;   // parent, asset, route, guardKind
+}
+```
+
+Only seeds 1 to 200 exist. The same seed gives the same bytes. The tests demand that a manifest names every route, guard and data policy in the generated source, and nothing else.
 
 ### 8.3 Guard mutation operators
 

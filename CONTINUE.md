@@ -2,7 +2,7 @@
 
 ## Where It Stands (2026-12-21)
 
-**The foundation (`v0.1`) is built, and its steps F.1 (index) and F.2 (history) are `checked`.** `npm run verify` passes with 324 tests and a compliance check of 15 rules. `SP-ACC-001` and `SP-ACC-002` are `checked`, and the other 21 bars are `not built`.
+**The foundation (`v0.1`) is built, and its steps F.1 (index) and F.2 (history) are `checked`; step 1.1 (graph-app generator) is `checked`.** `npm run verify` passes with 332 tests and a compliance check of 15 rules. `SP-ACC-001` and `SP-ACC-002` are `checked`, and the other 21 bars are `not built`.
 
 - **What runs.** A lane 0 scan reads a folder, its git index and its git history, runs the checks for `SP-16`, `SP-41` and `SP-42`, and writes a report that is the same, byte for byte, for the same files, seed and time. The [README.md](./README.md) lists the commands and shows a run.
 - **What does not exist.** The other 47 checks, the security property graph, lane 1 and lane 2, the scope gate apart from the stop file, the HTTP gateway and the MCP adapter. The table in section 1.2 of the specification has the details.
@@ -28,11 +28,11 @@
 - **`src/checks/`.** The lane 0 checks for `SP-16`, `SP-41` and `SP-42`. They read through `RepositoryView` and import nothing that reaches the network, the file system or the process.
 - **`src/repo/`.** The directory reader, the git index reader, the git history reader, the in-memory reader, and the reader of the commit ID from the files of the git directory.
 - **`src/gate/`.** The clock, which is the only place that reads the time, and the stop file.
-- **`src/bench/`.** The twin generator for the three built entries, and the recall matrix in `bench/recall-matrix.json`.
+- **`src/bench/`.** The twin generator for the three built entries, the graph-app generator for the 200 graph seeds, and the recall matrix in `bench/recall-matrix.json`.
 - **`src/report/`.** The evidence chain, the JSON report, the plain-language report, and the check of a report against its own chain.
 - **`src/surfaces/`.** The command line.
 - **`src/compliance/`.** The 15 rules of the compliance check, including the document checks that were run by hand before.
-- **`tests/`.** Twelve test files and their shared helpers.
+- **`tests/`.** Thirteen test files and their shared helpers.
 - **License.** The MIT License in [LICENSE.md](./LICENSE.md), with a notice in [LEGAL.md](./LEGAL.md) (2026-12-19).
 
 **After the build, the same day:**
@@ -79,10 +79,16 @@
 - **A real check.** A scan of this repository read its 26 commits and reported 0 findings, with `historyRead: true`. That is no evidence that its history holds no secret.
 - **Documents.** Section 4.5 describes the history rule and its limits; the README F.2 row is `checked`, and the "Git history" note is rewritten. The details are in the [verification register](./VERIFICATION.md).
 
+**Milestone 1, step 1.1 (2026-12-21):**
+
+- **1.1 is done.** `src/bench/graph-apps.ts` generates the 200 graph seeds: small Next.js app-router projects with a Supabase migration, guard helpers and row-level security policies. Each manifest names every route, guard, data policy and table, plus the seeded odd-one-out route of the sibling group.
+- **Tests.** Eight new tests in `tests/graph-apps.test.ts` generate all 200 seeds, pin one digest over the corpus, check that the manifest names every route, guard and data policy in the generated source, and that the seeds differ. `npm run verify` passes with 332 tests, and the README example stays at 17,050 bytes.
+- **Documents.** Section 8.2 describes the graph apps and the manifest; the README 1.1 row is `checked`. The adapter is not built yet.
+
 ## Next Up
 
 1. **Scan applications, and let someone else read the findings.** The first scan read libraries, and the hand that wrote the patterns read its findings. The catalog is about applications that coding agents write. A few of the owner's own repositories are the next step: read every finding, and write down each flaw that is known to be there and was not found. Lane 0 reads and nothing else.
-2. **Build Milestone 1, one step at a time** (`SP-ACC-003` to `SP-ACC-006`). The [README](./README.md) has the six steps and says when each is done. The generator for graph seeds 1 to 200 comes first, because `SP-ACC-003` and `SP-ACC-004` are counted on it. Then the graph and the `nextjs-supabase` adapter, defense depth, the lane 0 rules for family A and for family B, and sibling surprise last, because its bar is counted on the twins that arrive with those rules.
+2. **Build Milestone 1, one step at a time** (`SP-ACC-003` to `SP-ACC-006`), starting with step 1.2: the graph with its identifiers and sibling groups, and the `nextjs-supabase` adapter (sections 4.1 to 4.4). The graph-app generator of step 1.1 is done. After that come defense depth, the lane 0 rules for family A and for family B, and sibling surprise last, because its bar is counted on the twins that arrive with those rules.
 
 ## Waiting on the Owner
 
