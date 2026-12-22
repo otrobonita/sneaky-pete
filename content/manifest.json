@@ -5,7 +5,7 @@
   "checks": [
     {
       "file": "src/checks/check.ts",
-      "digest": "013c7f8c83876659b521c05b62543d8105d42965d7753557a4526e095faf036d"
+      "digest": "fcb8ef08696eb717d1fcc37755afe7b18fa67bdddb37f1fb068f9d17c13d1dfa"
     },
     {
       "file": "src/checks/graph-support.ts",
@@ -141,15 +141,15 @@
     },
     {
       "file": "src/checks/sp31.ts",
-      "digest": "570b69fc66d6d36ed36253ef867aaa338d434668d20b033a309a6f8cc5fc0b0e"
+      "digest": "aa96ae0bedb554241099c9c00e154d21b530e1537beaf023dc20bcb91b956a54"
     },
     {
       "file": "src/checks/sp32.ts",
-      "digest": "7a3faab9d3eaa150eb83827daa725b74ea09a9166e8e28e7c06c5ee128698a37"
+      "digest": "0fb4c28df8752cbacf8670ec5a4f30468a25f5376c674ef7ed3ec174d1ed559d"
     },
     {
       "file": "src/checks/sp33.ts",
-      "digest": "d1043dab44a54611365edcf2e0dda70f185e0183a9fff1403661876981c3eceb"
+      "digest": "436b96652fb904b7761b85821e7daca6519d1a33de100e1148ee0b5844dd52f0"
     },
     {
       "file": "src/checks/sp34.ts",
@@ -201,11 +201,11 @@
     },
     {
       "file": "src/checks/sp47.ts",
-      "digest": "0d3048d9235489bc4393e59fd96457b99202194a8f6dad015cb3c808893ceb2e"
+      "digest": "933074607fe6b01a7222d379a6e736cb935bddafac3c4b9decb580c0c0a2334f"
     },
     {
       "file": "src/checks/sp48.ts",
-      "digest": "9583b6d824873a62f55aac5b613f32c1cc58c5288ed4b0918bf816b377d60698"
+      "digest": "cc52b1a05ff47fec5cfb03cded6d1a399c428e23b1576f3f9fcd7f9d564d3092"
     },
     {
       "file": "src/checks/sp49.ts",
