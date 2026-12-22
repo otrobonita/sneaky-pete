@@ -305,6 +305,11 @@ extjsSupabase today; the four new adapters will be registered there. 	ests/graph
 - The review findings outside the four withdrawn bars (B1 to B5, C, D2 to D12 and E) remain open and are recorded as such; the close does not claim they were fixed.
 - `npm run verify` passes with 504 tests in 37 test files. No tag or release was made.
 
+**Milestone 2/3 evidence, SP-ACC-014 (2026-12-22):**
+
+- `tests/request-budget.test.ts` now has two vulnerable routes whose canary appears only at probe 15 (seeds 100 and 200). With the stopping rule on, they are missed: recall is 0.98 against 1.00 with the rule off (the 0.02 difference is accepted), the rule uses fewer requests, and the cap and budget assertions remain. The test can now fail if the stopping rule misses more than the allowed two.
+- `SP-014` is restored to `checked`: 14 checked, 3 not run, 6 not built. The review note in VERIFICATION records why.
+
 ## Next Up
 
 1. **Scan applications, and let someone else read the findings.** The first scan read libraries, and the hand that wrote the patterns read its findings. The catalog is about applications that coding agents write. A few of the owner's own repositories are the next step: read every finding, and write down each flaw that is known to be there and was not found. Lane 0 reads and nothing else.
