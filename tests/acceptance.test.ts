@@ -30,12 +30,22 @@ function assertSeededFlawOnly(id: (typeof TWIN_ENTRIES)[number], seed: number): 
   assert.equal(finding.label, 'probable', where);
   assert.equal(finding.probability, 0.954545, where);
   assert.equal(finding.proof, null, where);
-  assert.deepEqual(flawed.summary, { proven: 0, probable: 1, indicators: 0, notTested: 50 - LANE_ZERO_CHECKS.length }, where);
+  assert.deepEqual(flawed.summary, {
+    proven: 0,
+    probable: 1,
+    indicators: 0,
+    notTested: flawed.coverage.filter((row) => row.state !== 'tested').length,
+  }, where);
   assert.deepEqual(verifyReport(flawed), [], where);
 
   const clean = scanTree(pair.fixed, { seed });
   assert.deepEqual(clean.findings.map((found) => found.subject), [], where);
-  assert.deepEqual(clean.summary, { proven: 0, probable: 0, indicators: 0, notTested: 50 - LANE_ZERO_CHECKS.length }, where);
+  assert.deepEqual(clean.summary, {
+    proven: 0,
+    probable: 0,
+    indicators: 0,
+    notTested: clean.coverage.filter((row) => row.state !== 'tested').length,
+  }, where);
   assert.deepEqual(verifyReport(clean), [], where);
 }
 

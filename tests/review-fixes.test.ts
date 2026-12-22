@@ -110,6 +110,16 @@ describe('the Milestone 3 review: a clean report must not claim tests that read 
     assert.equal(report.summary.notTested, 50);
   });
 
+  it('does not call a check tested on a non-empty tree when no stack applies to its files', () => {
+    const report = scanTree(new Map([['notes.unknown', 'hello\n']]));
+    assert.ok(report.coverage.some((row) => row.state === 'tested'));
+    for (const id of ['SP-01', 'SP-02', 'SP-10']) {
+      const row = report.coverage.find((candidate) => candidate.catalogId === id);
+      assert.deepEqual([row?.state, row?.reason], ['not tested', NO_FILES_CHECKED_REASON], id);
+    }
+    assert.equal(report.summary.notTested, report.coverage.filter((row) => row.state !== 'tested').length);
+  });
+
   it('says when the reader skipped a file over 2 MiB instead of silently passing compliance', () => {
     const folder = temporaryFolder();
     try {

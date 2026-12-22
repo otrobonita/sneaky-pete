@@ -303,7 +303,7 @@ extjsSupabase today; the four new adapters will be registered there. 	ests/graph
 
 - Milestone 4 is closed: steps 4.1 to 4.7 are `checked`, and `SP-ACC-015`, `SP-ACC-016` and `SP-ACC-017` are `checked`. Of the 23 bars, 13 are `checked`, 4 `not run` and 6 `not built`.
 - The review findings outside the four withdrawn bars (B1 to B5, C, D2 to D12 and E) remain open and are recorded as such; the close does not claim they were fixed.
-- `npm run verify` passes with 552 tests in 37 test files. No tag or release was made.
+- `npm run verify` passes with 553 tests in 37 test files. No tag or release was made.
 
 **Milestone 2/3 evidence, SP-ACC-014 (2026-12-22):**
 
@@ -507,6 +507,10 @@ extjsSupabase today; the four new adapters will be registered there. 	ests/graph
 **Review finding D9, exported and per-entry tested pattern lists (2026-12-22):**
 
 - The three PATTERNS arrays (SP-11 JWT decoding, SP-13 predictable reset tokens, SP-21 HTML sinks) are exported. tests/review-fixes.test.ts asserts a firing line for every entry and that SP-13/SP-21 detect both lines. The other pattern lists (SP-16 secrets, SP-41/42 lists) were already exported and covered. D9 is complete: comments stripped across line checks, guard context limited to the enclosing block, and pattern lists exported with per-entry cases.
+
+**Review finding C1, a check that reads 0 files is not tested (2026-12-22):**
+
+- `scanLaneZero` now marks a check state as "not tested" with NO_FILES_CHECKED_REASON whenever filesChecked is 0 and it neither detected anything nor skipped synthetic files, on any repository. The synthetic-marker case keeps its count note. Report and acceptance expectations now derive their tested/not-tested counts from coverage. README example counts are 39 of 50 tested, 11 not; the JSON is 26,074 bytes with SHA-256 2a8637295e748cbecdeef0071931dca70a73e715ffc501bbcd211c3d20433cae. A non-empty unknown-language regression was added. C1 is complete.
 
 ## Next Up
 
