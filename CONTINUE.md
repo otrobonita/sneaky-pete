@@ -303,7 +303,7 @@ extjsSupabase today; the four new adapters will be registered there. 	ests/graph
 
 - Milestone 4 is closed: steps 4.1 to 4.7 are `checked`, and `SP-ACC-015`, `SP-ACC-016` and `SP-ACC-017` are `checked`. Of the 23 bars, 13 are `checked`, 4 `not run` and 6 `not built`.
 - The review findings outside the four withdrawn bars (B1 to B5, C, D2 to D12 and E) remain open and are recorded as such; the close does not claim they were fixed.
-- `npm run verify` passes with 550 tests in 37 test files. No tag or release was made.
+- `npm run verify` passes with 551 tests in 37 test files. No tag or release was made.
 
 **Milestone 2/3 evidence, SP-ACC-014 (2026-12-22):**
 
@@ -495,6 +495,10 @@ extjsSupabase today; the four new adapters will be registered there. 	ests/graph
 **Review finding D9, remaining file-wide allow-lists (2026-12-22):**
 
 - check.ts gains codeBlockAround(lines, index). SP-31, SP-32, SP-33, SP-47 and SP-48 now require their guard (rate limit, quota, bound, approval, auth) in the same brace block as the flagged line instead of anywhere in the file. SP-19 and SP-34 were reverted: their file-wide lines.some is a cross-line prerequisite rather than an allow-list. Tests cover five checks; manifest digest refreshed. Still open from D9: exporting/testing each pattern list and other cross-file correlations.
+
+**Review finding D4, shared guard nodes merge route chains (2026-12-22):**
+
+- `defenseDepths` now searches per untrusted entry when the entry has its own handler node (its file plus the method in the entry id): another route handler reached through a shared guard is not a legal continuation. Entries without a handler keep the old multi-source search. `sinksFrom` starts at that same owning handler. The D4 regression uses two POST routes that share orderSchema; the guarded route now has authn depth 1 and only the open route is reported. Defense-depth exhaustive tests still pass; manifest refreshed.
 
 ## Next Up
 

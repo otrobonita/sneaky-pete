@@ -67,60 +67,105 @@ export function defenseDepths(graph: Graph, guardKind: GuardKind): Map<string, D
   }
   for (const list of outgoing.values()) list.sort(compareCodeUnits);
 
-  const distance = new Map<string, number>();
-  const previous = new Map<string, string | null>();
-  for (const node of graph.nodes) {
-    if (node.kind === 'entry' && node.untrusted === true) {
-      distance.set(node.id, 0);
-      previous.set(node.id, null);
-    }
+  const handlerOfEntry = (entry: GraphNode): string | null => {
+    const file = entry.location?.file;
+    if (file === undefined) return null;
+    const space = entry.id.indexOf(' ');
+    if (!entry.id.startsWith('entry:') || space < 0) return null;
+    const candidate = `handler:${file}#${entry.id.slice('entry:'.length, space)}`;
+    return nodes.get(candidate)?.kind === 'handler' ? candidate : null;
+  };
+
+  interface Search {
+    distance: Map<string, number>;
+    previous: Map<string, string | null>;
   }
 
   // The 0-1 breadth-first search. Among nodes with the same distance the smaller identifier is
-  // visited first, which makes the recorded path deterministic.
-  const unsettled = new Set<string>(graph.nodes.map((node) => node.id));
-  while (unsettled.size > 0) {
-    let chosen: string | null = null;
-    let chosenDistance = Infinity;
-    for (const id of unsettled) {
-      const value = distance.get(id) ?? Infinity;
+  // visited first, which makes the recorded path deterministic. For a route that has a handler
+  // node of its own, another route's handler is not a legal continuation: two routes may share
+  // a guard node (a validation schema, for example) without sharing each other's handlers.
+  const search = (sources: readonly string[], allowedHandler: string | null): Search => {
+    const distance = new Map<string, number>();
+    const previous = new Map<string, string | null>();
+    for (const source of sources) {
+      distance.set(source, 0);
+      previous.set(source, null);
+    }
+    const unsettled = new Set<string>(graph.nodes.map((node) => node.id));
+    while (unsettled.size > 0) {
+      let chosen: string | null = null;
+      let chosenDistance = Infinity;
+      for (const id of unsettled) {
+        const value = distance.get(id) ?? Infinity;
+        if (
+          value < chosenDistance ||
+          (value === chosenDistance && chosen !== null && compareCodeUnits(id, chosen) < 0)
+        ) {
+          chosen = id;
+          chosenDistance = value;
+        }
+      }
+      if (chosen === null || chosenDistance === Infinity) break;
+      unsettled.delete(chosen);
+      for (const next of outgoing.get(chosen) ?? []) {
+        if (!unsettled.has(next)) continue;
+        const nextNode = nodes.get(next);
+        if (allowedHandler !== null && nextNode?.kind === 'handler' && next !== allowedHandler) continue;
+        const candidate = chosenDistance + weight(nextNode, guardKind);
+        if (candidate < (distance.get(next) ?? Infinity)) {
+          distance.set(next, candidate);
+          previous.set(next, chosen);
+        }
+      }
+    }
+    return { distance, previous };
+  };
+
+  const best = new Map<string, { base: number; path: string[] }>();
+  const absorb = (found: Search): void => {
+    for (const node of graph.nodes) {
+      if (node.kind !== 'sink') continue;
+      const base = found.distance.get(node.id) ?? Infinity;
+      if (base === Infinity) continue;
+      const reversed: string[] = [];
+      let at: string | null | undefined = node.id;
+      while (at !== null && at !== undefined) {
+        reversed.push(at);
+        at = found.previous.get(at);
+      }
+      const path = reversed.reverse();
+      const current = best.get(node.id);
       if (
-        value < chosenDistance ||
-        (value === chosenDistance && chosen !== null && compareCodeUnits(id, chosen) < 0)
+        current === undefined ||
+        base < current.base ||
+        (base === current.base && compareCodeUnits(path.join('\u0000'), current.path.join('\u0000')) < 0)
       ) {
-        chosen = id;
-        chosenDistance = value;
+        best.set(node.id, { base, path });
       }
     }
-    if (chosen === null || chosenDistance === Infinity) break;
-    unsettled.delete(chosen);
-    for (const next of outgoing.get(chosen) ?? []) {
-      if (!unsettled.has(next)) continue;
-      const candidate = chosenDistance + weight(nodes.get(next), guardKind);
-      if (candidate < (distance.get(next) ?? Infinity)) {
-        distance.set(next, candidate);
-        previous.set(next, chosen);
-      }
-    }
+  };
+
+  const entries = graph.nodes.filter((node) => node.kind === 'entry' && node.untrusted === true);
+  const unownedSources: string[] = [];
+  for (const entry of entries) {
+    const owner = handlerOfEntry(entry);
+    if (owner === null) unownedSources.push(entry.id);
+    else absorb(search([entry.id], owner));
   }
+  if (unownedSources.length > 0) absorb(search(unownedSources, null));
 
   const result = new Map<string, DefenseDepth>();
   for (const node of graph.nodes) {
     if (node.kind !== 'sink') continue;
-    const base = distance.get(node.id) ?? Infinity;
-    if (base === Infinity) {
+    const found = best.get(node.id);
+    if (found === undefined) {
       result.set(node.id, { depth: Infinity, path: [] });
       continue;
     }
-    const reversed: string[] = [];
-    let at: string | null | undefined = node.id;
-    while (at !== null && at !== undefined) {
-      reversed.push(at);
-      at = previous.get(at);
-    }
     result.set(node.id, {
-      depth: base + policyContribution(graph, node.id, guardKind, nodes),
-      path: reversed.reverse(),
+      depth: found.base + policyContribution(graph, node.id, guardKind, nodes),
+      path: found.path,
     });
   }
   return result;
