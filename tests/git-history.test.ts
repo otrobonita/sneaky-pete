@@ -191,6 +191,22 @@ describe('the git history reader', () => {
     assert.equal(filesOf(report)['historyNote'], view.historyNote);
   });
 
+  it('keeps history readable for other files after one corrupt object', () => {
+    const root = makeRepo([
+      { files: { 'bad.txt': 'old-bad\n', 'good.txt': 'old-good\n' } },
+      { files: { 'bad.txt': 'new-bad\n', 'good.txt': 'new-good\n' } },
+    ]);
+    const oldBad = Buffer.from('old-bad\n');
+    const bytes = Buffer.concat([Buffer.from(`blob ${String(oldBad.length)}\0`, 'utf8'), oldBad]);
+    const oid = createHash('sha1').update(bytes).digest('hex');
+    writeFileSync(join(root, '.git', 'objects', oid.slice(0, 2), oid.slice(2)), 'not a git object');
+    const view = new DirectoryRepositoryView(root);
+    assert.deepEqual(view.history('bad.txt'), []);
+    assert.match(view.historyNote ?? '', /history could not be read/);
+    assert.equal(view.historyAvailable, true);
+    assert.deepEqual(view.history('good.txt'), ['old-good\n']);
+  });
+
   it('finds with SP-16 a seeded secret that an earlier commit held and a later commit removed', () => {
     const key = fixtureKey('cloud-access-key', prng);
     const root = makeRepo([

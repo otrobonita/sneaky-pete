@@ -86,7 +86,6 @@ export class GitHistoryReader {
   private readonly commits: readonly GitCommit[];
   private readonly trees = new Map<string, Map<string, TreeEntry>>();
   private readonly texts = new Map<string, string | null>();
-  private broken = false;
   private problem: string | null;
   private binaryVersions = 0;
   private oversizedVersions = 0;
@@ -143,9 +142,9 @@ export class GitHistoryReader {
     }
   }
 
-  /** False after an object could not be read while taking history. */
+  /** History stays queryable after a per-file read error; `note` records the failure. */
   get ok(): boolean {
-    return !this.broken;
+    return true;
   }
 
   /** Why the history is incomplete or unreadable, or null when it was read whole. */
@@ -161,7 +160,7 @@ export class GitHistoryReader {
 
   /** Distinct earlier contents of `file`, newest first. */
   history(file: string): string[] {
-    if (this.broken || !isPlainPath(file)) return [];
+    if (!isPlainPath(file)) return [];
     const out: string[] = [];
     const seen = new Set<string>();
     for (const commit of this.commits) {
@@ -173,7 +172,7 @@ export class GitHistoryReader {
         seen.add(text);
         out.push(text);
       } catch (error) {
-        this.broken = true;
+        // A bad object for one path must not turn off history for every later file.
         this.problem = `The git history could not be read: ${messageOf(error)}`;
         break;
       }
