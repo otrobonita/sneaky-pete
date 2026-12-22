@@ -371,6 +371,12 @@ function guardCallsIn(files: ReadonlySet<string>,
       calls.push({ id: guardId(resolved, local), kind, at: block.bodyStart + (match.index ?? 0) });
     }
   }
+  // The Supabase auth helper is the common real-code check: supabase.auth.getUser().
+  for (const match of body.matchAll(/\b([A-Za-z_$][\w$]*)\s*\.\s*auth\s*\.\s*getUser\s*\(/g)) {
+    const receiver = match[1];
+    if (receiver === undefined) continue;
+    calls.push({ id: guardId(file, `${receiver}.auth.getUser`), kind: 'authn', at: block.bodyStart + (match.index ?? 0) });
+  }
   for (const match of body.matchAll(/\b([A-Za-z_$][\w$]*Schema)\s*\.parse\s*\(/g)) {
     const symbol = match[1];
     if (symbol === undefined) continue;
