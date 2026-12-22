@@ -1,7 +1,7 @@
 // SP-32: a costly operation is called with no quota guard per identity
 // (specification, section 3).
 
-import { readCodeLines } from './check.js';
+import { codeBlockAround, readCodeLines } from './check.js';
 import type { RepositoryView } from '../core/types.js';
 import {
   type CheckOutcome,
@@ -26,9 +26,9 @@ function run(view: RepositoryView): CheckOutcome {
   const detections: Detection[] = [];
   for (const { file, content } of selection.files) {
     const lines = readCodeLines(file, content);
-    if (lines.some((line) => QUOTA.test(line))) continue;
     lines.forEach((line, index) => {
       if (!COSTLY.test(line)) return;
+      if (codeBlockAround(lines, index).some((candidate) => QUOTA.test(candidate))) return;
       detections.push({
         detector: DETECTOR,
         file,

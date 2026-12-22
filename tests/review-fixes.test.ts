@@ -12,6 +12,11 @@ import { findKeyExposures } from '../src/checks/key-usage.js';
 import { sp01 } from '../src/checks/sp01.js';
 import { sp11 } from '../src/checks/sp11.js';
 import { sp26 } from '../src/checks/sp26.js';
+import { sp31 } from '../src/checks/sp31.js';
+import { sp32 } from '../src/checks/sp32.js';
+import { sp33 } from '../src/checks/sp33.js';
+import { sp47 } from '../src/checks/sp47.js';
+import { sp48 } from '../src/checks/sp48.js';
 import { PATTERNS } from '../src/checks/sp41.js';
 import { checkCompliance } from '../src/compliance/rules.js';
 import { isIgnored, parseIgnoreFile } from '../src/core/ignore.js';
@@ -361,5 +366,51 @@ describe('review D9: line checks read code, not comments', () => {
       new Map([['src/config.ts', '// jwt.decode(token)\nexport const value = 1;\n']]),
     );
     assert.deepEqual(sp11.run(view).detections, []);
+  });
+});
+
+describe('review D9: a guard in an unrelated block does not silence a sink', () => {
+  it('keeps each allow-list guard to the block it encloses', () => {
+    const cases = [
+      [
+        'SP-31',
+        sp31,
+        'src/login.ts',
+        'function helper() { return limitAttempts("x"); }\nexport async function login(email: string, password: string) { return checkPassword(email, password); }\n',
+        1,
+      ],
+      [
+        'SP-32',
+        sp32,
+        'src/model.ts',
+        'function helper() { return checkQuota("x"); }\nexport async function generate(input: string) { return callModel(input); }\n',
+        1,
+      ],
+      [
+        'SP-33',
+        sp33,
+        'src/list.ts',
+        'function inspect(value: string[]) { return value.length; }\nexport function list(items: string[]) { return items.map((item) => item); }\n',
+        1,
+      ],
+      [
+        'SP-47',
+        sp47,
+        'src/tool.ts',
+        'function helper(input: string) { return approve(input); }\nexport function useTool(input: string) { return runTool(input); }\n',
+        1,
+      ],
+      [
+        'SP-48',
+        sp48,
+        'src/mcp.ts',
+        'function helper(headers: Record<string, string>) { return headers.authorization; }\nexport function endpoint() { return listTools(); }\n',
+        1,
+      ],
+    ] as const;
+    for (const [name, check, file, content, expected] of cases) {
+      const outcome = check.run(new MemoryRepositoryView(new Map([[file, content]])));
+      assert.equal(outcome.detections.length, expected, name);
+    }
   });
 });

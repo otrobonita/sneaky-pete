@@ -303,7 +303,7 @@ extjsSupabase today; the four new adapters will be registered there. 	ests/graph
 
 - Milestone 4 is closed: steps 4.1 to 4.7 are `checked`, and `SP-ACC-015`, `SP-ACC-016` and `SP-ACC-017` are `checked`. Of the 23 bars, 13 are `checked`, 4 `not run` and 6 `not built`.
 - The review findings outside the four withdrawn bars (B1 to B5, C, D2 to D12 and E) remain open and are recorded as such; the close does not claim they were fixed.
-- `npm run verify` passes with 549 tests in 37 test files. No tag or release was made.
+- `npm run verify` passes with 550 tests in 37 test files. No tag or release was made.
 
 **Milestone 2/3 evidence, SP-ACC-014 (2026-12-22):**
 
@@ -491,6 +491,10 @@ extjsSupabase today; the four new adapters will be registered there. 	ests/graph
 **Review finding D9, comments read as code in the SP-11..SP-50 checks (2026-12-22):**
 
 - `check.ts` gains `readCodeLines(file, content)`, which strips comments with the file style. Every line check from SP-11 to SP-50 now uses it (SP-26/41/42 already did). A commented-out jwt.decode is no longer reported; the regression is in tests/review-fixes.test.ts. All SP check manifest digests were refreshed. Still open from D9: the file-wide guard lists in some remaining checks and exporting/testing each pattern list.
+
+**Review finding D9, remaining file-wide allow-lists (2026-12-22):**
+
+- check.ts gains codeBlockAround(lines, index). SP-31, SP-32, SP-33, SP-47 and SP-48 now require their guard (rate limit, quota, bound, approval, auth) in the same brace block as the flagged line instead of anywhere in the file. SP-19 and SP-34 were reverted: their file-wide lines.some is a cross-line prerequisite rather than an allow-list. Tests cover five checks; manifest digest refreshed. Still open from D9: exporting/testing each pattern list and other cross-file correlations.
 
 ## Next Up
 
