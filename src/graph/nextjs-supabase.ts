@@ -221,7 +221,8 @@ function policyCommand(text: string): 'select' | 'insert' | 'update' | 'delete' 
 
 function policyRoles(text: string): string[] {
   const match = /\bto\s+([\w, ]+?)(?=\s+(?:using|with)\b|\s*$)/i.exec(text);
-  if (match?.[1] === undefined) return [];
+  // A policy with no TO clause applies to PUBLIC in PostgreSQL.
+  if (match?.[1] === undefined) return ['public'];
   return match[1]
     .split(',')
     .map((role) => role.trim())
@@ -275,10 +276,10 @@ export function addPolicies(
   for (const file of [...files].sort(compareCodeUnits)) {
     if (!file.endsWith('.sql')) continue;
     const source = repo.read(file);
-    const pattern = /create\s+policy\s+([\w]+)\s+on\s+([\w.]+)([\s\S]*?);/gi;
+    const pattern = /create\s+policy\s+(?:"([^"]+)"|([\w]+))\s+on\s+([\w.]+)([\s\S]*?);/gi;
     for (const match of source.matchAll(pattern)) {
-      const name = match[1];
-      const table = match[2];
+      const name = match[1] ?? match[2];
+      const table = match[3];
       if (name === undefined || table === undefined) continue;
       const statement = match[0];
       const cleaned = statement.replace(/;\s*$/, '');
