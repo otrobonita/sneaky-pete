@@ -24,6 +24,19 @@ describe('the Express adapter', () => {
       const graph = express.extract(view);
       const entries = graph.nodes.filter((node) => node.kind === 'entry');
       assert.deepEqual(entries.map((node) => node.id), app.manifest.routes.map((route) => route.id), `seed ${String(seed)}`);
+      const sinks = graph.nodes.filter((node) => node.kind === 'sink');
+      assert.deepEqual(sinks.map((node) => node.id), app.manifest.sinks.map((sink) => sink.id), `seed ${String(seed)}`);
+      for (const node of sinks) {
+        const sink = app.manifest.sinks.find((candidate) => candidate.id === node.id);
+        assert.ok(sink !== undefined);
+        assert.equal(node.operation, sink.operation);
+        assert.equal(node.sinkKind, sink.sinkKind);
+        assert.equal(node.taintedIdentifier, sink.taintedIdentifier);
+        assert.equal(node.location?.file, sink.file);
+        assert.equal(node.location?.startLine, sink.line);
+        const from = graph.edges.find((edge) => edge.to === node.id && edge.kind === 'flows-to')?.from;
+        assert.ok(from !== undefined && from.startsWith('entry:'));
+      }
       const handlers = graph.nodes.filter((node) => node.kind === 'guard' && node.guardPlacement === 'handler');
       assert.deepEqual(handlers.map((node) => node.id), app.manifest.guards.map((guard) => guard.id), `seed ${String(seed)}`);
       assert.deepEqual(
@@ -54,7 +67,7 @@ describe('the Express adapter', () => {
         assert.equal(node.tenantColumn !== null, table.hasTenantColumn);
         assert.equal(node.userColumn !== null, table.hasUserColumn);
       }
-      assert.equal(graph.nodes.length, entries.length + handlers.length + policies.length + assets.length);
+      assert.equal(graph.nodes.length, entries.length + handlers.length + policies.length + assets.length + sinks.length);
       const protects = graph.edges.filter((edge) => edge.kind === 'protects');
       assert.equal(protects.length, app.manifest.dataPolicies.length);
       for (const policy of policies) {

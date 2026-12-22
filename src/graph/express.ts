@@ -5,14 +5,15 @@
 
 import { compareCodeUnits, splitLines } from '../core/text.js';
 import type { GuardKind, RepositoryView } from '../core/types.js';
-import { entryId, guardId } from './ids.js';
+import { entryId, guardId, sinkId } from './ids.js';
 import { addPolicies, addTableAssets } from './nextjs-supabase.js';
-import type { Graph, GraphEdge, GraphNode, StackAdapter } from './types.js';
+import type { Graph, GraphEdge, GraphNode, SinkKind, StackAdapter } from './types.js';
 
 export const EXPRESS = 'express';
 
 const ROUTE = /^\s*app\.(get|post|put|patch|delete)\(\s*['"]([^'"]+)['"]\s*,/;
 const GUARD_ARG = /^\s*(requireUser|requireOwner|requireTenant)\s*,/;
+const DB_CALL = /db\.from\('([^']+)'\)\.(select|insert|update|delete)\(/;
 const GUARD_KINDS: Record<string, GuardKind> = {
   requireUser: 'authn',
   requireOwner: 'ownership',
@@ -32,6 +33,7 @@ function detectExpress(repo: RepositoryView): boolean {
 export function extractExpress(repo: RepositoryView): Graph {
   const nodes: GraphNode[] = [];
   const guards = new Map<string, GraphNode>();
+  const edges = new Map<string, GraphEdge>();
   for (const file of repo.list('**')) {
     if (!file.endsWith('.js')) continue;
     let content: string;
@@ -40,36 +42,52 @@ export function extractExpress(repo: RepositoryView): Graph {
     } catch {
       continue;
     }
+    let entry: string | null = null;
     splitLines(content).forEach((line, index) => {
       const match = ROUTE.exec(line);
-      if (match === null) return;
-      const method = (match[1] as string).toUpperCase();
-      const path = match[2] as string;
+      if (match !== null) {
+        const method = (match[1] as string).toUpperCase();
+        const path = match[2] as string;
+        entry = entryId(method, path);
+        nodes.push({
+          id: entry,
+          kind: 'entry',
+          untrusted: true,
+          location: { file, startLine: index + 1, endLine: index + 1 },
+        });
+        const guard = GUARD_ARG.exec(line.slice(match[0].length));
+        const symbol = guard?.[1];
+        if (symbol !== undefined) {
+          const id = guardId(file, symbol);
+          if (!guards.has(id)) {
+            guards.set(id, {
+              id,
+              kind: 'guard',
+              guardKind: GUARD_KINDS[symbol] as GuardKind,
+              guardPlacement: 'handler',
+              location: { file, startLine: index + 1, endLine: index + 1 },
+            });
+          }
+        }
+        return;
+      }
+      const call = DB_CALL.exec(line);
+      if (call === null || entry === null) return;
+      const operation = call[2] as 'select' | 'insert' | 'update' | 'delete';
+      const sinkNodeId = sinkId(file, index + 1);
       nodes.push({
-        id: entryId(method, path),
-        kind: 'entry',
-        untrusted: true,
+        id: sinkNodeId,
+        kind: 'sink',
+        sinkKind: (operation === 'select' ? 'read' : operation === 'delete' ? 'delete' : 'write') as SinkKind,
+        operation,
+        taintedIdentifier: line.includes('req.params.id'),
         location: { file, startLine: index + 1, endLine: index + 1 },
       });
-      const guard = GUARD_ARG.exec(line.slice(match[0].length));
-      const symbol = guard?.[1];
-      if (symbol !== undefined) {
-        const id = guardId(file, symbol);
-        if (!guards.has(id)) {
-          guards.set(id, {
-            id,
-            kind: 'guard',
-            guardKind: GUARD_KINDS[symbol] as GuardKind,
-            guardPlacement: 'handler',
-            location: { file, startLine: index + 1, endLine: index + 1 },
-          });
-        }
-      }
+      edges.set(`${entry}\u0000flows-to\u0000${sinkNodeId}`, { from: entry, to: sinkNodeId, kind: 'flows-to' });
     });
   }
   const nodeMap = new Map<string, GraphNode>();
   for (const node of [...nodes, ...guards.values()]) nodeMap.set(node.id, node);
-  const edges = new Map<string, GraphEdge>();
   const files = new Set(repo.list('**'));
   addTableAssets(repo, files, nodeMap);
   addPolicies(repo, files, nodeMap, edges);

@@ -4,7 +4,7 @@
 
 import { Prng } from '../core/prng.js';
 import { compareCodeUnits } from '../core/text.js';
-import { entryId, guardId } from '../graph/ids.js';
+import { entryId, guardId, sinkId } from '../graph/ids.js';
 
 export const EXPRESS_APP_VERSION = 'sneaky-pete.express-app.v1';
 export const EXPRESS_SEEDS = { from: 1, to: 20 } as const;
@@ -45,6 +45,16 @@ export interface ExpressTable {
   hasUserColumn: boolean;
 }
 
+export interface ExpressSink {
+  id: string;
+  table: string;
+  operation: 'select' | 'insert' | 'update' | 'delete';
+  sinkKind: 'read' | 'write' | 'delete';
+  taintedIdentifier: boolean;
+  file: string;
+  line: number;
+}
+
 export interface ExpressAppManifest {
   version: typeof EXPRESS_APP_VERSION;
   seed: number;
@@ -52,6 +62,7 @@ export interface ExpressAppManifest {
   guards: ExpressGuard[];
   dataPolicies: ExpressDataPolicy[];
   tables: ExpressTable[];
+  sinks: ExpressSink[];
 }
 
 export interface ExpressApp {
@@ -120,6 +131,7 @@ export function generateExpressApp(seed: number): ExpressApp {
   const lines = ["'use strict';", `const express = ${req}('express');`, 'const app = express();', ''];
   const routeCount = 2 + prng.int(3);
   const routes: ExpressRoute[] = [];
+  const sinks: ExpressSink[] = [];
   const guards: ExpressGuard[] = [];
   const seenGuards = new Set<string>();
   const used = new Set<string>();
@@ -151,7 +163,25 @@ export function generateExpressApp(seed: number): ExpressApp {
         guards.push({ id: guardNodeId, kind: guard.kind, placement: 'handler', file: GUARD_FILE, symbol: guard.symbol });
       }
     }
-    lines.push('  res.json({ ok: true });');
+    const operation = method === 'get' ? 'select' : method === 'post' ? 'insert' : method === 'delete' ? 'delete' : 'update';
+    const sinkKind = operation === 'select' ? 'read' : operation === 'delete' ? 'delete' : 'write';
+    const tainted = path.includes(':id') && operation !== 'insert';
+    let access: string;
+    if (operation === 'select') access = tainted ? `.select('*').eq('id', req.params.id);` : `.select('*');`;
+    else if (operation === 'insert') access = `.insert(req.body);`;
+    else if (operation === 'delete') access = tainted ? `.delete().eq('id', req.params.id);` : `.delete();`;
+    else access = tainted ? `.update(req.body).eq('id', req.params.id);` : `.update(req.body);`;
+    lines.push(`  const result = await db.from('${resource}')${access}`);
+    sinks.push({
+      id: sinkId(EXPRESS_APP_FILE, lines.length),
+      table: resource,
+      operation,
+      sinkKind,
+      taintedIdentifier: tainted,
+      file: EXPRESS_APP_FILE,
+      line: lines.length,
+    });
+    lines.push('  res.json(result);');
     lines.push('});');
     lines.push('');
     routes.push({ id, method: method.toUpperCase(), path, file: EXPRESS_APP_FILE, line });
@@ -160,6 +190,7 @@ export function generateExpressApp(seed: number): ExpressApp {
   lines.push('');
   routes.sort((a, b) => compareCodeUnits(a.id, b.id));
   guards.sort((a, b) => compareCodeUnits(a.id, b.id));
+  sinks.sort((a, b) => compareCodeUnits(a.id, b.id));
   const files = new Map<string, string>([
     ['package.json', `${JSON.stringify({ name: `express-app-${String(seed)}`, private: true, dependencies: { express: '^5.0.0' } }, null, 2)}\n`],
     [EXPRESS_APP_FILE, `${lines.join('\n')}\n`],
@@ -168,6 +199,6 @@ export function generateExpressApp(seed: number): ExpressApp {
   ]);
   return {
     files,
-    manifest: { version: EXPRESS_APP_VERSION, seed, routes, guards, dataPolicies: DATA_POLICIES, tables: TABLES },
+    manifest: { version: EXPRESS_APP_VERSION, seed, routes, guards, dataPolicies: DATA_POLICIES, tables: TABLES, sinks },
   };
 }
