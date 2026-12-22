@@ -8,11 +8,13 @@ import { join } from 'node:path';
 import { performance } from 'node:perf_hooks';
 import { describe, it } from 'node:test';
 import { deflateSync } from 'node:zlib';
+import { findKeyExposures } from '../src/checks/key-usage.js';
 import { PATTERNS } from '../src/checks/sp41.js';
 import { checkCompliance } from '../src/compliance/rules.js';
 import { isIgnored, parseIgnoreFile } from '../src/core/ignore.js';
 import { validateSchema, type SchemaNode } from '../src/gate/schema.js';
 import { DirectoryRepositoryView } from '../src/repo/directory-view.js';
+import { MemoryRepositoryView } from '../src/repo/memory-view.js';
 import { gitCommonDirectoryOf, gitDirectoryOf } from '../src/repo/git.js';
 import { GitObjectError, GitObjectStore, MAX_GIT_OBJECT_BYTES } from '../src/repo/git-objects.js';
 import { NO_FILES_CHECKED_REASON } from '../src/report/scan.js';
@@ -117,5 +119,35 @@ describe('the Milestone 3 review: a clean report must not claim tests that read 
       validateSchema(schema, { name: 'x', constructor: 'x' }).some((problem) => problem.includes('unknown field constructor')),
     );
     assert.deepEqual(validateSchema(schema, { name: 'x' }), []);
+  });
+});
+
+describe('review D12: SP-08 reads real key usage rather than extensions and comments', () => {
+  it('reads .env.local files', () => {
+    const view = new MemoryRepositoryView(new Map([
+      ['.env.local', 'NEXT_PUBLIC_SERVICE_ROLE_KEY=not-a-real-secret\n'],
+    ]));
+    assert.deepEqual(findKeyExposures(view).map((exposure) => [exposure.file, exposure.detail]), [
+      ['.env.local', 'NEXT_PUBLIC_SERVICE_ROLE_KEY'],
+    ]);
+  });
+
+  it('resolves a client import with a .js extension', () => {
+    const view = new MemoryRepositoryView(new Map([
+      ['src/client.ts', "'use client';\nimport { value } from './secret.js';\nconsole.log(value);\n"],
+      ['src/secret.js', "export const value = 'SUPABASE_SERVICE_ROLE_KEY';\n"],
+    ]));
+    assert.ok(
+      findKeyExposures(view).some(
+        (exposure) => exposure.file === 'src/secret.js' && exposure.detector === 'privileged-key-reachable-from-client',
+      ),
+    );
+  });
+
+  it('does not treat a key name in a comment as an exposure', () => {
+    const view = new MemoryRepositoryView(new Map([
+      ['src/public.ts', '// NEXT_PUBLIC_SERVICE_ROLE_KEY=not-a-real-secret\nexport const value = 1;\n'],
+    ]));
+    assert.deepEqual(findKeyExposures(view), []);
   });
 });

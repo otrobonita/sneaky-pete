@@ -2,7 +2,7 @@
 // that is exposed under a public environment prefix. It reads through RepositoryView only.
 
 import type { RepositoryView } from '../core/types.js';
-import { compareCodeUnits } from '../core/text.js';
+import { commentStyleOf, compareCodeUnits, splitLines, stripComment } from '../core/text.js';
 
 export interface KeyExposure {
   detector: 'privileged-key-reachable-from-client' | 'privileged-key-public-env';
@@ -24,6 +24,13 @@ function isCode(file: string): boolean {
   return /\.(?:ts|tsx|js|jsx|mjs|cjs)$/.test(file);
 }
 
+const SOURCE_EXTENSIONS = ['.ts', '.tsx', '.js', '.jsx', '.mjs', '.cjs'];
+
+function codeOnly(file: string, source: string): string {
+  const style = commentStyleOf(file);
+  return splitLines(source).map((line) => stripComment(line, style)).join('\n');
+}
+
 function isClient(source: string): boolean {
   return /^\s*['"]use client['"]/m.test(source.split('\n').slice(0, 5).join('\n'));
 }
@@ -42,7 +49,7 @@ function resolve(files: ReadonlySet<string>, fromFile: string, specifier: string
   if (specifier.startsWith('@/')) {
     const rest = specifier.slice(2).replace(/\.(?:js|tsx?)$/, '');
     for (const prefix of ['src/', '']) {
-      for (const extension of ['.ts', '.tsx']) {
+      for (const extension of SOURCE_EXTENSIONS) {
         const candidate = `${prefix}${rest}${extension}`;
         if (files.has(candidate)) return candidate;
       }
@@ -59,8 +66,13 @@ function resolve(files: ReadonlySet<string>, fromFile: string, specifier: string
       parts.pop();
     } else parts.push(part);
   }
-  const base = parts.join('/').replace(/\.(?:js|tsx?)$/, '');
-  for (const candidate of [`${base}.ts`, `${base}.tsx`, `${base}/index.ts`]) {
+  const base = parts.join('/').replace(/\.(?:[mc]?js|jsx|tsx?)$/, '');
+  for (const extension of SOURCE_EXTENSIONS) {
+    const candidate = `${base}${extension}`;
+    if (files.has(candidate)) return candidate;
+  }
+  for (const extension of SOURCE_EXTENSIONS) {
+    const candidate = `${base}/index${extension}`;
     if (files.has(candidate)) return candidate;
   }
   return null;
@@ -81,8 +93,9 @@ export function findKeyExposures(view: RepositoryView): KeyExposure[] {
   };
 
   for (const file of ordered) {
-    if (!isCode(file) && !/\.(?:json|toml|yml|yaml|env|config\.js|config\.ts)$/.test(file)) continue;
-    const source = view.read(file);
+    const envFile = /(?:^|\/)\.env(?:\.[^/]+)?$/.test(file);
+    if (!isCode(file) && !envFile && !/\.(?:json|toml|yml|yaml|config\.js|config\.ts)$/.test(file)) continue;
+    const source = codeOnly(file, view.read(file));
     for (const match of source.matchAll(PUBLIC_ENV)) {
       add({
         detector: 'privileged-key-public-env',
@@ -94,7 +107,7 @@ export function findKeyExposures(view: RepositoryView): KeyExposure[] {
   }
 
   const sources = new Map<string, string>();
-  for (const file of ordered) if (isCode(file)) sources.set(file, view.read(file));
+  for (const file of ordered) if (isCode(file)) sources.set(file, codeOnly(file, view.read(file)));
   const clientFiles = [...sources.keys()].filter((file) => isClient(sources.get(file) ?? '')).sort(compareCodeUnits);
   const reachable = new Set<string>();
   const queue = [...clientFiles];
