@@ -303,7 +303,7 @@ extjsSupabase today; the four new adapters will be registered there. 	ests/graph
 
 - Milestone 4 is closed: steps 4.1 to 4.7 are `checked`, and `SP-ACC-015`, `SP-ACC-016` and `SP-ACC-017` are `checked`. Of the 23 bars, 13 are `checked`, 4 `not run` and 6 `not built`.
 - The review findings outside the four withdrawn bars (B1 to B5, C, D2 to D12 and E) remain open and are recorded as such; the close does not claim they were fixed.
-- `npm run verify` passes with 519 tests in 37 test files. No tag or release was made.
+- `npm run verify` passes with 520 tests in 37 test files. No tag or release was made.
 
 **Milestone 2/3 evidence, SP-ACC-014 (2026-12-22):**
 
@@ -382,6 +382,10 @@ extjsSupabase today; the four new adapters will be registered there. 	ests/graph
 
 - `src/checks/key-usage.ts` now scans `.env.local` files, resolves `.js`/`.jsx`/`.mjs`/`.cjs` imports and index files as well as TypeScript, and strips comments before scanning for public environment prefixes or privileged key references. `tests/review-fixes.test.ts` adds `.env.local`, a `.js` import and a comment-only case.
 - The content manifest check digest for key-usage.ts is refreshed.
+
+**Review finding D7, quoted policy names and missing TO (2026-12-22):**
+
+- `addPolicies` in `src/graph/nextjs-supabase.ts` now matches quoted policy names and treats a policy with no TO clause as applying to `public`, as PostgreSQL does. `tests/review-fixes.test.ts` covers both.
 
 ## Next Up
 

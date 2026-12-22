@@ -12,6 +12,7 @@ import { findKeyExposures } from '../src/checks/key-usage.js';
 import { PATTERNS } from '../src/checks/sp41.js';
 import { checkCompliance } from '../src/compliance/rules.js';
 import { isIgnored, parseIgnoreFile } from '../src/core/ignore.js';
+import { addPolicies } from '../src/graph/nextjs-supabase.js';
 import { validateSchema, type SchemaNode } from '../src/gate/schema.js';
 import { DirectoryRepositoryView } from '../src/repo/directory-view.js';
 import { MemoryRepositoryView } from '../src/repo/memory-view.js';
@@ -149,5 +150,26 @@ describe('review D12: SP-08 reads real key usage rather than extensions and comm
       ['src/public.ts', '// NEXT_PUBLIC_SERVICE_ROLE_KEY=not-a-real-secret\nexport const value = 1;\n'],
     ]));
     assert.deepEqual(findKeyExposures(view), []);
+  });
+});
+
+describe('review D7: quoted policy names and a policy with no TO clause', () => {
+  it('reads both policies and treats a missing TO as the public role', () => {
+    const file = 'supabase/migrations/0001.sql';
+    const sql = [
+      'create policy "Read everything" on public.orders for select to authenticated using (true);',
+      'create policy no_role on public.orders for select using (true);',
+    ].join('\n');
+    const view = new MemoryRepositoryView(new Map([[file, sql]]));
+    const nodes = new Map();
+    const edges = new Map();
+    addPolicies(view, new Set([file]), nodes, edges);
+    const policies = [...nodes.values()];
+    assert.equal(policies.length, 2);
+    const quoted = policies.find((node) => node.id.endsWith('#Read everything'));
+    const noRole = policies.find((node) => node.id.endsWith('#no_role'));
+    assert.ok(quoted !== undefined && noRole !== undefined);
+    assert.deepEqual(quoted.policy?.roles, ['authenticated']);
+    assert.deepEqual(noRole.policy?.roles, ['public']);
   });
 });
