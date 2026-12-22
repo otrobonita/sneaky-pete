@@ -13,7 +13,7 @@
     },
     {
       "file": "src/checks/key-usage.ts",
-      "digest": "8223aafefede9fef35a9d94f1e59ca334c0f9fe4ee989bf12ceb31ad6fd74787"
+      "digest": "1bec961ad4b6a1d9a2f2ca23cd6946271bcc006fe01b4dd1f6d243cc511a615f"
     },
     {
       "file": "src/checks/registry.ts",
