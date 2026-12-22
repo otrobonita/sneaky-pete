@@ -228,7 +228,7 @@ export function renderPlain(report: RunReport, catalog: Catalog): string {
   line(
     `Snapshots:      ${run.content.snapshots.length === 0 ? 'none' : run.content.snapshots.map((snapshot) => `${snapshot.name} (cut-off ${snapshot.cutoff}, ${String(snapshot.ageDays)} of ${String(snapshot.maxAgeDays)} days)`).join(', ')}`,
   );
-  line(`Signature:      ${report.signature ?? 'none (signing is not built yet)'}`);
+  line(`Signature:      ${report.signature ?? 'none (unsigned report)'}`);
   line();
   line('To verify: run the scan again on the same commit with the same seed and the same time.');
   line('The JSON report is then identical, byte for byte. The report holds its whole evidence chain:');
