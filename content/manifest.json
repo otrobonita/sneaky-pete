@@ -1,0 +1,231 @@
+{
+  "version": "sneaky-pete.content.v1",
+  "catalogVersion": "2026-12-19",
+  "catalogDigest": "6afff81a0795977a694c744629f5a17da9c2bef55ebbedd1cd3a7187542c8274",
+  "checks": [
+    {
+      "file": "src/checks/check.ts",
+      "digest": "045b59c97e83448a0d5b669b0883192734c08bbadb2d812866a2cae5cabce293"
+    },
+    {
+      "file": "src/checks/graph-support.ts",
+      "digest": "db38941a8909bea3a111634d0291b07de54c41572313e1254dad34533538981b"
+    },
+    {
+      "file": "src/checks/key-usage.ts",
+      "digest": "8223aafefede9fef35a9d94f1e59ca334c0f9fe4ee989bf12ceb31ad6fd74787"
+    },
+    {
+      "file": "src/checks/registry.ts",
+      "digest": "9960b93b510028f070c8d3c9a32cc86f4dc230f0adc6b397863ebe536f791556"
+    },
+    {
+      "file": "src/checks/sp01.ts",
+      "digest": "7018556b06b0b0651ab6d397bb5c49e1f0413680721cef529c5ec5d619c30f8c"
+    },
+    {
+      "file": "src/checks/sp02.ts",
+      "digest": "19aecbb1d4da6dd6a7f88defec6af7c62cb0efa0da825d2499a8ce28207825df"
+    },
+    {
+      "file": "src/checks/sp03.ts",
+      "digest": "0faa18954bac1acbd8e52fb6a6f7aa2388d9a8e5565591b0fb073871ae2037df"
+    },
+    {
+      "file": "src/checks/sp04.ts",
+      "digest": "050f274f553b77406ecb1b48793dfe41dc32fed875f230d77923eea11ac87bca"
+    },
+    {
+      "file": "src/checks/sp05.ts",
+      "digest": "d2b94dc110ad14c05ccdaae9e44f3df9c0f4527198ed517e02e6270121988426"
+    },
+    {
+      "file": "src/checks/sp06.ts",
+      "digest": "5d429480bfc85d98f1b5afc6cdd337f0beca22843a05cd919eab8a14cbe5e9a8"
+    },
+    {
+      "file": "src/checks/sp07.ts",
+      "digest": "b66c2c9c274cf068d00b4e865088729080b45f9e5eda8a7cf32096a8eda7c690"
+    },
+    {
+      "file": "src/checks/sp08.ts",
+      "digest": "460590771a1c30d45fc67ca57db7b58cdfde28fc9af822cc4108bb5bd7cb18e2"
+    },
+    {
+      "file": "src/checks/sp09.ts",
+      "digest": "68de58487ebb84ed3f27b12ef1834af0f17652e56cd1cea3a86626cd6b744073"
+    },
+    {
+      "file": "src/checks/sp10.ts",
+      "digest": "45e9f3e5a7d1c11fad183cda00e8b64562c57423e152e976dc04be212964126a"
+    },
+    {
+      "file": "src/checks/sp11.ts",
+      "digest": "c0aa508d622624632d7c2b6258d45bba8015fa8cc0c76eb133e2a6cb2142df83"
+    },
+    {
+      "file": "src/checks/sp12.ts",
+      "digest": "6c15088950370b4fd020c822c862af98a0a53f5a1a2991af75667ddb161ca841"
+    },
+    {
+      "file": "src/checks/sp13.ts",
+      "digest": "3d6e15d61d28373689c3399e477613c3e69f08c1453b89895de85afa8d55b240"
+    },
+    {
+      "file": "src/checks/sp14.ts",
+      "digest": "83f420e405d424b7f450019516e83e9f27ae6d2045ed537901ae4e1f1ac933a8"
+    },
+    {
+      "file": "src/checks/sp15.ts",
+      "digest": "827bf1969cef62836f964cacb1ab01e5cce74928ef0cae7e4cb4d43ae5ca5ab7"
+    },
+    {
+      "file": "src/checks/sp16.ts",
+      "digest": "d56e70d55af3b1712f14c9a2b08758defefcddb2db3eeaa8420ae8eea0c3c121"
+    },
+    {
+      "file": "src/checks/sp17.ts",
+      "digest": "681280d301bed4b92674c548a13ef9efa6528f55ce97753912ed25ac66e58346"
+    },
+    {
+      "file": "src/checks/sp18.ts",
+      "digest": "ebf8b8140ac0b7500ae2f16ed8d799f9a17c9c9a804b96e1d38ff698c6f73e0f"
+    },
+    {
+      "file": "src/checks/sp19.ts",
+      "digest": "c5cd3246000e7b792c449212d67fe9f9814d9f325b085db521b854a393028f0a"
+    },
+    {
+      "file": "src/checks/sp20.ts",
+      "digest": "a5d05b499bcaa368680d933292d63dbe43645a0935baf7d1651a705e439e0708"
+    },
+    {
+      "file": "src/checks/sp21.ts",
+      "digest": "0d95fe8b2aa788e8483e0baec00914c69326e93a9635457f3e1a5b33cb10255c"
+    },
+    {
+      "file": "src/checks/sp22.ts",
+      "digest": "292efe09789b4f25b7e937f656f1b41f0b24e87c230e6d82683239abfa3f7c1a"
+    },
+    {
+      "file": "src/checks/sp23.ts",
+      "digest": "e9feb321a316edc80f1d47100890cd8f5deab6be1bf5e7e39f843cbb0d943f94"
+    },
+    {
+      "file": "src/checks/sp24.ts",
+      "digest": "6d6d66919e4c62584c4f31c657ba5209208b2eb5536f0fc25e253b62bf9ea992"
+    },
+    {
+      "file": "src/checks/sp25.ts",
+      "digest": "035d7ff6a9b4ee1175d6d195d49e910a0b7ac08998c62970d4a387abf10aff96"
+    },
+    {
+      "file": "src/checks/sp26.ts",
+      "digest": "54898943404a5376af30d84ccebf9958038e6afbbe13667f829137333145c6c4"
+    },
+    {
+      "file": "src/checks/sp27.ts",
+      "digest": "1fbd3784cfc0916d1f77a9d155c3077a1a9286191b6d5b3677a2088c3d0361c8"
+    },
+    {
+      "file": "src/checks/sp28.ts",
+      "digest": "0fb6bf4d1cd4a01c2f66aeb65754fbc89967ffa0ea5f576efcc0613a72fdad9d"
+    },
+    {
+      "file": "src/checks/sp29.ts",
+      "digest": "8578c1e23642aaed1198d5504dd01230a127ebdebdcb7cc0e218e22717b26014"
+    },
+    {
+      "file": "src/checks/sp30.ts",
+      "digest": "721fa7c1757453a8fd3741bc3994e08cfe993ada2f3357b2dc4d183a962658ca"
+    },
+    {
+      "file": "src/checks/sp31.ts",
+      "digest": "4c345175ed7b73816917c66c7e3649556b95f5e904c78609c5c18c4e34225cdf"
+    },
+    {
+      "file": "src/checks/sp32.ts",
+      "digest": "af12652136fe14459ed14b1aa1cf2193a923eda94e5a5ea963b0d9a2043a10e8"
+    },
+    {
+      "file": "src/checks/sp33.ts",
+      "digest": "abeda4c74da969ec938fd2f713bee5d819e223b15f9d2bded953978fb7e202b2"
+    },
+    {
+      "file": "src/checks/sp34.ts",
+      "digest": "e2de38d6300c946440dea0a58349bb3baed4446bccf798d10f9f86c51f1538fd"
+    },
+    {
+      "file": "src/checks/sp36.ts",
+      "digest": "67c3b604fb2fa252606a24a8d22f590df07e9a62650964a06f15647524d7696b"
+    },
+    {
+      "file": "src/checks/sp37.ts",
+      "digest": "db9128114d0b82228da7aa50020d200f77e4b6e647f5060f5edebc37c4bd8097"
+    },
+    {
+      "file": "src/checks/sp38.ts",
+      "digest": "f4c1b3618b408136787e3970fbf56d1fb070289632a386ed2c64454711cb33b5"
+    },
+    {
+      "file": "src/checks/sp39.ts",
+      "digest": "97b02bf6a15c1a18dd55506de7dead609074f7aa1ad3c13614805bb4fee698de"
+    },
+    {
+      "file": "src/checks/sp40.ts",
+      "digest": "d6cbd3674e70f03e240b1585d025ea8ffd3bc1d869947e8a685ddd8cde24ed57"
+    },
+    {
+      "file": "src/checks/sp41.ts",
+      "digest": "2cd85f16c6253f2183f71be280781c915bb6620ef713217cce0df135977397c9"
+    },
+    {
+      "file": "src/checks/sp42.ts",
+      "digest": "6a3a5dfd1668538bb6f31c96ee32f0505c3d7599a87151400eca3d884f80ebc6"
+    },
+    {
+      "file": "src/checks/sp43.ts",
+      "digest": "0b012caa3686867c85d83ad2374d4bd8fded0af8ca973ccd6299af66d5e04475"
+    },
+    {
+      "file": "src/checks/sp44.ts",
+      "digest": "33b61f705c8a28b07341bfbb6aa112f5dadb733fea334ae443fd4f828ddc33a6"
+    },
+    {
+      "file": "src/checks/sp45.ts",
+      "digest": "ee82badca65d029efff8ebaa53ec7fd4d423246893185219884d191f3b3ba3f2"
+    },
+    {
+      "file": "src/checks/sp46.ts",
+      "digest": "000561d6d73d7b4356658f96b8c0025b6564dd4256909c229dcea126814ceff0"
+    },
+    {
+      "file": "src/checks/sp47.ts",
+      "digest": "c48a0a290bb6cabf65c74fb3912ab3094f1f5c55faec1596d686bb63be22605e"
+    },
+    {
+      "file": "src/checks/sp48.ts",
+      "digest": "4be2e0e3cce93d36de140d2fbf3c08250b2fa528574400b97d1263be3efd0c48"
+    },
+    {
+      "file": "src/checks/sp49.ts",
+      "digest": "64766573d5c50db9ec7f563495cfc8c71eb2bc21899511ffeaf894d93d58af8d"
+    },
+    {
+      "file": "src/checks/sp50.ts",
+      "digest": "39ef190c6275a385d1c000f9669124c7dbc2440c2f2c27ccd6bce4d7dff20612"
+    },
+    {
+      "file": "src/checks/storage-rules.ts",
+      "digest": "1b8a24a46c9a369662f0f3d8cf4eacece8351f0fa4dff3b3dbe0866031a280a6"
+    }
+  ],
+  "snapshots": [
+    {
+      "name": "vulnerability",
+      "cutoff": "2026-12-21",
+      "maxAgeDays": 7
+    }
+  ],
+  "expires": "2027-06-30"
+}
