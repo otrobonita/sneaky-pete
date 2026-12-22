@@ -462,7 +462,13 @@ function reportVerify(io: CliIo, flags: Flags, rest: readonly string[]): number 
 // ---- entry point ----
 
 function dispatch(argv: readonly string[], io: CliIo): number {
-  const parsed = parseArgs({ args: [...argv], options: OPTIONS, allowPositionals: true, strict: true });
+  const parsed = parseArgs({ args: [...argv], options: OPTIONS, allowPositionals: true, strict: true, tokens: true });
+  const seenFlags = new Set<string>();
+  for (const token of parsed.tokens) {
+    if (token.kind !== 'option' || token.name === 'lane') continue;
+    if (seenFlags.has(token.name)) throw new UsageError(`--${token.name} was given more than once.`);
+    seenFlags.add(token.name);
+  }
   const flags: Flags = parsed.values;
   const positionals = parsed.positionals;
   if (flags.help === true) {

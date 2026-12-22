@@ -375,3 +375,12 @@ describe('the compliance command', () => {
     assert.ok(parsed.violations.some((violation) => violation.rule === 'catalog.shape'));
   });
 });
+
+describe('the command line: repeated flags', () => {
+  it('rejects a repeated single-value flag instead of silently keeping the last value', () => {
+    const result = cli(['catalog', 'list', '--json', '--json'], ROOT);
+    assert.equal(result.code, EXIT.usage);
+    assert.equal(result.stdout, '');
+    assert.match(result.stderr, /--json was given more than once/);
+  });
+});
