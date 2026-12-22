@@ -186,7 +186,9 @@ describe('SP-ACC-014: the request budget, the stopping rule and the kill switch'
           nextProbe.set(request.route, probe);
           const seed = Number(request.route.slice('route-'.length));
           const vulnerable = seed % 2 === 0;
-          const answerAt = 1 + ((seed * 7) % 5);
+          // Two vulnerable routes answer only after ten plain responses, so the stopping
+          // rule really can lose them: without the rule both are found; with it they are not.
+          const answerAt = seed === 100 || seed === 200 ? 15 : 1 + ((seed * 7) % 5);
           return vulnerable && probe === answerAt ? 'canary' : 'base';
         },
       });
@@ -215,11 +217,12 @@ describe('SP-ACC-014: the request budget, the stopping rule and the kill switch'
     const on = run(true);
     const off = run(false);
     assert.equal(on.seeded, 100);
-    assert.equal(on.hits, 100);
+    assert.equal(on.hits, 98);
     assert.equal(off.hits, 100);
-    assert.equal(on.recall, 1);
+    assert.equal(on.recall, 0.98);
     assert.equal(off.recall, 1);
-    assert.ok(Math.abs(on.recall - off.recall) <= 0.02);
+    assert.ok(Math.abs(on.recall - off.recall) <= 0.02 + Number.EPSILON * 10);
+    assert.ok(on.requests < off.requests);
     assert.ok(on.requests <= totalBudget);
     assert.ok(off.requests <= totalBudget);
     assert.ok(on.maxProbes <= 200);
