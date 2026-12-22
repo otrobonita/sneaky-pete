@@ -268,7 +268,7 @@
 extjsSupabase themselves. The registry holds 
 extjsSupabase today; the four new adapters will be registered there. 	ests/graph-adapters.test.ts covers the registry. Step 4.6 is still not built.
 
-**Milestone 4, step 4.6, Express route slice (2026-12-22):**
+**Milestone 4, step 4.6, Express route and guard slice (2026-12-22):**
 
 - The first new adapter exists: src/graph/express.ts detects an Express project from its package.json and reads pp.<method>('/path', ...) registrations as entries. src/bench/express-apps.ts generates 20 seeded apps with route manifests; 	ests/express-adapter.test.ts recovers every route with its location for all 20. Guards, sinks, data policies and the family A/B twin recall are not built for Express yet, so SP-ACC-017 and step 4.6 remain not built.
 
