@@ -1,7 +1,7 @@
 // SP-47: untrusted content drives a tool that has side effects, with no approval step
 // (specification, section 3).
 
-import { splitLines } from '../core/text.js';
+import { codeBlockAround, readCodeLines } from './check.js';
 import type { RepositoryView } from '../core/types.js';
 import {
   type CheckOutcome,
@@ -25,10 +25,10 @@ function run(view: RepositoryView): CheckOutcome {
   );
   const detections: Detection[] = [];
   for (const { file, content } of selection.files) {
-    const lines = splitLines(content);
-    if (lines.some((line) => APPROVAL.test(line))) continue;
+    const lines = readCodeLines(file, content);
     lines.forEach((line, index) => {
       if (!TOOL_CALL.test(line)) return;
+      if (codeBlockAround(lines, index).some((candidate) => APPROVAL.test(candidate))) return;
       detections.push({
         detector: DETECTOR,
         file,

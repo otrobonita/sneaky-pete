@@ -1,4 +1,4 @@
-// The compliance check of section 11, on this repository and on changed copies of it.
+// The compliance check of section 11, on this repository and on changed copies of it (SP-ACC-002).
 //
 // The check reads this file too. Everything it must refuse (a package import, a real-looking
 // hostname, a key without the fixture marker) is therefore put together at run time, so that
@@ -657,6 +657,21 @@ const CASES: readonly Case[] = [
     file: 'VERIFICATION.md',
     says: 'SP-ACC-003 is "checked", and its command does not exist: `npm run verify-all`',
     files: () => changed({ 'VERIFICATION.md': bar('`npm run verify-all`', '`checked`') }),
+  },
+  {
+    name: 'a bar is "checked" by a script that works but no test names the bar',
+    rule: 'documents.statuses',
+    file: 'VERIFICATION.md',
+    says: 'SP-ACC-003 is "checked", but no test names it: `npm run verify`',
+    files: () => {
+      const copy = new Map(REPOSITORY);
+      for (const [file, content] of copy) {
+        if (file.startsWith('tests/') && file.endsWith('.ts')) {
+          copy.set(file, content.replaceAll('SP-ACC-003', 'SP-ACC-XXX'));
+        }
+      }
+      return copy;
+    },
   },
   {
     name: 'a bar is "checked" by a command that is still planned',

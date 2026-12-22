@@ -3,9 +3,12 @@
 
 import {
   baseName,
+  commentStyleOf,
   extensionOf,
   isDocumentation,
   isMarkedSynthetic,
+  splitLines,
+  stripComment,
 } from '../core/text.js';
 import type { CatalogId, RepositoryView } from '../core/types.js';
 
@@ -94,6 +97,46 @@ export function selectFiles(
     selection.files.push({ file, content });
   }
   return selection;
+}
+
+/** The lines of a source file with its comments removed, as line checks must read them. */
+export function readCodeLines(file: string, content: string): string[] {
+  const style = commentStyleOf(file);
+  return splitLines(content).map((line) => stripComment(line, style));
+}
+
+/** The brace block that encloses a line, or a short window for top-level code. */
+export function codeBlockAround(lines: readonly string[], index: number): readonly string[] {
+  let depth = 0;
+  let start = -1;
+  outer: for (let j = index; j >= 0; j -= 1) {
+    const code = lines[j] ?? '';
+    for (let i = code.length - 1; i >= 0; i -= 1) {
+      const ch = code.charAt(i);
+      if (ch === '}') depth += 1;
+      else if (ch === '{') {
+        if (depth === 0) {
+          start = j;
+          break outer;
+        }
+        depth -= 1;
+      }
+    }
+  }
+  if (start < 0) return [lines[index] ?? ''];
+  depth = 0;
+  for (let j = start; j < lines.length; j += 1) {
+    const code = lines[j] ?? '';
+    for (let i = 0; i < code.length; i += 1) {
+      const ch = code.charAt(i);
+      if (ch === '{') depth += 1;
+      else if (ch === '}') {
+        depth -= 1;
+        if (depth === 0) return lines.slice(start, j + 1);
+      }
+    }
+  }
+  return lines.slice(start);
 }
 
 /** Hand-written files that are not prose. The agent-residue checks read these. */

@@ -1,6 +1,6 @@
 // SP-48: an MCP or tool endpoint without authentication (specification, section 3).
 
-import { splitLines } from '../core/text.js';
+import { codeBlockAround, readCodeLines } from './check.js';
 import type { RepositoryView } from '../core/types.js';
 import {
   type CheckOutcome,
@@ -24,10 +24,10 @@ function run(view: RepositoryView): CheckOutcome {
   );
   const detections: Detection[] = [];
   for (const { file, content } of selection.files) {
-    const lines = splitLines(content);
-    if (lines.some((line) => AUTH.test(line))) continue;
+    const lines = readCodeLines(file, content);
     lines.forEach((line, index) => {
       if (!TOOL_LIST.test(line)) return;
+      if (codeBlockAround(lines, index).some((candidate) => AUTH.test(candidate))) return;
       detections.push({
         detector: DETECTOR,
         file,

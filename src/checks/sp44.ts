@@ -1,6 +1,6 @@
 // SP-44: a guard whose every path returns allow (specification, section 3).
 
-import { splitLines } from '../core/text.js';
+import { readCodeLines } from './check.js';
 import type { RepositoryView } from '../core/types.js';
 import {
   type CheckOutcome,
@@ -24,7 +24,7 @@ function run(view: RepositoryView): CheckOutcome {
   );
   const detections: Detection[] = [];
   for (const { file, content } of selection.files) {
-    const lines = splitLines(content);
+    const lines = readCodeLines(file, content);
     for (let index = 1; index < lines.length; index += 1) {
       const line = lines[index] ?? '';
       const previous = lines[index - 1] ?? '';

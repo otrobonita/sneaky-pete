@@ -104,7 +104,14 @@ export function stripComment(line: string, style: CommentStyle): string {
   if (style === 'none') return line;
   if (style === 'slash') {
     const trimmed = line.trimStart();
-    if (trimmed.startsWith('*') || trimmed.startsWith('/*')) return '';
+    if (trimmed.startsWith('*')) return '';
+    if (trimmed.startsWith('/*')) {
+      const start = line.length - trimmed.length;
+      const end = line.indexOf('*/', start + 2);
+      if (end < 0) return '';
+      // A closed one-line block comment does not hide code after it.
+      return stripComment(line.slice(end + 2), style);
+    }
   }
   let quote = '';
   for (let i = 0; i < line.length; i++) {

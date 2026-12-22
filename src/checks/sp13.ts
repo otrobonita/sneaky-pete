@@ -1,7 +1,7 @@
 // SP-13: a reset token, verification token or public identifier comes from a timestamp or a
 // counter (specification, section 3).
 
-import { splitLines } from '../core/text.js';
+import { readCodeLines } from './check.js';
 import type { RepositoryView } from '../core/types.js';
 import {
   type CheckOutcome,
@@ -13,7 +13,7 @@ import {
 } from './check.js';
 
 const DETECTOR = 'predictable-reset-token';
-const PATTERNS: readonly RegExp[] = [
+export const PATTERNS: readonly RegExp[] = [
   /return\s+String\(\s*resetCounter\w*\s*\)\s*;/,
   /return\s+String\(\s*\w*Counter\w*\s*\)\s*;/,
 ];
@@ -27,7 +27,7 @@ function run(view: RepositoryView): CheckOutcome {
   );
   const detections: Detection[] = [];
   for (const { file, content } of selection.files) {
-    splitLines(content).forEach((line, index) => {
+    readCodeLines(file, content).forEach((line, index) => {
       if (!PATTERNS.some((pattern) => pattern.test(line))) return;
       detections.push({
         detector: DETECTOR,

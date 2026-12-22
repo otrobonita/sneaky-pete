@@ -137,7 +137,7 @@ export function scanLaneZero(input: ScanInput): RunReport {
       `Checking ${plural(records.length, 'file', 'files')} for ${check.looksFor} · lane 0 · read-only`,
     );
     const outcome = check.run(reader);
-    if (records.length === 0 && outcome.filesChecked === 0 && outcome.detections.length === 0) {
+    if (outcome.filesChecked === 0 && outcome.detections.length === 0 && outcome.skippedSynthetic.length === 0) {
       noFilesChecked.add(check.catalogId);
     }
     const checkEvent = ledger.nextIndex;

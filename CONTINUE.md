@@ -303,7 +303,7 @@ extjsSupabase today; the four new adapters will be registered there. 	ests/graph
 
 - Milestone 4 is closed: steps 4.1 to 4.7 are `checked`, and `SP-ACC-015`, `SP-ACC-016` and `SP-ACC-017` are `checked`. Of the 23 bars, 13 are `checked`, 4 `not run` and 6 `not built`.
 - The review findings outside the four withdrawn bars (B1 to B5, C, D2 to D12 and E) remain open and are recorded as such; the close does not claim they were fixed.
-- `npm run verify` passes with 541 tests in 37 test files. No tag or release was made.
+- `npm run verify` passes with 554 tests in 37 test files. No tag or release was made.
 
 **Milestone 2/3 evidence, SP-ACC-014 (2026-12-22):**
 
@@ -455,6 +455,66 @@ extjsSupabase today; the four new adapters will be registered there. 	ests/graph
 **Review findings E, unpaired-surrogate file name on Windows (2026-12-22):**
 
 - `DirectoryRepositoryView` catches ENOENT from a directory-entry path Node cannot resolve back from its decoded name (a Windows name with an unpaired surrogate) and counts it as `skipped.invalidNames` instead of stopping the scan. `scanLaneZero` writes `files.invalidNames` and the plain report says left out because the file name could not be decoded. `tests/repo.test.ts` creates a real such file through PowerShell and scans it on Windows.
+
+**Review finding D5, route.js and route groups (2026-12-22):**
+
+- `routePatternOf` now accepts route.js, route.jsx, route.mjs, route.cjs, route.ts and route.tsx, and removes Next.js route groups such as `(shop)` from the URL pattern. `tests/review-fixes.test.ts` puts app/(shop)/orders/route.js at entry:GET /orders. Still open from D5: arrow-function exports, return types with braces, and regex literals with quotes in handler bodies.
+
+**Review finding D5, remaining handler parsing (2026-12-22):**
+
+- `functionBlocks` now finds the function body after a return type containing object braces or generics and also reads `export const GET = async (...) => { ... }` arrow handlers (including single-parameter arrows). `findMatching` skips regex literals, so a quote inside `/["']/` does not end the scan. `tests/review-fixes.test.ts` adds the three regressions; D5 is complete with the route.js/route-group fix in #103.
+
+**Review finding D8, SP-16 typed and fallback assignments (2026-12-22):**
+
+- `findSecrets` now also reads typed quoted assignments (`apiKey: string = "..."`) and quoted fallbacks after `process.env.X ||` / `??`. `SECRET_PAIRS` gains `role key`, so SUPABASE_SERVICE_ROLE_KEY is secret-like. The SP-16 test covers all four. Manifest digest refreshed. Still open from D8: signed web tokens and connection strings with passwords.
+
+**Review finding D8, signed web tokens and connection strings (2026-12-22):**
+
+- Two provider formats are added: signed-web-token (three eyJ base64url segments) and connection-string-password (postgres/postgresql, mysql, mariadb, mongodb+srv, redis, amqp and variants with user:password@host). The existing provider-format loop now exercises both through fixtureKey. Template interpolation (${...}) is not a match. Manifest digest refreshed. D8 is complete.
+
+**Review finding D10, SP-41 evasions (2026-12-22):**
+
+- SP-41: the chmod argument pattern allows a nested call, compact `ssh/scp -oStrictHostKeyChecking=no` and `-oUserKnownHostsFile=/dev/null` are detected, stripComment keeps code after a closed one-line block comment, and run joins shell backslash continuations before scanning (reporting the first line). Tests cover each and D10 is complete. Manifest digest refreshed.
+
+**Review finding D11, SP-42 evasions (2026-12-22):**
+
+- A make recipe line with the ignore-error `-` prefix and a gate command is reported as forced to succeed without needing || true. A gate followed by `; true` (or `:`, `exit 0`, `echo`) is reported too. The skip-call pattern accepts `test.describe.skip` / nested group skips. Tests cover all three and the manifest digest is refreshed. Missing gate words are still to investigate.
+
+**Review finding D11, missing gate words (2026-12-22):**
+
+- GATE_WORDS now includes check, coverage, unit and biome, with test commands for each and a check-named pipeline command. "checks" stays out because ./run-checks.sh is deliberately not a gate by its name. The manifest digest is refreshed; D11 is complete.
+
+**Review finding D9, SP-26 file-wide allow-list (2026-12-22):**
+
+- SP-26 now strips comments and looks for the allow-list only in the enclosing brace block (or a short window at top level), not anywhere in the file. An unrelated allow-list variable or a comment no longer silences the tainted request. `tests/review-fixes.test.ts` adds both cases. The rest of D9 (comments in the other SP-11..SP-50 checks and exported/tested pattern lists) is still open.
+
+**Review finding D9, comments read as code in the SP-11..SP-50 checks (2026-12-22):**
+
+- `check.ts` gains `readCodeLines(file, content)`, which strips comments with the file style. Every line check from SP-11 to SP-50 now uses it (SP-26/41/42 already did). A commented-out jwt.decode is no longer reported; the regression is in tests/review-fixes.test.ts. All SP check manifest digests were refreshed. Still open from D9: the file-wide guard lists in some remaining checks and exporting/testing each pattern list.
+
+**Review finding D9, remaining file-wide allow-lists (2026-12-22):**
+
+- check.ts gains codeBlockAround(lines, index). SP-31, SP-32, SP-33, SP-47 and SP-48 now require their guard (rate limit, quota, bound, approval, auth) in the same brace block as the flagged line instead of anywhere in the file. SP-19 and SP-34 were reverted: their file-wide lines.some is a cross-line prerequisite rather than an allow-list. Tests cover five checks; manifest digest refreshed. Still open from D9: exporting/testing each pattern list and other cross-file correlations.
+
+**Review finding D4, shared guard nodes merge route chains (2026-12-22):**
+
+- `defenseDepths` now searches per untrusted entry when the entry has its own handler node (its file plus the method in the entry id): another route handler reached through a shared guard is not a legal continuation. Entries without a handler keep the old multi-source search. `sinksFrom` starts at that same owning handler. The D4 regression uses two POST routes that share orderSchema; the guarded route now has authn depth 1 and only the open route is reported. Defense-depth exhaustive tests still pass; manifest refreshed.
+
+**Review findings E, Math.log2 header remark (2026-12-22):**
+
+- Clarified the `src/core/formulas.ts` header: its no-transcendental statement is about this module. Section 7.2 requires Math.log2 for sibling surprise in `src/graph/siblings.ts`, so that use is intentional and stays. No behaviour changed. This leaves all E bullets either fixed or clarified.
+
+**Review finding D9, exported and per-entry tested pattern lists (2026-12-22):**
+
+- The three PATTERNS arrays (SP-11 JWT decoding, SP-13 predictable reset tokens, SP-21 HTML sinks) are exported. tests/review-fixes.test.ts asserts a firing line for every entry and that SP-13/SP-21 detect both lines. The other pattern lists (SP-16 secrets, SP-41/42 lists) were already exported and covered. D9 is complete: comments stripped across line checks, guard context limited to the enclosing block, and pattern lists exported with per-entry cases.
+
+**Review finding C1, a check that reads 0 files is not tested (2026-12-22):**
+
+- `scanLaneZero` now marks a check state as "not tested" with NO_FILES_CHECKED_REASON whenever filesChecked is 0 and it neither detected anything nor skipped synthetic files, on any repository. The synthetic-marker case keeps its count note. Report and acceptance expectations now derive their tested/not-tested counts from coverage. README example counts are 39 of 50 tested, 11 not; the JSON is 26,074 bytes with SHA-256 2a8637295e748cbecdeef0071931dca70a73e715ffc501bbcd211c3d20433cae. A non-empty unknown-language regression was added. C1 is complete.
+
+**Review finding B5, checked data must have test evidence (2026-12-22):**
+
+- documents.statuses now also requires the acceptance-bar id to occur in tests/**/*.ts for a checked row; an existing script name alone is not enough. Missing bar references were added to tests/compliance.test.ts (002), twins.test.ts (007), bench.test.ts (008/009), checks.test.ts (006) and express-adapter.test.ts (017). A compliance case removes all SP-ACC-003 mentions and expects the new refusal. The common `npm run verify` command still verifies the named tests; whether each bar needs a separately named command remains a documentation decision. Test count 554.
 
 ## Next Up
 
