@@ -303,7 +303,7 @@ extjsSupabase today; the four new adapters will be registered there. 	ests/graph
 
 - Milestone 4 is closed: steps 4.1 to 4.7 are `checked`, and `SP-ACC-015`, `SP-ACC-016` and `SP-ACC-017` are `checked`. Of the 23 bars, 13 are `checked`, 4 `not run` and 6 `not built`.
 - The review findings outside the four withdrawn bars (B1 to B5, C, D2 to D12 and E) remain open and are recorded as such; the close does not claim they were fixed.
-- `npm run verify` passes with 507 tests in 37 test files. No tag or release was made.
+- `npm run verify` passes with 508 tests in 37 test files. No tag or release was made.
 
 **Milestone 2/3 evidence, SP-ACC-014 (2026-12-22):**
 
@@ -334,6 +334,11 @@ extjsSupabase today; the four new adapters will be registered there. 	ests/graph
 **Review finding C4, the large file in compliance (2026-12-22):**
 
 - `RepositoryView` now exposes optional skipped counts. `checkCompliance` returns `notes` when the reader skipped files over 2 MiB; the CLI prints them and includes them in `--json`. `tests/review-fixes.test.ts` writes a >2 MiB source file and asserts the note.
+
+**Review findings E, two small report/schema fixes (2026-12-22):**
+
+- The plain-language summary now says "1 was not" instead of "1 were not". `src/report/plain.ts`, `tests/report.test.ts` and the README examples follow the singular.
+- `src/gate/schema.ts` uses own-property checks for required fields and schema properties, so `constructor` or `toString` cannot pass as known fields. `tests/review-fixes.test.ts` has the inherited-property regression.
 
 ## Next Up
 

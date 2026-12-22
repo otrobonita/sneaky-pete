@@ -120,14 +120,14 @@ SNEAKY PETE REPORT
 
 1. Verdict
 
-0 proven findings and 1 probable finding. 49 of the 50 catalog entries were tested, and 1 were not.
+0 proven findings and 1 probable finding. 49 of the 50 catalog entries were tested, and 1 was not.
 Fix first: SP-41 at bin/deploy.sh:6. A command runs with certificate verification switched off. Remove the flag and fix the certificate chain or the trust store instead.
 ```
 
 The second scan exits with 0 and says:
 
 ```text
-No proven or probable finding. 49 of the 50 catalog entries were tested, and 1 were not.
+No proven or probable finding. 49 of the 50 catalog entries were tested, and 1 was not.
 This is not a clean bill of health: it says nothing about the entries that were not tested.
 ```
 
