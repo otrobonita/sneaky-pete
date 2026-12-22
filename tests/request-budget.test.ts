@@ -228,4 +228,25 @@ describe('SP-ACC-014: the request budget, the stopping rule and the kill switch'
     assert.ok(on.maxProbes <= 200);
     assert.ok(off.maxProbes <= 200);
   });
+
+  it('counts a transport that throws against the 200 probe cap', () => {
+    const outbound = new Outbound({
+      budget: { total: 1000, perSecond: 100_000, burst: 1000 },
+      startMs: 0,
+      nowMs: () => 0,
+      stopped: () => false,
+      send: () => {
+        throw new Error('transport down');
+      },
+    });
+    for (let probe = 0; probe < 200; probe += 1) {
+      assert.throws(() => outbound.attempt({ check: 'SP-01', route: '/a' }), /transport down/);
+    }
+    assert.equal(outbound.probesOn('SP-01', '/a'), 200);
+    assert.equal(outbound.used, 200);
+    assert.equal(outbound.sentCount, 200);
+    const blocked = outbound.attempt({ check: 'SP-01', route: '/a' });
+    assert.equal(blocked.sent, false);
+    if (!blocked.sent) assert.equal(blocked.refusal, 'probe-limit');
+  });
 });

@@ -66,9 +66,11 @@ export class Outbound {
     const now = this.options.nowMs();
     if (!this.meter.canSpend(now)) return refuse('rate-limited');
     this.meter.spend(now);
-    const response = this.options.send(request);
+    // Count the probe before calling the transport: a transport that throws was still tried
+    // and must count against the per-check-per-route cap and the sent count.
     this.probes.set(key, count + 1);
     this.sentCount += 1;
+    const response = this.options.send(request);
     return { sent: true, response, probeNumber: count + 1 };
   }
 }
