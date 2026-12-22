@@ -1,5 +1,7 @@
 // The formulas of section 7 of the specification that the foundation uses.
-// Everything here is plain arithmetic: no randomness, no clock and no transcendental function.
+// Everything in this module is plain arithmetic: no randomness, no clock and no transcendental
+// function. Section 7.2's sibling surprise uses Math.log2 in src/graph/siblings.ts, as that
+// formula requires.
 
 import type { FindingLabel, Lane } from './types.js';
 
