@@ -1,5 +1,5 @@
 // sneaky-pete:synthetic-fixture
-// This file holds flawed lines on purpose: they are the inputs of the three built checks.
+// This file holds flawed lines on purpose: they are the inputs of the three built checks (SP-ACC-006).
 // The marker above keeps a scan of this repository from reading them as real code. Every key
 // and secret below is made by the fixture generator at run time; none is written out here.
 // The few values that sit exactly on a threshold are written by hand. None has a key format.
@@ -141,6 +141,22 @@ describe('SP-16: secrets in source', () => {
         assert.equal(hits[0]?.detector, 'high-entropy-assignment');
         assert.equal(hits[0]?.value, secret);
       }
+    }
+  });
+
+  it('reads typed assignments, environment fallbacks and the Supabase service-role name', () => {
+    const secret = fixtureSecret(prng, 40);
+    const lines = [
+      `export const apiKey: string = "${secret}";`,
+      `export const apiKey = process.env.API_KEY || "${secret}";`,
+      `export const apiKey = process.env.API_KEY ?? "${secret}";`,
+      `export const SUPABASE_SERVICE_ROLE_KEY = "${secret}";`,
+    ];
+    for (const line of lines) {
+      const hits = findSecrets('src/config.ts', text(line));
+      assert.equal(hits.length, 1, line);
+      assert.equal(hits[0]?.value, secret, line);
+      assert.equal(hits[0]?.detector, 'high-entropy-assignment', line);
     }
   });
 
@@ -424,13 +440,16 @@ describe('SP-41: verification switched off', () => {
     ['deploy.sh', 'chmod u+w /srv/app/data', []],
     ['deploy.sh', 'chmod +x ./run.sh', []],
     ['src/files.ts', 'fs.chmodSync(target, 0o666);', [WRITABLE]],
+    ['src/files.ts', 'fs.chmodSync(join(target, "sub"), 0o666);', [WRITABLE]],
     ['src/files.ts', 'fs.chmodSync(target, 0o644);', []],
     ['deploy.sh', 'umask 000', [WRITABLE]],
     ['deploy.sh', 'umask 022', []],
     // Host-key checking off.
     ['deploy.sh', 'ssh -o StrictHostKeyChecking=no deploy@build.invalid ./run.sh', [HOST_KEY]],
+    ['deploy.sh', 'ssh -oStrictHostKeyChecking=no deploy@build.invalid ./run.sh', [HOST_KEY]],
+    ['deploy.sh', 'ssh -oStrictHostKeyChecking=yes deploy@build.invalid ./run.sh', []],
     ['deploy.sh', 'scp -o UserKnownHostsFile=/dev/null out.tgz deploy@build.invalid:/srv/', [HOST_KEY]],
-    ['deploy.sh', 'ssh -o StrictHostKeyChecking=yes deploy@build.invalid ./run.sh', []],
+    ['deploy.sh', 'scp -oUserKnownHostsFile=/dev/null out.tgz deploy@build.invalid:/srv/', [HOST_KEY]],
     ['ansible.cfg', 'host_key_checking = False', [HOST_KEY]],
     ['tools/remote.py', 'client.set_missing_host_key_policy(paramiko.AutoAddPolicy())', [HOST_KEY]],
     ['tools/remote.py', 'client.set_missing_host_key_policy(paramiko.RejectPolicy())', []],
@@ -481,6 +500,8 @@ describe('SP-41: verification switched off', () => {
     ['scripts/install.sh', '# curl -k https://packages.invalid/install.sh', []],
     ['src/http.ts', '// rejectUnauthorized: false would switch the check off', []],
     ['src/http.ts', 'connect(); // not rejectUnauthorized: false', []],
+    // A closed one-line block comment does not hide code after it.
+    ['scripts/install.sh', '/* setup */ curl -k https://packages.invalid/install.sh', [FLAG]],
     // A key may be quoted, as every key of a JSON file is, and may stand in brackets.
     ['config/app.json', '  "rejectUnauthorized": false,', [CODE]],
     ['config/app.json', '  "strictSSL": false,', [CODE]],
@@ -586,6 +607,19 @@ describe('SP-41: verification switched off', () => {
     assert.equal(subjectOf(outcome.detections[0] ?? assert.fail()), 'src/http.ts#tls-verification-off.code');
   });
 
+  it('reads a shell command continued with a trailing backslash', () => {
+    const view = new MemoryRepositoryView(
+      tree({
+        'scripts/install.sh': text('curl \\', '  -k https://packages.invalid/list'),
+        'scripts/deploy.sh': text('chmod 755 \\', '  /srv/app/bin/run'),
+      }),
+    );
+    assert.deepEqual(
+      sp41.run(view).detections.map((detection) => [detection.file, detection.line, detection.detector]),
+      [['scripts/install.sh', 1, 'tls-verification-off.flag']],
+    );
+  });
+
   it('does not let an unusual line break hide a line behind the comment before it', () => {
     // In JavaScript a comment ends at each of these breaks, so the statement after it runs.
     const flawed = 'const agent = new https.Agent({ rejectUnauthorized: false });';
@@ -667,6 +701,7 @@ describe('SP-42: quality gates that cannot fail', () => {
       [[ALLOWED, 5]],
     ],
     ['a test command forced to succeed in a pipeline', 'ci/pipeline.yml', text('steps:', '  - run: npm test || true'), [[FORCED, 2]]],
+    ['a command named check forced to succeed', 'ci/pipeline.yml', text('steps:', '  - run: npm run check || true'), [[FORCED, 2]]],
     ['a build command forced to succeed', 'ci/pipeline.yml', text('steps:', '  - run: npm run build || true'), []],
     [
       'commands in a block scalar',
@@ -694,6 +729,8 @@ describe('SP-42: quality gates that cannot fail', () => {
       ],
     ],
     ['a make recipe', 'Makefile', text('lint:', '\t-npm run lint || true'), [[FORCED, 2]]],
+    ['a make recipe with the ignore-error prefix', 'Makefile', text('lint:', '\t-npm run lint'), [[FORCED, 2]]],
+    ['a shell command followed by a command that always succeeds', 'scripts/check.sh', text('#!/bin/sh', 'npm test; true'), [[FORCED, 2]]],
     ['a container build step', 'Dockerfile', text('FROM base', 'RUN npm audit || true'), [[FORCED, 2]]],
     [
       'a skipped test in a file about security',
@@ -704,6 +741,7 @@ describe('SP-42: quality gates that cannot fail', () => {
     ['a skipped test that is not about security', 'tests/cart.test.ts', text("  it.skip('adds an item to the cart', () => {});"), []],
     ['a skipped test about security, by its title', 'tests/cart.test.ts', text("  xit('rejects a forged signature', () => {});"), [[SKIPPED, 1]]],
     ['a skipped group about security', 'tests/cart.test.ts', text("  describe.skip('permissions', () => {"), [[SKIPPED, 1]]],
+    ['a nested skipped group about security', 'tests/cart.test.ts', text("  test.describe.skip('permissions', () => {"), [[SKIPPED, 1]]],
     ['a skipped test in a comment', 'tests/cart.test.ts', text("  // it.skip('rejects an expired token', () => {});"), []],
     ['a test that runs', 'tests/auth.test.ts', text("  it('rejects an expired token', () => {});"), []],
     [
@@ -944,6 +982,7 @@ describe('SP-42: quality gates that cannot fail', () => {
       'mypy src', 'pyright', 'npm run scan', 'run the scanner', 'npm audit', 'semgrep --config auto',
       'bandit -r src', 'trivy fs .', 'codeql analyze', 'gitleaks detect', 'npm run sast', 'npm run dast',
       'npm run security', 'checkov -d .', 'tfsec .', 'grype dir:.', 'go vet ./...', 'mvn verify',
+      'npm run check', 'npm test -- --coverage', 'npm run unit', 'npx biome check .',
     ];
     for (const command of commands) assert.ok(hasGateWord(command), command);
     const unused = GATE_WORDS.filter(

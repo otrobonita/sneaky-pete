@@ -339,6 +339,9 @@ describe('globs and ignore files', () => {
     assert.ok(ignored('a\\ ', 'a '));
     assert.ok(!ignored('a ', 'a '));
     assert.ok(ignored('a ', 'a'));
+    // Git strips trailing spaces, not trailing tabs.
+    assert.ok(ignored('a\t', 'a\t'));
+    assert.ok(!ignored('a\t', 'a'));
     // A backslash at the end stays a character. The pattern does not grow to match more.
     assert.ok(!ignored('name\\', 'name'));
     // One character, and never a slash.
@@ -347,7 +350,13 @@ describe('globs and ignore files', () => {
     assert.ok(ignored('[!a].txt', 'b.txt'));
     assert.ok(!ignored('[!a].txt', 'a.txt'));
     assert.ok(!ignored('a[!b]c', 'a/c'));
-    assert.ok(ignored('[ab', '[ab'));
+    // As in git, an unclosed bracket matches nothing, and non-ASCII class members
+    // do not match a whole character while their ASCII companions still do.
+    assert.ok(!ignored('[ab', '[ab'));
+    assert.ok(!ignored('[é]', 'é'));
+    assert.ok(ignored('[aé]', 'a'));
+    assert.ok(!ignored('[aé]', 'é'));
+    assert.ok(ignored('[éa-c]', 'b'));
     // A range that runs backwards holds no character. It must not stop the scan.
     assert.ok(!ignored('[z-a].txt', 'm.txt'));
     assert.ok(ignored(['[z-a].txt', '*.log'].join('\n'), 'x.log'));

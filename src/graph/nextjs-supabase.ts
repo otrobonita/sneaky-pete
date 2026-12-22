@@ -3,7 +3,7 @@
 // migrations. Checks never read source text directly; they read the graph it emits.
 
 import type { GuardKind, RepositoryView, SourceLocation } from '../core/types.js';
-import { commentStyleOf, compareCodeUnits, stripComment } from '../core/text.js';
+import { commentStyleOf, compareCodeUnits, lineOfIndex, stripComment } from '../core/text.js';
 import { assetId, entryId, guardId, handlerId, sinkId } from './ids.js';
 import type { Graph, GraphEdge, GraphNode, GuardPlacement, SinkKind, StackAdapter } from './types.js';
 
@@ -42,12 +42,7 @@ interface FunctionBlock {
 }
 
 function lineAt(source: string, index: number): number {
-  let line = 1;
-  const limit = Math.min(index, source.length);
-  for (let i = 0; i < limit; i += 1) {
-    if (source.charAt(i) === '\n') line += 1;
-  }
-  return line;
+  return lineOfIndex(source, index);
 }
 
 function skipString(source: string, start: number): number {
@@ -65,7 +60,41 @@ function skipString(source: string, start: number): number {
   return source.length;
 }
 
-/** Finds the matching close character of an opening one, skipping strings and comments. */
+function isRegexLiteralStart(source: string, index: number): boolean {
+  let before = index - 1;
+  while (before >= 0 && /\s/.test(source.charAt(before))) before -= 1;
+  if (before < 0) return true;
+  if ('([{,;:?!&=|+-*%^~<>'.includes(source.charAt(before))) return true;
+  return /(?:^|[^\w$])(?:return|case|throw|typeof|delete|void|in|of|instanceof|yield|await)$/.test(
+    source.slice(0, index).trimEnd(),
+  );
+}
+
+/** The index after a /.../flags literal that starts at `start`. */
+function skipRegexLiteral(source: string, start: number): number {
+  let inClass = false;
+  let i = start + 1;
+  while (i < source.length) {
+    const ch = source.charAt(i);
+    if (ch === '\\') {
+      i += 2;
+      continue;
+    }
+    if (ch === '[') inClass = true;
+    else if (ch === ']') inClass = false;
+    else if (ch === '/' && !inClass) {
+      i += 1;
+      while (/[a-z]/i.test(source.charAt(i))) i += 1;
+      return i;
+    } else if (ch === '\n' || ch === '\r') {
+      return i;
+    }
+    i += 1;
+  }
+  return source.length;
+}
+
+/** Finds the matching close character of an opening one, skipping strings, comments and regexes. */
 function findMatching(source: string, openIndex: number, open: string, close: string): number {
   let depth = 0;
   let i = openIndex;
@@ -85,6 +114,10 @@ function findMatching(source: string, openIndex: number, open: string, close: st
       i = end < 0 ? source.length : end + 2;
       continue;
     }
+    if (ch === '/' && isRegexLiteralStart(source, i)) {
+      i = skipRegexLiteral(source, i);
+      continue;
+    }
     if (ch === open) depth += 1;
     else if (ch === close) {
       depth -= 1;
@@ -95,7 +128,59 @@ function findMatching(source: string, openIndex: number, open: string, close: st
   return -1;
 }
 
-/** Every top-level exported function (async or not) with its body range. */
+/** The opening brace of a function body that follows a parameter list and optional return type. */
+function functionBodyOpenBrace(source: string, from: number): number {
+  let angles = 0;
+  let i = from;
+  while (i < source.length) {
+    const ch = source.charAt(i);
+    if (ch === "'" || ch === '"' || ch === '`') {
+      i = skipString(source, i);
+      continue;
+    }
+    if (ch === '/' && source.charAt(i + 1) === '/') {
+      const newline = source.indexOf('\n', i);
+      i = newline < 0 ? source.length : newline;
+      continue;
+    }
+    if (ch === '/' && source.charAt(i + 1) === '*') {
+      const end = source.indexOf('*/', i + 2);
+      i = end < 0 ? source.length : end + 2;
+      continue;
+    }
+    if (ch === '/' && isRegexLiteralStart(source, i)) {
+      i = skipRegexLiteral(source, i);
+      continue;
+    }
+    if (ch === '<') {
+      angles += 1;
+    } else if (ch === '>' && angles > 0) {
+      angles -= 1;
+    } else if (ch === '{') {
+      if (angles > 0) {
+        const close = findMatching(source, i, '{', '}');
+        if (close < 0) return i;
+        i = close + 1;
+        continue;
+      }
+      const close = findMatching(source, i, '{', '}');
+      if (close < 0) return i;
+      // A return-type object literal is followed by another `{` (the body), or by a union.
+      let next = close + 1;
+      while (/\s/.test(source.charAt(next))) next += 1;
+      const following = source.charAt(next);
+      if (following === '{' || following === '|' || following === '&') {
+        i = close + 1;
+        continue;
+      }
+      return i;
+    }
+    i += 1;
+  }
+  return -1;
+}
+
+/** Every top-level exported function, declaration or arrow, with its body range. */
 function functionBlocks(source: string): FunctionBlock[] {
   const blocks: FunctionBlock[] = [];
   const pattern = /export\s+(?:async\s+)?function\s+([A-Za-z_$][\w$]*)\s*\(/g;
@@ -107,8 +192,36 @@ function functionBlocks(source: string): FunctionBlock[] {
     if (openParen < 0) continue;
     const closeParen = findMatching(source, openParen, '(', ')');
     if (closeParen < 0) continue;
-    const openBrace = source.indexOf('{', closeParen + 1);
+    const openBrace = functionBodyOpenBrace(source, closeParen + 1);
     if (openBrace < 0) continue;
+    const closeBrace = findMatching(source, openBrace, '{', '}');
+    if (closeBrace < 0) continue;
+    blocks.push({ name, start: match.index, end: closeBrace + 1, bodyStart: openBrace + 1, bodyEnd: closeBrace });
+  }
+
+  const arrowPattern = /\bexport\s+const\s+([A-Za-z_$][\w$]*)\s*=\s*(?:async\s+)?/g;
+  while ((match = arrowPattern.exec(source)) !== null) {
+    const name = match[1];
+    if (name === undefined) continue;
+    let after = match.index + match[0].length;
+    if (source.charAt(after) === '<') {
+      const close = findMatching(source, after, '<', '>');
+      if (close < 0) continue;
+      after = close + 1;
+      while (/\s/.test(source.charAt(after))) after += 1;
+    }
+    if (source.charAt(after) === '(') {
+      const closeParen = findMatching(source, after, '(', ')');
+      if (closeParen < 0) continue;
+      after = closeParen + 1;
+    } else {
+      const single = /^[A-Za-z_$][\w$]*/.exec(source.slice(after));
+      if (single === null) continue;
+      after += single[0].length;
+    }
+    const arrow = /^\s*(?::[\s\S]*?)?=>\s*\{/.exec(source.slice(after));
+    if (arrow === null) continue;
+    const openBrace = after + arrow[0].lastIndexOf('{');
     const closeBrace = findMatching(source, openBrace, '{', '}');
     if (closeBrace < 0) continue;
     blocks.push({ name, start: match.index, end: closeBrace + 1, bodyStart: openBrace + 1, bodyEnd: closeBrace });
@@ -165,9 +278,10 @@ function resolveModule(files: ReadonlySet<string>, fromFile: string, specifier: 
   return null;
 }
 
-/** The route pattern an app-router `route.ts` file serves, or null when it is not one. */
+/** The route pattern an app-router route handler file serves, or null when it is not one. */
 function routePatternOf(file: string): string | null {
-  if (!file.endsWith('/route.ts')) return null;
+  const name = file.slice(file.lastIndexOf('/') + 1);
+  if (!/^route\.(?:ts|tsx|js|jsx|mjs|cjs)$/.test(name)) return null;
   let rest: string;
   if (file.startsWith('app/')) rest = file.slice(4);
   else {
@@ -175,7 +289,10 @@ function routePatternOf(file: string): string | null {
     if (at < 0) return null;
     rest = file.slice(at + 5);
   }
-  return `/${rest.slice(0, -'/route.ts'.length)}`;
+  const directory = rest.slice(0, -name.length).replace(/\/$/, '');
+  // Route groups such as (shop) organize the files but are not part of the URL.
+  const segments = directory.split('/').filter((segment) => segment !== '' && !(segment.startsWith('(') && segment.endsWith(')')));
+  return `/${segments.join('/')}`;
 }
 
 /** The middleware matchers in a middleware file. */

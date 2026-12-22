@@ -18,7 +18,9 @@ export type KeyFormat =
   | 'cloud-api-key'
   | 'mail-api-key'
   | 'registry-token'
-  | 'model-provider-key';
+  | 'model-provider-key'
+  | 'signed-web-token'
+  | 'connection-string-password';
 
 export const KEY_FORMATS: readonly KeyFormat[] = [
   'cloud-access-key',
@@ -29,6 +31,8 @@ export const KEY_FORMATS: readonly KeyFormat[] = [
   'mail-api-key',
   'registry-token',
   'model-provider-key',
+  'signed-web-token',
+  'connection-string-password',
 ];
 
 // A run of one repeated character or of counting digits reads as a filler value, not a secret.
@@ -74,6 +78,10 @@ export function fixtureKey(format: KeyFormat, prng: Prng): string {
       return `npm_${marker}${mixed(prng, 36 - marker.length)}`;
     case 'model-provider-key':
       return `sk-proj-${marker}${mixed(prng, 32)}`;
+    case 'signed-web-token':
+      return `eyJ${marker}${mixed(prng, 12)}.eyJ${marker}${mixed(prng, 12)}.${marker}${mixed(prng, 24)}`;
+    case 'connection-string-password':
+      return `postgres://app:${marker}${mixed(prng, 18)}@db.invalid/orders`;
   }
 }
 

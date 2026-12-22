@@ -65,7 +65,8 @@ export const GATE_WORDS: readonly string[] = [
   '[a-z]*lint(?:er|ing)?', 'ruff', 'flake8', 'clippy', 'shellcheck',
   'typecheck', 'type-check', 'tsc', 'mypy', 'pyright',
   'scan(?:s|ner|ning)?', 'audit', 'semgrep', 'bandit', 'trivy', 'codeql', 'gitleaks', 'sast',
-  'dast', 'security', 'checkov', 'tfsec', 'grype', 'vet', 'verify',
+  'dast', 'security', 'checkov', 'tfsec', 'grype', 'vet', 'verify', 'check',
+  'coverage', 'unit', 'biome',
 ];
 const GATE = new RegExp(`(?<![A-Za-z0-9])(?:${GATE_WORDS.join('|')})(?![A-Za-z0-9])`, 'i');
 
@@ -142,6 +143,8 @@ export function hasGateWord(text: string): boolean {
 
 const FORCE =
   /\|\|\s*(?:(?:\/usr)?\/bin\/)?(?:true(?![\w-])|:(?=[\s"');]|$)|exit\s+0(?![\w.])|echo(?![\w-]))/g;
+const AFTER_SEMICOLON_FORCE =
+  /;\s*(?:(?:\/usr)?\/bin\/)?(?:true(?![\w-])|:(?=[\s"');]|$)|exit\s+0(?![\w.])|echo(?![\w-]))/g;
 const FORCE_FLAG = /(?<![\w-])--(?:exit-zero|soft-fail)(?![\w-])/;
 
 /**
@@ -155,6 +158,9 @@ export function isForcedToSucceed(text: string, name: string | null): boolean {
     if (hasGateWord(scope)) return true;
     const decidesTheResult = !text.includes(';', match.index);
     if (decidesTheResult && name !== null && GATE.test(name)) return true;
+  }
+  for (const match of text.matchAll(AFTER_SEMICOLON_FORCE)) {
+    if (hasGateWord(text.slice(0, match.index))) return true;
   }
   return simpleCommands(text).some(
     (command) => FORCE_FLAG.test(command) && !isShellTest(command) && GATE.test(command),
@@ -339,11 +345,14 @@ function forcedToSucceed(file: string, lines: readonly string[], report: Report)
     return;
   }
   const style = commentStyleOf(file);
+  const isMake = extension === '.mk' || /makefile$/i.test(baseName(file));
   lines.forEach((line, index) => {
-    const command = stripComment(line, style)
+    const raw = stripComment(line, style)
       .trim()
-      .replace(/^RUN\s+/i, '') // a container build step
-      .replace(/^[@+-]+/, ''); // a recipe line of a make file
+      .replace(/^RUN\s+/i, ''); // a container build step
+    const prefix = /^[@+-]*/.exec(raw)?.[0] ?? '';
+    const command = raw.slice(prefix.length); // a recipe line of a make file
+    if (isMake && prefix.includes('-') && hasGateWord(command)) report(FORCED, index + 1);
     if (command !== '' && isForcedToSucceed(command, null)) report(FORCED, index + 1);
   });
 }
@@ -354,7 +363,7 @@ const SCRIPT_EXTENSIONS = new Set(['.js', '.jsx', '.mjs', '.cjs', '.ts', '.tsx',
 const TYPED_EXTENSIONS = new Set(['.ts', '.tsx', '.mts', '.cts']);
 
 const SKIP_CALL =
-  /(?<![\w$.])(?:(?:it|test|describe|context|suite)\.skip|x(?:it|test|describe|context))\s*\(\s*(.*)$/;
+  /(?<![\w$.])(?:(?:it|test|describe|context|suite)(?:\.(?:describe|context|suite))?\.skip|x(?:it|test|describe|context))\s*\(\s*(.*)$/;
 const QUOTED_START = /^(["'`])(.*?)\1/;
 const SKIP_DECORATOR = /^\s*@(?:pytest\.mark\.skip(?!if)|unittest\.skip(?!If|Unless)|skip(?![\w.]))(.*)$/;
 

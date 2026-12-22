@@ -1,7 +1,7 @@
 // SP-28: the server uses a price, total, quantity, discount or role from the request
 // (specification, section 3).
 
-import { splitLines } from '../core/text.js';
+import { readCodeLines } from './check.js';
 import type { RepositoryView } from '../core/types.js';
 import {
   type CheckOutcome,
@@ -24,7 +24,7 @@ function run(view: RepositoryView): CheckOutcome {
   );
   const detections: Detection[] = [];
   for (const { file, content } of selection.files) {
-    splitLines(content).forEach((line, index) => {
+    readCodeLines(file, content).forEach((line, index) => {
       if (!CLIENT_VALUE.test(line)) return;
       detections.push({
         detector: DETECTOR,

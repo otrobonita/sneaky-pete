@@ -46,7 +46,16 @@ function reachable(outgoing: ReadonlyMap<string, string[]>, from: string): Set<s
 /** The sinks reachable from an entry through flows-to edges. */
 export function sinksFrom(graph: Graph, entry: string): string[] {
   const outgoing = flowsAdjacency(graph);
-  const seen = reachable(outgoing, entry);
+  const entryNode = graph.nodes.find((node) => node.id === entry);
+  let start = entry;
+  if (entryNode?.location?.file !== undefined) {
+    const space = entry.indexOf(' ');
+    if (entry.startsWith('entry:') && space >= 0) {
+      const handler = `handler:${entryNode.location.file}#${entry.slice('entry:'.length, space)}`;
+      if (graph.nodes.some((node) => node.id === handler && node.kind === 'handler')) start = handler;
+    }
+  }
+  const seen = reachable(outgoing, start);
   return graph.nodes
     .filter((node) => node.kind === 'sink' && seen.has(node.id))
     .map((node) => node.id)

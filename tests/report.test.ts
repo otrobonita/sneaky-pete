@@ -16,7 +16,13 @@ import type { EvidenceEvent, RecallMatrix, RunReport } from '../src/core/types.j
 import { MemoryRepositoryView } from '../src/repo/memory-view.js';
 import { Ledger, verifyEvidenceChain, verifyReport } from '../src/report/ledger.js';
 import { MARKED_FILES_SHOWN, renderPlain } from '../src/report/plain.js';
-import { NOT_BUILT_REASON, NO_LANE_ZERO_RULE_REASON, StaleContentError, scanLaneZero } from '../src/report/scan.js';
+import {
+  NOT_BUILT_REASON,
+  NO_FILES_CHECKED_REASON,
+  NO_LANE_ZERO_RULE_REASON,
+  StaleContentError,
+  scanLaneZero,
+} from '../src/report/scan.js';
 import { CATALOG, NOW, RECALL, TRIGGER, scanTree, tree } from './helpers.js';
 
 const prng = new Prng('tests.report');
@@ -31,10 +37,15 @@ function copyOf<T>(value: T): T {
 
 const TWIN = generateTwin('SP-16', 1);
 const REPORT = scanTree(TWIN.vulnerable, { seed: 1 });
-const BUILT = LANE_ZERO_CHECKS.length;
+const BUILT = REPORT.coverage.filter((row) => row.state === 'tested').length;
 const NOT_TESTED = 50 - BUILT;
-const NOT_TESTED_ONLY = NOT_TESTED - 1;
-const TESTED_IDS = new Set<string>(LANE_ZERO_CHECKS.map((check) => check.catalogId));
+const NOT_TESTED_ONLY = REPORT.coverage.filter((row) => row.state === 'not tested').length;
+const TESTED_IDS = new Set<string>(
+  REPORT.coverage.filter((row) => row.state === 'tested').map((row) => row.catalogId),
+);
+const NO_FILES_IDS = new Set<string>(
+  REPORT.coverage.filter((row) => row.reason === NO_FILES_CHECKED_REASON).map((row) => row.catalogId),
+);
 
 describe('the evidence chain', () => {
   it('hashes each event together with the one before it (9.1)', () => {
@@ -166,6 +177,8 @@ describe('the report of a lane 0 scan', () => {
         assert.deepEqual([row.state, row.reason], ['tested', 'Working tree only. This reader does not read git history.']);
       } else if (TESTED_IDS.has(row.catalogId)) {
         assert.deepEqual([row.state, row.reason], ['tested', '']);
+      } else if (NO_FILES_IDS.has(row.catalogId)) {
+        assert.deepEqual([row.state, row.reason], ['not tested', NO_FILES_CHECKED_REASON]);
       } else if (row.catalogId === 'SP-35') {
         assert.deepEqual([row.state, row.reason], ['cannot test', NO_LANE_ZERO_RULE_REASON]);
       } else {
@@ -514,7 +527,8 @@ describe('the plain-language report', () => {
     assert.ok(plain.includes('Lane 0 only: the repository was read. Nothing was run and no request was sent.'));
     assert.ok(plain.includes(`Tested (${String(BUILT)}):`));
     assert.ok(plain.includes(`Not tested (${String(NOT_TESTED_ONLY)}):`));
-    assert.equal(NOT_TESTED_ONLY, 0);
+    assert.ok(NOT_TESTED_ONLY > 0);
+    assert.ok(plain.includes(NO_FILES_CHECKED_REASON));
     assert.ok(plain.includes('Cannot test (1):'));
     assert.ok(plain.includes('SP-35  Race conditions on state changes.'));
     assert.ok(plain.includes('Left out: Working tree only. This reader does not read git history.'));
@@ -553,7 +567,7 @@ describe('the plain-language report', () => {
 
   it('says when a manual test is needed, by what the run left untested', () => {
     assert.ok(plain.includes('Now, for anything this run did not test. This run does not replace a penetration test.'));
-    assert.ok(!plain.includes('  Families with no tested entry: '));
+    assert.ok(plain.includes('  Families with no tested entry: A (Unguarded routes), B (Data layer and tenancy).'));
     assert.ok(plain.includes('  Entries this lane cannot test: SP-35.'));
     assert.ok(!plain.includes('Every entry was tested in this lane.'));
 

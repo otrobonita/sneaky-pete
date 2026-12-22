@@ -265,6 +265,7 @@ describe('scan', () => {
       binary: 1,
       tooLarge: 1,
       links: 0,
+      ignored: 3,
     });
     const plain = cli(['scan', root, '--now', NOW]).stdout;
     assert.ok(plain.includes('Left out: 1 binary file, 1 file over the size limit and 0 links.'));

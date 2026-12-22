@@ -100,7 +100,7 @@ export const PATTERNS: readonly LinePattern[] = [
   {
     detector: WORLD_WRITABLE,
     pattern: new RegExp(
-      String.raw`\bl?f?chmod(?:Sync)?\s*\([^()]*?${NOT_IN_WORD}${NOT_MASKED_BEFORE}(?:0o${MODE}|0${MODE}|["']${MODE}["'])(?![\w.])${NOT_MASKED_AFTER}`,
+      String.raw`\bl?f?chmod(?:Sync)?\s*\((?:[^()]|\([^()]*\))*?${NOT_IN_WORD}${NOT_MASKED_BEFORE}(?:0o${MODE}|0${MODE}|["']${MODE}["'])(?![\w.])${NOT_MASKED_AFTER}`,
     ),
   },
   { detector: WORLD_WRITABLE, pattern: new RegExp(String.raw`--chmod=${MODE}(?![\w.])`) },
@@ -108,7 +108,9 @@ export const PATTERNS: readonly LinePattern[] = [
   { detector: WORLD_WRITABLE, pattern: /\bicacls\b.*\bEveryone:\(?F\)?/i },
   // Host-key checking switched off.
   { detector: HOST_KEY, pattern: /\bStrictHostKeyChecking(?:\s+|=)["']?no\b/i },
+  { detector: HOST_KEY, pattern: /\b(?:ssh|scp)\b[^\n|;&]*?\s-oStrictHostKeyChecking=no\b/i },
   { detector: HOST_KEY, pattern: /\bUserKnownHostsFile(?:\s+|=)["']?\/dev\/null\b/i },
+  { detector: HOST_KEY, pattern: /\b(?:ssh|scp)\b[^\n|;&]*?\s-oUserKnownHostsFile=\/dev\/null\b/i },
   { detector: HOST_KEY, pattern: setting('HOST_KEY_CHECKING', 'false|no|0', { quoted: true, flags: 'i' }) },
   { detector: HOST_KEY, pattern: /\bset_missing_host_key_policy\s*\(\s*(?:\w+\.)?(?:AutoAdd|Warning)Policy\b/ },
   { detector: HOST_KEY, pattern: /\bInsecureIgnoreHostKey\s*\(/ },
@@ -162,21 +164,29 @@ function run(view: RepositoryView): CheckOutcome {
   const selection = selectFiles(view, (file) => isCodeOrConfiguration(file) && !isTestPath(file));
   const detections: Detection[] = [];
   for (const { file, content } of selection.files) {
-    splitLines(content).forEach((line, index) => {
+    const lines = splitLines(content);
+    for (let index = 0; index < lines.length; index += 1) {
+      const firstLine = index;
+      let line = lines[index] ?? '';
+      // A backslash at the end of a shell line continues the command on the next line.
+      while (/\\\s*$/.test(line) && index + 1 < lines.length) {
+        line = `${line.replace(/\\\s*$/, ' ')}${lines[index + 1] ?? ''}`;
+        index += 1;
+      }
       for (const detector of detectorsOnLine(file, line)) {
         const wording = WORDING[detector];
         if (wording === undefined) continue;
         detections.push({
           detector,
           file,
-          line: index + 1,
+          line: firstLine + 1,
           inHistory: false,
           detail: '',
           what: wording.what,
           fix: wording.fix,
         });
       }
-    });
+    }
   }
   return {
     detections,

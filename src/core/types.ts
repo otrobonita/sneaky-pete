@@ -327,5 +327,11 @@ export interface RepositoryView {
   history(file: string): string[]; // earlier contents, newest first
   readonly historyAvailable: boolean; // false when the reader cannot read history
   /** Files the reader left out by reason; readers that count them expose this. */
-  readonly skipped?: { readonly binary: number; readonly tooLarge: number; readonly links: number };
+  readonly skipped?: {
+    readonly binary: number;
+    readonly tooLarge: number;
+    readonly links: number;
+    readonly ignored?: number;
+    readonly invalidNames?: number;
+  };
 }

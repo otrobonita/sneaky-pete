@@ -1,7 +1,7 @@
 // SP-11: a token is decoded without checking its signature, or the verifier is not pinned
 // (specification, section 3).
 
-import { splitLines } from '../core/text.js';
+import { readCodeLines } from './check.js';
 import type { RepositoryView } from '../core/types.js';
 import {
   type CheckOutcome,
@@ -13,7 +13,7 @@ import {
 } from './check.js';
 
 const DETECTOR = 'jwt-not-verified';
-const PATTERNS: readonly RegExp[] = [
+export const PATTERNS: readonly RegExp[] = [
   /JSON\.parse\(\s*Buffer\.from\(\s*[A-Za-z_$][\w$]*\.split\(\s*['"]\.['"]\s*\)\[1\]/,
   /\bjwt\.decode\s*\(/,
 ];
@@ -27,7 +27,7 @@ function run(view: RepositoryView): CheckOutcome {
   );
   const detections: Detection[] = [];
   for (const { file, content } of selection.files) {
-    splitLines(content).forEach((line, index) => {
+    readCodeLines(file, content).forEach((line, index) => {
       if (!PATTERNS.some((pattern) => pattern.test(line))) return;
       detections.push({
         detector: DETECTOR,

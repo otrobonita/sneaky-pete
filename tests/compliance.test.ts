@@ -1,4 +1,4 @@
-// The compliance check of section 11, on this repository and on changed copies of it.
+// The compliance check of section 11, on this repository and on changed copies of it (SP-ACC-002).
 //
 // The check reads this file too. Everything it must refuse (a package import, a real-looking
 // hostname, a key without the fixture marker) is therefore put together at run time, so that
@@ -411,6 +411,16 @@ const CASES: readonly Case[] = [
     files: () => changed({ 'src/extra.ts': text(importBare(PACKAGE)) }),
   },
   {
+    name: 'a source file imports a package after a comment containing a quote',
+    rule: 'code.dependencies',
+    file: 'src/extra.ts',
+    says: `Line 1 imports "${PACKAGE}".`,
+    files: () =>
+      changed({
+        'src/extra.ts': text('import {', "  // it's a quote", '  value,', `} from '${PACKAGE}';`, 'export const out = value;'),
+      }),
+  },
+  {
     name: 'a source file exports from a package',
     rule: 'code.dependencies',
     file: 'src/extra.ts',
@@ -502,6 +512,13 @@ const CASES: readonly Case[] = [
     files: () => changed({ 'src/extra.ts': text(call('import', 'node:http')) }),
   },
   {
+    name: 'a source file loads a network module through process.getBuiltinModule',
+    rule: 'code.network',
+    file: 'src/extra.ts',
+    says: 'Line 1 imports the network module "node:http".',
+    files: () => changed({ 'src/extra.ts': text("export const loaded = process.getBuiltinModule('node:http');") }),
+  },
+  {
     name: 'a source file uses unseeded randomness',
     rule: 'code.determinism',
     file: 'src/extra.ts',
@@ -535,6 +552,20 @@ const CASES: readonly Case[] = [
     file: 'src/report/extra.ts',
     says: 'Line 1 reads the clock outside src/gate/clock.ts.',
     files: () => changed({ 'src/report/extra.ts': text('export const started = new Date().toISOString();') }),
+  },
+  {
+    name: 'a source file makes a date without parentheses',
+    rule: 'code.determinism',
+    file: 'src/report/extra.ts',
+    says: 'Line 1 reads the clock outside src/gate/clock.ts.',
+    files: () => changed({ 'src/report/extra.ts': text('export const started = new Date;') }),
+  },
+  {
+    name: 'a source file reaches Date.now through a bracketed name',
+    rule: 'code.determinism',
+    file: 'src/extra.ts',
+    says: 'Line 1 reads the clock outside src/gate/clock.ts.',
+    files: () => changed({ 'src/extra.ts': text("export const started = Date['now']();") }),
   },
   {
     name: 'a check imports the file system',
@@ -626,6 +657,28 @@ const CASES: readonly Case[] = [
     file: 'VERIFICATION.md',
     says: 'SP-ACC-003 is "checked", and its command does not exist: `npm run verify-all`',
     files: () => changed({ 'VERIFICATION.md': bar('`npm run verify-all`', '`checked`') }),
+  },
+  {
+    name: 'a bar is "checked" by an existing script that runs no tests',
+    rule: 'documents.statuses',
+    file: 'VERIFICATION.md',
+    says: 'SP-ACC-003 is "checked", and its command does not run the tests: `npm run clean`',
+    files: () => changed({ 'VERIFICATION.md': bar('`npm run clean`', '`checked`') }),
+  },
+  {
+    name: 'a bar is "checked" by a script that works but no test names the bar',
+    rule: 'documents.statuses',
+    file: 'VERIFICATION.md',
+    says: 'SP-ACC-003 is "checked", but no test names it: `npm run verify`',
+    files: () => {
+      const copy = new Map(REPOSITORY);
+      for (const [file, content] of copy) {
+        if (file.startsWith('tests/') && file.endsWith('.ts')) {
+          copy.set(file, content.replaceAll('SP-ACC-003', 'SP-ACC-XXX'));
+        }
+      }
+      return copy;
+    },
   },
   {
     name: 'a bar is "checked" by a command that is still planned',

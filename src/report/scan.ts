@@ -137,7 +137,7 @@ export function scanLaneZero(input: ScanInput): RunReport {
       `Checking ${plural(records.length, 'file', 'files')} for ${check.looksFor} · lane 0 · read-only`,
     );
     const outcome = check.run(reader);
-    if (records.length === 0 && outcome.filesChecked === 0 && outcome.detections.length === 0) {
+    if (outcome.filesChecked === 0 && outcome.detections.length === 0 && outcome.skippedSynthetic.length === 0) {
       noFilesChecked.add(check.catalogId);
     }
     const checkEvent = ledger.nextIndex;
@@ -238,6 +238,8 @@ export function scanLaneZero(input: ScanInput): RunReport {
     tooLarge: reader.skipped.tooLarge,
     links: reader.skipped.links,
   };
+  if ((reader.skipped.ignored ?? 0) > 0) files['ignored'] = reader.skipped.ignored ?? 0;
+  if ((reader.skipped.invalidNames ?? 0) > 0) files['invalidNames'] = reader.skipped.invalidNames ?? 0;
   if (reader.gitIndex !== null) {
     files['trackedIgnored'] = reader.gitIndex.trackedIgnored;
     if (reader.gitIndex.note !== null) files['note'] = reader.gitIndex.note;

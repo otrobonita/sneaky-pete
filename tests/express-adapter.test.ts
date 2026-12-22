@@ -1,5 +1,5 @@
 // The Express adapter: detect the stack and recover every route, handler guard, data policy
-// and table in the manifest of its 20 seeded apps, and none else (SP-ACC-003).
+// and table in the manifest of its 20 seeded apps, and none else (SP-ACC-003, SP-ACC-017).
 
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';

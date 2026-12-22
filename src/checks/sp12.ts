@@ -1,6 +1,6 @@
 // SP-12: an issued token has no expiry, or one far beyond the maximum (specification, section 3).
 
-import { splitLines } from '../core/text.js';
+import { readCodeLines } from './check.js';
 import type { RepositoryView } from '../core/types.js';
 import {
   type CheckOutcome,
@@ -26,7 +26,7 @@ function run(view: RepositoryView): CheckOutcome {
   );
   const detections: Detection[] = [];
   for (const { file, content } of selection.files) {
-    splitLines(content).forEach((line, index) => {
+    readCodeLines(file, content).forEach((line, index) => {
       const match = EXPIRY.exec(line);
       if (match === null) return;
       const seconds = Number(match[1]) * (SECONDS[match[2]?.toLowerCase() ?? 's'] ?? 1);

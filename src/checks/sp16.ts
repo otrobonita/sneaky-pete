@@ -11,10 +11,16 @@ import {
   identifierWords,
   lineOfIndex,
   shannonEntropy,
-  splitLines,
 } from '../core/text.js';
 import type { RepositoryView } from '../core/types.js';
-import { type CheckOutcome, type Detection, type LaneZeroCheck, isGeneratedFile, selectFiles } from './check.js';
+import {
+  type CheckOutcome,
+  type Detection,
+  type LaneZeroCheck,
+  isGeneratedFile,
+  readCodeLines,
+  selectFiles,
+} from './check.js';
 
 const BEFORE = '(?<![A-Za-z0-9_])';
 const AFTER = '(?![A-Za-z0-9_])';
@@ -35,6 +41,15 @@ export const PROVIDER_FORMATS: readonly ProviderFormat[] = [
   { id: 'mail-api-key', label: 'a mail service API key', pattern: new RegExp(`${BEFORE}SG\\.[A-Za-z0-9_-]{22}\\.[A-Za-z0-9_-]{43}${AFTER}`, 'g') },
   { id: 'registry-token', label: 'a package registry token', pattern: new RegExp(`${BEFORE}npm_[A-Za-z0-9]{36}${AFTER}`, 'g') },
   { id: 'model-provider-key', label: 'a model provider API key', pattern: new RegExp(`${BEFORE}sk-(?:ant|proj)-[A-Za-z0-9_-]{20,}`, 'g') },
+  { id: 'signed-web-token', label: 'a signed web token', pattern: new RegExp(`${BEFORE}eyJ[A-Za-z0-9_-]{8,}\\.[A-Za-z0-9_-]{8,}\\.[A-Za-z0-9_-]{8,}${AFTER}`, 'g') },
+  {
+    id: 'connection-string-password',
+    label: 'a connection string with a password',
+    pattern: new RegExp(
+      `${BEFORE}(?:postgres(?:ql)?|mysql|mariadb|mongodb(?:\\+srv)?|redis|rediss|amqp|amqps)://[^\\s:@/'\"{}]+:[^\\s@/'\"{}]+@[^\\s'\"]+${AFTER}`,
+      'g',
+    ),
+  },
 ];
 
 // A private key block counts only with key material after its first line. The value that is
@@ -43,7 +58,7 @@ const PRIVATE_KEY_BLOCK =
   /-----BEGIN (?:[A-Z0-9]+ )*PRIVATE KEY-----(?:\\r|\\n|[\s"'`+,])*([A-Za-z0-9+/=]{40,})/g;
 
 const PLACEHOLDER =
-  /example|sample|dummy|placeholder|changeme|change[-_]me|replace|your|todo|fixme|xxxx|redacted|insert|fake|mock|not[-_]?real|test|demo|default|foobar|lorem|0000000|1234567|abcdef/i;
+  /example|sample|dummy|placeholder|changeme|change[-_]me|replace|your|todo|fixme|xxxx|redacted|insert|fake|mock|not[-_]?real|test|demo|default|foobar|lorem|0000000|1234567|abcdef|\$\{/i;
 
 /**
  * The example tokens that the OAuth 2.0 specification prints (RFC 6749). They are copied into
@@ -93,7 +108,7 @@ export const SECRET_WORDS: ReadonlySet<string> = new Set([
 ]);
 export const SECRET_PAIRS: ReadonlySet<string> = new Set([
   'api key', 'private key', 'access key', 'secret key', 'signing key', 'encryption key',
-  'auth key', 'master key', 'service key',
+  'auth key', 'master key', 'service key', 'role key',
 ]);
 export const NOT_SECRET_WORDS: ReadonlySet<string> = new Set(['public', 'publishable', 'example', 'sample', 'dummy', 'fake', 'mock']);
 export const NOT_SECRET_LAST_WORDS: ReadonlySet<string> = new Set([
@@ -165,6 +180,10 @@ export function looksRandom(value: string): boolean {
 
 const QUOTED_ASSIGNMENT =
   /([A-Za-z_][A-Za-z0-9_.-]*)["']?\s*(?:=>|:=|[:=])\s*(["'`])([^"'`\s]{16,})\2/g;
+const TYPED_QUOTED_ASSIGNMENT =
+  /\b([A-Za-z_][A-Za-z0-9_.-]*)\??\s*:\s*[^=;\n]+?=\s*(["'`])([^"'`\s]{16,})\2/g;
+const FALLBACK_QUOTED_ASSIGNMENT =
+  /\b([A-Za-z_][A-Za-z0-9_.-]*)\s*(?::[^=;\n]+?)?=\s*process\.env\s*(?:\.[A-Za-z_][A-Za-z0-9_]*|\[[^\]]+\])\s*(?:\|\||\?\?)\s*(["'`])([^"'`\s]{16,})\2/g;
 const BARE_ASSIGNMENT =
   /^\s*(?:export\s+|ENV\s+|-\s+)?([A-Za-z_][A-Za-z0-9_.-]*)\s*[:=]\s*([^\s"'`#;,]{16,})\s*(?:[#;].*)?$/;
 const BARE_ASSIGNMENT_EXTENSIONS = new Set([
@@ -191,7 +210,7 @@ const FIX =
 export function findSecrets(file: string, content: string): RawHit[] {
   const hits: RawHit[] = [];
   const bare = allowsBareAssignment(file);
-  const lines = splitLines(content);
+  const lines = readCodeLines(file, content);
   lines.forEach((line, index) => {
     const lineNumber = index + 1;
     const keys = findProviderKeys(line).filter((key) => !isPlaceholder(key.value));
@@ -207,6 +226,11 @@ export function findSecrets(file: string, content: string): RawHit[] {
     const candidates: { name: string; value: string }[] = [];
     for (const match of line.matchAll(QUOTED_ASSIGNMENT)) {
       if (match[1] !== undefined && match[3] !== undefined) candidates.push({ name: match[1], value: match[3] });
+    }
+    for (const pattern of [TYPED_QUOTED_ASSIGNMENT, FALLBACK_QUOTED_ASSIGNMENT]) {
+      for (const match of line.matchAll(pattern)) {
+        if (match[1] !== undefined && match[3] !== undefined) candidates.push({ name: match[1], value: match[3] });
+      }
     }
     if (bare) {
       const match = BARE_ASSIGNMENT.exec(line);

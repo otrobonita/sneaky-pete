@@ -1,6 +1,7 @@
 // The repository readers of section 4.5 and the two small parts of the gate that exist.
 
 import assert from 'node:assert/strict';
+import { spawnSync } from 'node:child_process';
 import { mkdirSync, symlinkSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { after, before, describe, it } from 'node:test';
@@ -164,7 +165,7 @@ describe('the directory reader', () => {
     assert.deepEqual(view.fileRecords().map((record) => record.file), expected);
     assert.deepEqual(view.list('a/*.txt'), ['a/B.txt', 'a/a.txt', 'a/root-only.txt', 'a/z.txt']);
     assert.deepEqual(view.list('**/secret.txt'), ['c/secret.txt']);
-    assert.deepEqual(view.skipped, { binary: 0, tooLarge: 0, links: 0 });
+    assert.deepEqual(view.skipped, { binary: 0, tooLarge: 0, links: 0, ignored: 10 });
     assert.equal(view.read('keep.log'), 'kept\n');
     assert.throws(() => view.read('debug.log'), /No such file/);
     assert.throws(() => view.read('../outside.txt'), /No such file/);
@@ -244,6 +245,34 @@ describe('the directory reader', () => {
     assert.deepEqual(view.list('**'), []);
     assert.deepEqual(view.fileRecords(), []);
     assert.throws(() => new DirectoryRepositoryView(join(folder, 'no-such-folder')));
+  });
+
+  it('skips a Windows file name with an unpaired surrogate instead of stopping the scan', (t) => {
+    if (process.platform !== 'win32') {
+      t.skip('Windows file names have UTF-16 code units.');
+      return;
+    }
+    const root = join(folder, 'unpaired-surrogate-name');
+    mkdirSync(root);
+    const script = '[IO.File]::WriteAllText((Join-Path $env:PETE_ROOT ([string][char]0xD800 + ".txt")), "x")';
+    const created = spawnSync('powershell.exe', ['-NoProfile', '-NonInteractive', '-Command', script], {
+      env: { ...process.env, PETE_ROOT: root },
+      encoding: 'utf8',
+    });
+    if (created.status !== 0) {
+      t.skip(`PowerShell could not create the file: ${created.stderr}`);
+      return;
+    }
+    const view = new DirectoryRepositoryView(root);
+    assert.deepEqual(view.list('**'), []);
+    assert.equal(view.skipped.invalidNames, 1);
+    const result = cli(['scan', root, '--json', '--now', NOW]);
+    assert.equal(result.code, 0, result.stderr);
+    const report = JSON.parse(result.stdout) as RunReport;
+    const last = report.evidence[report.evidence.length - 1];
+    const files = last?.payload['files'];
+    assert.ok(typeof files === 'object' && files !== null && !Array.isArray(files));
+    assert.equal(files['invalidNames'], 1);
   });
 
   it('gives the same report as the in-memory reader for the same tree', () => {

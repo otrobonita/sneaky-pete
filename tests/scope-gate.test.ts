@@ -546,3 +546,138 @@ describe('the gate: strict timestamp validation', () => {
     if (!result.allowed) assert.equal(result.code, 'not-yet-valid');
   });
 });
+
+describe('the gate: whole-day and overnight windows', () => {
+  function scopeWith(windows: ScopeFile['windows']): ScopeFile {
+    return {
+      version: 'sneaky-pete.scope.v1',
+      service: 'shop',
+      environments: [],
+      excludedPaths: [],
+      budget: { total: 100, perSecond: 10, burst: 20 },
+      windows,
+      triggers: ['schedule'],
+      contacts: [],
+      stopFile: '.sneaky-pete/STOP',
+    };
+  }
+
+  function attempt(scope: ScopeFile, now: string) {
+    const token = signToken({
+      selfScheduled: true,
+      scopeFile: { digest: sha256OfCanonical(scope), environmentTags: [] },
+    });
+    return verifyGate(
+      gateInput({
+        now,
+        token,
+        scopeFile: scope,
+        request: { ...request, selfScheduled: true, impacts: ['canary-write'] },
+      }),
+    );
+  }
+
+  it('accepts a whole-day window, written 00:00 to 24:00 or as an equal pair', () => {
+    for (const window of [
+      { days: ['tue'], from: '00:00', to: '24:00', timeZone: 'Europe/Stockholm' },
+      { days: ['tue'], from: '00:00', to: '00:00', timeZone: 'Europe/Stockholm' },
+    ]) {
+      const scope = scopeWith([window]);
+      assert.deepEqual(validateScopeFile(scope), []);
+      const result = attempt(scope, NOW);
+      assert.equal(result.allowed, true, result.allowed ? '' : result.message);
+    }
+  });
+
+  it('lets an overnight window include the morning after an allowed start day', () => {
+    const scope = scopeWith([{ days: ['mon'], from: '22:00', to: '06:00', timeZone: 'Europe/Stockholm' }]);
+    const result = attempt(scope, '2026-12-22T02:00:00.000Z'); // Tuesday 03:00 in Stockholm
+    assert.equal(result.allowed, true, result.allowed ? '' : result.message);
+    const wrongStart = scopeWith([{ days: ['tue'], from: '22:00', to: '06:00', timeZone: 'Europe/Stockholm' }]);
+    const denied = attempt(wrongStart, '2026-12-22T02:00:00.000Z');
+    assert.equal(denied.allowed, false);
+    if (!denied.allowed) assert.equal(denied.code, 'outside-window');
+  });
+});
+
+describe('the gate: identities with an ambiguous key', () => {
+  it('rejects the same public key listed as both person and bot instead of using file order', () => {
+    const ambiguous = {
+      ...identities,
+      identities: [
+        ...identities.identities,
+        { id: 'bot-with-person-key', kind: 'bot' as const, displayName: 'Second owner', publicKey: personPublic },
+      ],
+    };
+    const problems = validateIdentities(ambiguous);
+    assert.ok(problems.some((problem) => problem.includes('public key')));
+    const result = verifyGate(gateInput({ identities: ambiguous }));
+    assert.equal(result.allowed, false);
+    if (!result.allowed) assert.equal(result.code, 'invalid-identities');
+  });
+
+  it('rejects a duplicate identity id', () => {
+    const duplicate = {
+      ...identities,
+      identities: [...identities.identities, { ...identities.identities[1], publicKey: publicKeyOf(strangerKey) }],
+    };
+    assert.ok(validateIdentities(duplicate).some((problem) => problem.includes('appears more than once')));
+  });
+});
+
+describe('the gate: unrepresentable token strings', () => {
+  it('refuses a lone surrogate tokenId as a bad signature instead of throwing', () => {
+    const token = { ...signToken(), tokenId: '\ud800' };
+    assert.deepEqual(validateScopeToken(token), []);
+    let result: ReturnType<typeof verifyGate> | undefined;
+    assert.doesNotThrow(() => {
+      result = verifyGate(gateInput({ token }));
+    });
+    assert.equal(result?.allowed, false);
+    if (result !== undefined && !result.allowed) assert.equal(result.code, 'bad-signature');
+  });
+});
+
+describe('the gate: malformed scope inputs are refusals, not throws', () => {
+  const base: ScopeFile = {
+    version: 'sneaky-pete.scope.v1',
+    service: 'shop',
+    environments: [],
+    excludedPaths: [],
+    budget: { total: 100, perSecond: 10, burst: 20 },
+    windows: [],
+    triggers: ['schedule'],
+    contacts: [],
+    stopFile: 'stop',
+  };
+
+  it('refuses malformed environments, missing tags and an empty window', () => {
+    const malformed: unknown[] = [
+      { ...base, environments: [null] },
+      {
+        ...base,
+        environments: [{ name: 'local', class: 'local', hosts: [], lanes: [1], maxImpact: 'canary-write' }],
+      },
+      { ...base, windows: [{}] },
+    ];
+    for (const value of malformed) {
+      const token = signToken({ scopeFile: { digest: '0'.repeat(64), environmentTags: [] } });
+      let result: ReturnType<typeof verifyGate> | undefined;
+      assert.doesNotThrow(() => {
+        result = verifyGate(gateInput({ token, scopeFile: value as ScopeFile }));
+      });
+      assert.equal(result?.allowed, false);
+      if (result !== undefined && !result.allowed) assert.equal(result.code, 'invalid-scope-file');
+    }
+  });
+
+  it('refuses a 1e999 requestBudget number as a malformed token instead of throwing', () => {
+    const token = { ...signToken(), requestBudget: { total: 1e999, perSecond: 10, burst: 20 } };
+    let result: ReturnType<typeof verifyGate> | undefined;
+    assert.doesNotThrow(() => {
+      result = verifyGate(gateInput({ token }));
+    });
+    assert.equal(result?.allowed, false);
+    if (result !== undefined && !result.allowed) assert.equal(result.code, 'malformed-token');
+  });
+});

@@ -82,6 +82,14 @@ export function renderPlain(report: RunReport, catalog: Catalog): string {
         `Left out: ${count(binary, 'binary file', 'binary files')}, ${count(tooLarge, 'file over the size limit', 'files over the size limit')} and ${count(links, 'link', 'links')}.`,
       );
     }
+    const ignored = Number(left['ignored'] ?? 0);
+    if (ignored > 0) {
+      line(`Left out by ignore rules or a skipped folder: ${count(ignored, 'file', 'files')}.`);
+    }
+    const invalidNames = Number(left['invalidNames'] ?? 0);
+    if (invalidNames > 0) {
+      line(`Left out because the file name could not be decoded: ${count(invalidNames, 'file', 'files')}.`);
+    }
     const trackedIgnored = Number(left['trackedIgnored'] ?? 0);
     if (trackedIgnored > 0) {
       line(

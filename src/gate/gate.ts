@@ -221,6 +221,8 @@ export function validateIdentities(value: unknown): string[] {
   if (value['version'] !== 'sneaky-pete.identities.v1') problems.push('version must be sneaky-pete.identities.v1.');
   const identities = value['identities'];
   if (!Array.isArray(identities)) return [...problems, 'identities must be an array.'];
+  const ids = new Set<string>();
+  const keys = new Set<string>();
   for (const identity of identities) {
     if (
       !isRecord(identity) ||
@@ -231,7 +233,14 @@ export function validateIdentities(value: unknown): string[] {
       !isEd25519PublicKey(identity['publicKey'])
     ) {
       problems.push('an identity must be { id, kind, displayName, publicKey }.');
+      continue;
     }
+    const id = identity['id'] as string;
+    const key = identity['publicKey'] as string;
+    if (ids.has(id)) problems.push(`identity id ${id} appears more than once.`);
+    ids.add(id);
+    if (keys.has(key)) problems.push('a public key may belong to only one identity.');
+    keys.add(key);
   }
   return problems;
 }
@@ -351,7 +360,7 @@ function minutesOf(text: string): number | null {
   if (match === null) return null;
   const hours = Number(match[1]);
   const minutes = Number(match[2]);
-  if (hours > 23 || minutes > 59) return null;
+  if (hours > 24 || minutes > 59 || (hours === 24 && minutes !== 0)) return null;
   return hours * 60 + minutes;
 }
 
@@ -364,6 +373,9 @@ function inWindow(
     parts = new Intl.DateTimeFormat('en-US', {
       timeZone: window.timeZone,
       weekday: 'short',
+      year: 'numeric',
+      month: '2-digit',
+      day: '2-digit',
       hour: '2-digit',
       minute: '2-digit',
       hourCycle: 'h23',
@@ -374,13 +386,23 @@ function inWindow(
   const get = (type: string): string => parts.find((part) => part.type === type)?.value ?? '';
   const day = get('weekday').toLowerCase().slice(0, 3);
   const nowMinutes = Number(get('hour')) * 60 + Number(get('minute'));
-  const dayAllowed = window.days.some((candidate) => candidate.toLowerCase().slice(0, 3) === day);
-  if (!dayAllowed) return false;
+  const dayMatches = (candidate: string): boolean =>
+    window.days.some((allowed) => allowed.toLowerCase().slice(0, 3) === candidate);
+  const dayAllowed = dayMatches(day);
   const from = minutesOf(window.from);
   const to = minutesOf(window.to);
   if (from === null || to === null) return false;
-  if (from <= to) return nowMinutes >= from && nowMinutes < to;
-  return nowMinutes >= from || nowMinutes < to;
+  // from == to is a whole day. 24:00 is accepted as the end of a whole-day window.
+  if (from === to) return dayAllowed;
+  if (from < to) return dayAllowed && nowMinutes >= from && nowMinutes < to;
+  // An overnight window that starts on an allowed day includes the next morning.
+  if (nowMinutes >= from) return dayAllowed;
+  if (nowMinutes < to) {
+    const previous = new Date(Date.UTC(Number(get('year')), Number(get('month')) - 1, Number(get('day')) - 1));
+    const previousDay = ['sun', 'mon', 'tue', 'wed', 'thu', 'fri', 'sat'][previous.getUTCDay()] ?? '';
+    return dayMatches(previousDay);
+  }
+  return false;
 }
 
 interface HostLike {
@@ -474,7 +496,14 @@ export function verifyGate(input: GateInput): GateResult {
 
   const unsigned = { ...(token as unknown as Record<string, JsonValue>) };
   delete unsigned['signature'];
-  if (!verifyEd25519(canonicalize(unsigned), token.signature, token.signedBy.publicKey)) {
+  let signatureOkay: boolean;
+  try {
+    signatureOkay = verifyEd25519(canonicalize(unsigned), token.signature, token.signedBy.publicKey);
+  } catch {
+    // A string with a lone surrogate cannot be canonical JSON; it cannot have a valid signature.
+    signatureOkay = false;
+  }
+  if (!signatureOkay) {
     return fail('signature', 'bad-signature', 'The Ed25519 signature of the token does not match.');
   }
   steps.push('signature');
