@@ -155,7 +155,10 @@ export function parseIndex(bytes: Buffer): IndexResult {
   }
 
   const expected = createHash('sha1').update(bytes.subarray(0, bodyEnd)).digest();
-  if (!expected.equals(bytes.subarray(bodyEnd))) {
+  const trailer = bytes.subarray(bodyEnd);
+  // index.skipHash writes an all-zero trailer instead of the SHA-1 checksum.
+  const skippedChecksum = trailer.every((byte) => byte === 0);
+  if (!skippedChecksum && !expected.equals(trailer)) {
     return { usable: false, note: 'The git index does not match its checksum.' };
   }
   if (split) {
