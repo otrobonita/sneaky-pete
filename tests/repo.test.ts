@@ -86,7 +86,7 @@ describe('the commit of a repository', () => {
     }
   });
 
-  it('is read through the pointer file of a linked worktree', () => {
+  it('reads a pointer file only when it stays inside the folder', () => {
     const root = folderWith({
       'main/.git/HEAD': head,
       'main/.git/refs/heads/main': `${other}\n`,
@@ -97,7 +97,9 @@ describe('the commit of a repository', () => {
       'broken/.git': 'not a pointer\n',
     });
     assert.equal(readHeadCommit(join(root, 'main')), other);
-    assert.equal(readHeadCommit(join(root, 'tree')), commit);
+    // A pointer to a folder outside the one that was asked to be read is refused, even when it
+    // looks like the git directory of a linked worktree.
+    assert.equal(readHeadCommit(join(root, 'tree')), null);
     assert.equal(readHeadCommit(join(root, 'broken')), null);
     // The folder above a repository is not a repository.
     assert.equal(readHeadCommit(root), null);

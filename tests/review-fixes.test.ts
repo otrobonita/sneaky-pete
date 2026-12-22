@@ -1,0 +1,80 @@
+// Regression tests for the first six findings of the Milestone 3 review:
+// a .git pointer may not leave the folder, inflate has a cap, and the two backtracking
+// patterns answer in linear time.
+
+import assert from 'node:assert/strict';
+import { mkdirSync, writeFileSync } from 'node:fs';
+import { join } from 'node:path';
+import { performance } from 'node:perf_hooks';
+import { describe, it } from 'node:test';
+import { deflateSync } from 'node:zlib';
+import { PATTERNS } from '../src/checks/sp41.js';
+import { isIgnored, parseIgnoreFile } from '../src/core/ignore.js';
+import { gitCommonDirectoryOf, gitDirectoryOf } from '../src/repo/git.js';
+import { GitObjectError, GitObjectStore, MAX_GIT_OBJECT_BYTES } from '../src/repo/git-objects.js';
+import { removeFolder, temporaryFolder } from './helpers.js';
+
+describe('the Milestone 3 review: fail-closed and bounded readers', () => {
+  it('refuses a .git pointer outside the scanned folder, and a commondir pointer that leaves it', () => {
+    const folder = temporaryFolder();
+    try {
+      const repository = join(folder, 'repo');
+      const outside = join(folder, 'outside');
+      mkdirSync(repository, { recursive: true });
+      mkdirSync(outside, { recursive: true });
+      writeFileSync(join(outside, 'HEAD'), 'ref: refs/heads/main\n', 'utf8');
+
+      writeFileSync(join(repository, '.git'), 'gitdir: ../outside\n', 'utf8');
+      assert.equal(gitDirectoryOf(repository), null);
+
+      writeFileSync(join(repository, '.git'), `gitdir: ${outside}\n`, 'utf8');
+      assert.equal(gitDirectoryOf(repository), null);
+
+      const inside = join(repository, '.git-inside');
+      mkdirSync(inside, { recursive: true });
+      writeFileSync(join(repository, '.git'), 'gitdir: .git-inside\n', 'utf8');
+      assert.equal(gitDirectoryOf(repository), inside);
+
+      writeFileSync(join(inside, 'commondir'), '../../outside\n', 'utf8');
+      assert.equal(gitCommonDirectoryOf(inside, repository), inside);
+    } finally {
+      removeFolder(folder);
+    }
+  });
+
+  it('refuses a loose git object that would inflate past the cap', () => {
+    const folder = temporaryFolder();
+    try {
+      const oid = 'a'.repeat(40);
+      const body = Buffer.alloc(MAX_GIT_OBJECT_BYTES + 1, 0x61);
+      const content = Buffer.concat([Buffer.from(`blob ${String(body.length)}\0`, 'ascii'), body]);
+      mkdirSync(join(folder, 'objects', oid.slice(0, 2)), { recursive: true });
+      writeFileSync(join(folder, 'objects', oid.slice(0, 2), oid.slice(2)), deflateSync(content));
+      const store = new GitObjectStore(folder);
+      assert.throws(
+        () => store.read(oid),
+        (error: unknown) =>
+          error instanceof GitObjectError && /too large|not a valid compressed/.test(error.message),
+      );
+    } finally {
+      removeFolder(folder);
+    }
+  });
+
+  it('matches a hostile chmod line without catastrophic backtracking', () => {
+    const line = `chmod ${'--a '.repeat(27)}x`;
+    assert.ok(line.length >= 110 && line.length <= 130);
+    const started = performance.now();
+    for (const { pattern } of PATTERNS) pattern.test(line);
+    const elapsed = performance.now() - started;
+    assert.ok(elapsed < 1000, `the patterns took ${elapsed.toFixed(1)} ms`);
+  });
+
+  it('matches a hostile .gitignore line in linear time', () => {
+    const rules = parseIgnoreFile('*a*a*a*a*a*a\n', '');
+    const started = performance.now();
+    assert.equal(isIgnored(rules, `${'a'.repeat(100)}b`, false), false);
+    const elapsed = performance.now() - started;
+    assert.ok(elapsed < 1000, `the ignore rule took ${elapsed.toFixed(1)} ms`);
+  });
+});

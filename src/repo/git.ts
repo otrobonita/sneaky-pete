@@ -1,5 +1,5 @@
 import { existsSync, readFileSync, statSync } from 'node:fs';
-import { join, resolve } from 'node:path';
+import { isAbsolute, join, relative, resolve } from 'node:path';
 
 const OBJECT_ID = /^[0-9a-f]{40}(?:[0-9a-f]{24})?$/;
 // A reference name is read from the repository, so it is checked before it is used as a path.
@@ -11,6 +11,12 @@ function readTrimmed(path: string): string | null {
   } catch {
     return null;
   }
+}
+
+/** True when `candidate` is `root` itself or somewhere below it. A `.git` pointer may not escape. */
+function isInside(root: string, candidate: string): boolean {
+  const fromRoot = relative(resolve(root), resolve(candidate));
+  return fromRoot === '' || (!fromRoot.startsWith('..') && !isAbsolute(fromRoot));
 }
 
 /**
@@ -25,7 +31,9 @@ export function gitDirectoryOf(root: string): string | null {
   if (stat.isFile()) {
     const pointer = /^gitdir:\s*(.+)$/.exec(readTrimmed(gitDirectory) ?? '');
     if (pointer?.[1] === undefined) return null;
-    return resolve(root, pointer[1]);
+    const resolved = resolve(root, pointer[1]);
+    if (!isInside(root, resolved)) return null;
+    return resolved;
   }
   return null;
 }
@@ -34,9 +42,12 @@ export function gitDirectoryOf(root: string): string | null {
  * The git directory that holds the shared objects and references of a worktree, usually the git
  * directory itself.
  */
-export function gitCommonDirectoryOf(gitDirectory: string): string {
+export function gitCommonDirectoryOf(gitDirectory: string, root: string): string {
   const common = readTrimmed(join(gitDirectory, 'commondir'));
-  return common === null ? gitDirectory : resolve(gitDirectory, common);
+  if (common === null) return gitDirectory;
+  const resolved = resolve(gitDirectory, common);
+  // A `commondir` pointer is repository content too: it may not lead outside the folder read.
+  return isInside(root, resolved) ? resolved : gitDirectory;
 }
 
 /**
@@ -53,7 +64,7 @@ export function readHeadCommit(root: string): string | null {
   if (reference === undefined || !SAFE_REF.test(reference) || reference.split('/').includes('..')) {
     return null;
   }
-  const commonDirectory = gitCommonDirectoryOf(gitDirectory);
+  const commonDirectory = gitCommonDirectoryOf(gitDirectory, root);
   for (const directory of [gitDirectory, commonDirectory]) {
     const loose = readTrimmed(join(directory, ...reference.split('/')));
     if (loose !== null && OBJECT_ID.test(loose)) return loose;

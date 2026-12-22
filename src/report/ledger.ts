@@ -84,7 +84,7 @@ export function verifyEvidenceChain(events: readonly EvidenceEvent[]): ChainChec
 }
 
 export interface VerifyReportOptions {
-  /** The signer's Ed25519 public key, base64url. Needed when the report carries a signature. */
+  /** The signer's Ed25519 public key, base64url. When it is given, the report must be signed. */
   publicKey?: string;
 }
 
@@ -101,12 +101,14 @@ export function verifyReport(report: RunReport, options: VerifyReportOptions = {
   if ((report.version as string) !== 'sneaky-pete.report.v1') {
     problems.push(`The report says it has version ${String(report.version)}, which this engine does not read.`);
   }
-  if (report.signature !== null) {
-    if (options.publicKey === undefined) {
-      problems.push('The report is signed. Give the signer\'s public key to check the signature.');
-    } else if (!verifyEd25519(reportSigningInput(report), report.signature, options.publicKey)) {
-      problems.push('The report signature does not match the report.');
+  if (report.signature === null) {
+    if (options.publicKey !== undefined) {
+      problems.push('The report is unsigned. A public key was given, so a signature was expected.');
     }
+  } else if (options.publicKey === undefined) {
+    problems.push('The report is signed. Give the signer\'s public key to check the signature.');
+  } else if (!verifyEd25519(reportSigningInput(report), report.signature, options.publicKey)) {
+    problems.push('The report signature does not match the report.');
   }
   const first = report.evidence[0];
   const last = report.evidence[report.evidence.length - 1];

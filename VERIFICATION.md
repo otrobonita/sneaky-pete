@@ -43,7 +43,7 @@ This register tracks every objective verification bar in Sneaky Pete, its accept
 | Step | Result |
 | :--- | :--- |
 | Type check and build, with strict TypeScript | No error |
-| Tests | 433 of 433 passed, in twenty-three test files |
+| Tests | 439 of 439 passed, in twenty-four test files |
 | Compliance check | 15 rules, no violation |
 | README example | 25,732 bytes, same digest |
 
@@ -77,7 +77,7 @@ None of these is part of `npm run verify`, and nobody has to repeat one for a ba
 ### This repository, the README example and an unreadable file
 
 - **A scan of this repository with its own tool** (2026-12-21) exited with 0: no finding in 80 files, and the report counted `trackedIgnored: 0`. Seven binary files were left out and counted. Three files carry the fixture marker and were left out, and the report names them: `src/bench/twins.ts`, `tests/checks.test.ts` and `tests/report.test.ts`.
-- **The example in the README** was run as written. The vulnerable twin gives one finding at the line the README shows and exit code 1. The fixed twin gives none and exit code 0. With `--json`, the report of the vulnerable twin has 25,732 bytes and the SHA-256 digest `0c02c29415aa2d5f24d472f645e4415aecf103d21e994d2093d0226a5ae21369`, in two runs. Another machine should give the same bytes, and that has not been tried.
+- **The example in the README** was run as written. The vulnerable twin gives one finding at the line the README shows and exit code 1. The fixed twin gives none and exit code 0. With `--json`, the report of the vulnerable twin has 25,732 bytes and the SHA-256 digest `aeb7e5582c1faf85de353b857c9f7beab9ac10671b6ea2e4f96f90b601a8492d`, in two runs. Another machine should give the same bytes, and that has not been tried.
 - **A file that cannot be read.** A scan of a folder that held one file without read permission exited with 2, named the file on standard error and wrote no report.
 
 ### The names in three documents
@@ -283,6 +283,20 @@ Trivy flagged 60 of 1,000 vulnerable twins and 60 of 1,000 fixed twins, all of t
 
 `src/bench/mutation-score.ts` has `seededMutationSuite(seed)` and `securityMutationScore`: killed compiled guard mutants divided by all compiled guard mutants, with the non-compiling ones counted apart. On the 50 seeded suites seeds 1 to 50 the score is reproduced exactly: 221 killed of 326 valid mutants, with 33 discarded.
 
+### Review corrections (2026-12-22)
+
+The Milestone 3 review found fail-open edges in the trust core and the readers. Fixed here:
+
+1. `verifyReport` refuses an unsigned report when a public key was supplied; a stripped signature is no longer "Valid." with `--key`.
+2. `validateScopeFile` now checks every environment, including `maxImpact`; a missing or misspelled impact is `invalid-scope-file`. The impact rank lookup also defaults to read-only.
+3. A `.git` or `commondir` pointer may not leave the folder being read.
+4. Git object inflation is capped at `MAX_GIT_OBJECT_BYTES` (2 MiB), for loose objects and pack objects.
+5. The SP-41 `chmod` flag group is unambiguous; the hostile line no longer backtracks.
+6. `.gitignore` matching is a linear automaton, not a backtracking regular expression.
+7. The jurisdiction pack's country must equal the token's country (`jurisdiction-country-mismatch`).
+8. A request with no lane, family, target or impact is `malformed-request`; lane 1 needs a repository target.
+
+Regression tests are in `tests/review-fixes.test.ts` and the new cases in `tests/scope-gate.test.ts`, `tests/report-verify.test.ts` and `tests/repo.test.ts`. The review findings about acceptance bars that could pass by construction, twin-seed independence, detection quality and the smaller items remain open and are not claimed fixed here.
 ---
 
 ## What Is Not Verified
