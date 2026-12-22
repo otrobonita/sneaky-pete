@@ -46,7 +46,7 @@ This register tracks every objective verification bar in Sneaky Pete, its accept
 | Step | Result |
 | :--- | :--- |
 | Type check and build, with strict TypeScript | No error |
-| Tests | 512 of 512 passed, in thirty-seven test files |
+| Tests | 513 of 513 passed, in thirty-seven test files |
 | Compliance check | 15 rules, no violation |
 | README example | 25,732 bytes, same digest |
 
@@ -320,7 +320,7 @@ Trivy flagged 60 of 1,000 vulnerable twins and 60 of 1,000 fixed twins, all of t
 
 As of 2026-12-22, Milestone 4 steps 4.1 to 4.7 are `checked`, and the three Milestone 4 bars `SP-ACC-015`, `SP-ACC-016` and `SP-ACC-017` are `checked`. Of the 23 acceptance bars, 17 are `checked`, none is `not run` and 6 are `not built`. The four bars withdrawn after the review (`SP-ACC-008`, `SP-ACC-009`, `SP-ACC-011`, `SP-ACC-014`) were restored after their tests were made able to fail.
 
-The review findings outside those four bars (B1 to B5, C, D2 to D12 and E) remain open. This close records them; it does not claim they were fixed. `npm run verify` passes with 512 tests in 37 test files.
+The review findings outside those four bars (B1 to B5, C, D2 to D12 and E) remain open. This close records them; it does not claim they were fixed. `npm run verify` passes with 513 tests in 37 test files.
 ### Review corrections (2026-12-22)
 
 The Milestone 3 review found fail-open edges in the trust core and the readers. Fixed here:
