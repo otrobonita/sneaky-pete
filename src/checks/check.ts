@@ -3,9 +3,12 @@
 
 import {
   baseName,
+  commentStyleOf,
   extensionOf,
   isDocumentation,
   isMarkedSynthetic,
+  splitLines,
+  stripComment,
 } from '../core/text.js';
 import type { CatalogId, RepositoryView } from '../core/types.js';
 
@@ -94,6 +97,12 @@ export function selectFiles(
     selection.files.push({ file, content });
   }
   return selection;
+}
+
+/** The lines of a source file with its comments removed, as line checks must read them. */
+export function readCodeLines(file: string, content: string): string[] {
+  const style = commentStyleOf(file);
+  return splitLines(content).map((line) => stripComment(line, style));
 }
 
 /** Hand-written files that are not prose. The agent-residue checks read these. */

@@ -1,7 +1,7 @@
 // SP-30: the whole request body is passed to a create or update on a model that has
 // privileged fields (specification, section 3).
 
-import { splitLines } from '../core/text.js';
+import { readCodeLines } from './check.js';
 import type { RepositoryView } from '../core/types.js';
 import {
   type CheckOutcome,
@@ -24,7 +24,7 @@ function run(view: RepositoryView): CheckOutcome {
   );
   const detections: Detection[] = [];
   for (const { file, content } of selection.files) {
-    splitLines(content).forEach((line, index) => {
+    readCodeLines(file, content).forEach((line, index) => {
       if (!WHOLE_BODY.test(line)) return;
       detections.push({
         detector: DETECTOR,

@@ -5,7 +5,7 @@
   "checks": [
     {
       "file": "src/checks/check.ts",
-      "digest": "045b59c97e83448a0d5b669b0883192734c08bbadb2d812866a2cae5cabce293"
+      "digest": "013c7f8c83876659b521c05b62543d8105d42965d7753557a4526e095faf036d"
     },
     {
       "file": "src/checks/graph-support.ts",
@@ -61,63 +61,63 @@
     },
     {
       "file": "src/checks/sp11.ts",
-      "digest": "c0aa508d622624632d7c2b6258d45bba8015fa8cc0c76eb133e2a6cb2142df83"
+      "digest": "386f3c2ea1d81be49f787039e55de501b1fc0f6b8bb33ef2e4c797e5c8d50df6"
     },
     {
       "file": "src/checks/sp12.ts",
-      "digest": "6c15088950370b4fd020c822c862af98a0a53f5a1a2991af75667ddb161ca841"
+      "digest": "ff95ea2c608086b15e1ce8d131b1820da49e259a1269cff1ebe691856fb192bf"
     },
     {
       "file": "src/checks/sp13.ts",
-      "digest": "3d6e15d61d28373689c3399e477613c3e69f08c1453b89895de85afa8d55b240"
+      "digest": "b9fae4e19bd59e0a810cad5344da9cc95ed7e14b3c1cce7996a4f8aadf32801a"
     },
     {
       "file": "src/checks/sp14.ts",
-      "digest": "83f420e405d424b7f450019516e83e9f27ae6d2045ed537901ae4e1f1ac933a8"
+      "digest": "05c100dc8c9795bb0db7aea169b9d0a98f9692547ceec64a64c1000f4275cd08"
     },
     {
       "file": "src/checks/sp15.ts",
-      "digest": "827bf1969cef62836f964cacb1ab01e5cce74928ef0cae7e4cb4d43ae5ca5ab7"
+      "digest": "b5043829c8fe349a6406dca2e484925f6e5df9607d75f072bb047883c0db4d2d"
     },
     {
       "file": "src/checks/sp16.ts",
-      "digest": "4a3497a9f48c9aa55e15d0c897a6244bb3d72397deb01a8680c1f3ea3c99c9fc"
+      "digest": "6cfae7235083ecb7c7d96958e3ff9a93e55137dd66b0d3a4a11e0f3828d81293"
     },
     {
       "file": "src/checks/sp17.ts",
-      "digest": "681280d301bed4b92674c548a13ef9efa6528f55ce97753912ed25ac66e58346"
+      "digest": "9ea882148a8205157ee78db16b6737a53d8a7a5a289623eb95bdda848717bd5d"
     },
     {
       "file": "src/checks/sp18.ts",
-      "digest": "ebf8b8140ac0b7500ae2f16ed8d799f9a17c9c9a804b96e1d38ff698c6f73e0f"
+      "digest": "2fbf22730fbd5cb516d79a2c075e815f50fad457c613bc834cab10be11299198"
     },
     {
       "file": "src/checks/sp19.ts",
-      "digest": "c5cd3246000e7b792c449212d67fe9f9814d9f325b085db521b854a393028f0a"
+      "digest": "6dd4c9a13050ffb904574acefb6d4e5ab0be16759e774397608cfde5fd7df527"
     },
     {
       "file": "src/checks/sp20.ts",
-      "digest": "a5d05b499bcaa368680d933292d63dbe43645a0935baf7d1651a705e439e0708"
+      "digest": "6df8b67f195e0024266973c6680dc2189fd2ee14d4e4d9e2de2d8bcddf1e66dd"
     },
     {
       "file": "src/checks/sp21.ts",
-      "digest": "0d95fe8b2aa788e8483e0baec00914c69326e93a9635457f3e1a5b33cb10255c"
+      "digest": "4ec2f5bdab97d44df629084303e55d18ac5bb7011fb9a47b3a0928b90946a29f"
     },
     {
       "file": "src/checks/sp22.ts",
-      "digest": "292efe09789b4f25b7e937f656f1b41f0b24e87c230e6d82683239abfa3f7c1a"
+      "digest": "121b528e4483b18732b8cefb5e61e81b0fb4a70dd3f6fd1f84e285933bf98fdc"
     },
     {
       "file": "src/checks/sp23.ts",
-      "digest": "e9feb321a316edc80f1d47100890cd8f5deab6be1bf5e7e39f843cbb0d943f94"
+      "digest": "69c4294a2900d11ab2a2054d336393f69bef63c412a23a93888c31cbc0fd1d27"
     },
     {
       "file": "src/checks/sp24.ts",
-      "digest": "6d6d66919e4c62584c4f31c657ba5209208b2eb5536f0fc25e253b62bf9ea992"
+      "digest": "4cffa775e1375b0d09813ec4d4cbc41ee71302cb4085d6dff5033e4371341c74"
     },
     {
       "file": "src/checks/sp25.ts",
-      "digest": "035d7ff6a9b4ee1175d6d195d49e910a0b7ac08998c62970d4a387abf10aff96"
+      "digest": "12b097c9d3e8410023a815100751cac632c424c955a134ef938f4ba5042c69da"
     },
     {
       "file": "src/checks/sp26.ts",
@@ -125,55 +125,55 @@
     },
     {
       "file": "src/checks/sp27.ts",
-      "digest": "1fbd3784cfc0916d1f77a9d155c3077a1a9286191b6d5b3677a2088c3d0361c8"
+      "digest": "15a763ac7a0d73ee18994f07bca9dc779b73a0d7a7ed99128d385117b7baca2f"
     },
     {
       "file": "src/checks/sp28.ts",
-      "digest": "0fb6bf4d1cd4a01c2f66aeb65754fbc89967ffa0ea5f576efcc0613a72fdad9d"
+      "digest": "3edc78e51d328a1158bb90c2745f5530bee4391e135142fac85d7f7e6ffb0bd5"
     },
     {
       "file": "src/checks/sp29.ts",
-      "digest": "8578c1e23642aaed1198d5504dd01230a127ebdebdcb7cc0e218e22717b26014"
+      "digest": "41935cddd0df318b2ab1cb9657063c82e0d45285f7de023304d6320c5ad7b062"
     },
     {
       "file": "src/checks/sp30.ts",
-      "digest": "721fa7c1757453a8fd3741bc3994e08cfe993ada2f3357b2dc4d183a962658ca"
+      "digest": "63a4a0cc96c35a97bb5014a6333d23a6712658b904342d6b611f4d77e3f67b54"
     },
     {
       "file": "src/checks/sp31.ts",
-      "digest": "4c345175ed7b73816917c66c7e3649556b95f5e904c78609c5c18c4e34225cdf"
+      "digest": "570b69fc66d6d36ed36253ef867aaa338d434668d20b033a309a6f8cc5fc0b0e"
     },
     {
       "file": "src/checks/sp32.ts",
-      "digest": "af12652136fe14459ed14b1aa1cf2193a923eda94e5a5ea963b0d9a2043a10e8"
+      "digest": "7a3faab9d3eaa150eb83827daa725b74ea09a9166e8e28e7c06c5ee128698a37"
     },
     {
       "file": "src/checks/sp33.ts",
-      "digest": "abeda4c74da969ec938fd2f713bee5d819e223b15f9d2bded953978fb7e202b2"
+      "digest": "d1043dab44a54611365edcf2e0dda70f185e0183a9fff1403661876981c3eceb"
     },
     {
       "file": "src/checks/sp34.ts",
-      "digest": "e2de38d6300c946440dea0a58349bb3baed4446bccf798d10f9f86c51f1538fd"
+      "digest": "f89707271b5e0087cee720855f79211ef68a7cc7bd29b17bd94e1f0a90ccf12e"
     },
     {
       "file": "src/checks/sp36.ts",
-      "digest": "67c3b604fb2fa252606a24a8d22f590df07e9a62650964a06f15647524d7696b"
+      "digest": "4d91414df3f358852dced51b6fb723828cfde9e357a0502d5387343bb0d99f7e"
     },
     {
       "file": "src/checks/sp37.ts",
-      "digest": "db9128114d0b82228da7aa50020d200f77e4b6e647f5060f5edebc37c4bd8097"
+      "digest": "c41ff0288449a559031127190700d7b809d4c7236390ed3f18d76842a32032a4"
     },
     {
       "file": "src/checks/sp38.ts",
-      "digest": "f4c1b3618b408136787e3970fbf56d1fb070289632a386ed2c64454711cb33b5"
+      "digest": "dc0b0fae8b2377f7e2a76d362b6abb0d42a0401d88250602160f34ece1adc683"
     },
     {
       "file": "src/checks/sp39.ts",
-      "digest": "97b02bf6a15c1a18dd55506de7dead609074f7aa1ad3c13614805bb4fee698de"
+      "digest": "4f59c6d340029a87c78168c4a842d8887eebd360fa9f3eac2aaea936a2b3fcde"
     },
     {
       "file": "src/checks/sp40.ts",
-      "digest": "d6cbd3674e70f03e240b1585d025ea8ffd3bc1d869947e8a685ddd8cde24ed57"
+      "digest": "1db2d3b32c6946cc8c01719891045085e92c45e62b2fd9c669b96b739a545a19"
     },
     {
       "file": "src/checks/sp41.ts",
@@ -185,35 +185,35 @@
     },
     {
       "file": "src/checks/sp43.ts",
-      "digest": "0b012caa3686867c85d83ad2374d4bd8fded0af8ca973ccd6299af66d5e04475"
+      "digest": "30a4f44e44675efdf6b651e30eb644169b8f5d5e3bb3c8b8594bfe73c47d02e3"
     },
     {
       "file": "src/checks/sp44.ts",
-      "digest": "33b61f705c8a28b07341bfbb6aa112f5dadb733fea334ae443fd4f828ddc33a6"
+      "digest": "6bccb8f6acae67ff589d1e2cefffc161cc0026a47fbda1f8284c3672bd68a5ee"
     },
     {
       "file": "src/checks/sp45.ts",
-      "digest": "ee82badca65d029efff8ebaa53ec7fd4d423246893185219884d191f3b3ba3f2"
+      "digest": "851c55c62f96e926a3c481fa2a1d526bf63dd6a23649c6671d24cc03a3b2b113"
     },
     {
       "file": "src/checks/sp46.ts",
-      "digest": "000561d6d73d7b4356658f96b8c0025b6564dd4256909c229dcea126814ceff0"
+      "digest": "55baa5141779c598067a73f47f396e6cad69e9b7806a30cdf5e6421b2f128c0f"
     },
     {
       "file": "src/checks/sp47.ts",
-      "digest": "c48a0a290bb6cabf65c74fb3912ab3094f1f5c55faec1596d686bb63be22605e"
+      "digest": "0d3048d9235489bc4393e59fd96457b99202194a8f6dad015cb3c808893ceb2e"
     },
     {
       "file": "src/checks/sp48.ts",
-      "digest": "4be2e0e3cce93d36de140d2fbf3c08250b2fa528574400b97d1263be3efd0c48"
+      "digest": "9583b6d824873a62f55aac5b613f32c1cc58c5288ed4b0918bf816b377d60698"
     },
     {
       "file": "src/checks/sp49.ts",
-      "digest": "64766573d5c50db9ec7f563495cfc8c71eb2bc21899511ffeaf894d93d58af8d"
+      "digest": "85973c7333bd13f191763116b2730b7493e3d51b8241e97559e717c69b0e2416"
     },
     {
       "file": "src/checks/sp50.ts",
-      "digest": "39ef190c6275a385d1c000f9669124c7dbc2440c2f2c27ccd6bce4d7dff20612"
+      "digest": "8b98678199327bb5df97110519afab11f3a26bc6753e0e090dc747e2b5d9626b"
     },
     {
       "file": "src/checks/storage-rules.ts",
