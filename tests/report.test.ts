@@ -527,7 +527,7 @@ describe('the plain-language report', () => {
     assert.ok(plain.includes('No estimate is given.'));
     assert.ok(plain.includes('It is an upper bound for recall on real code.'));
     assert.ok(plain.includes('This run does not replace a penetration test.'));
-    assert.ok(plain.includes('Signature:      none (signing is not built yet)'));
+    assert.ok(plain.includes('Signature:      none (unsigned report)'));
   });
 
   it('ends with the evidence and how to verify it', () => {

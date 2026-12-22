@@ -638,8 +638,8 @@ const CASES: readonly Case[] = [
     name: 'a bar is "checked" by a command the engine does not have',
     rule: 'documents.statuses',
     file: 'VERIFICATION.md',
-    says: 'SP-ACC-003 is "checked", and its command does not exist: `sneaky-pete report verify`',
-    files: () => changed({ 'VERIFICATION.md': bar('`sneaky-pete report verify`', '`checked`') }),
+    says: 'SP-ACC-003 is "checked", and its command does not exist: `sneaky-pete report render`',
+    files: () => changed({ 'VERIFICATION.md': bar('`sneaky-pete report render`', '`checked`') }),
   },
   {
     name: 'a bar is "checked" by a command that only starts like one the engine has',

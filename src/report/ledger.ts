@@ -6,6 +6,8 @@
 import { canonicalize } from '../core/canonical.js';
 import { sha256Hex, sha256OfCanonical } from '../core/hash.js';
 import type { EvidenceEvent, EvidenceKind, JsonValue, RunReport } from '../core/types.js';
+import { verifyEd25519 } from '../gate/ed25519.js';
+import { reportSigningInput } from './signing.js';
 
 function hashOf(previousHash: string | null, index: number, kind: EvidenceKind, payload: unknown): string {
   const body = canonicalize({ index, kind, payload });
@@ -81,14 +83,18 @@ export function verifyEvidenceChain(events: readonly EvidenceEvent[]): ChainChec
   return { valid: true };
 }
 
+export interface VerifyReportOptions {
+  /** The signer's Ed25519 public key, base64url. Needed when the report carries a signature. */
+  publicKey?: string;
+}
+
 /**
  * Checks a whole report against its own evidence: the chain, the root, and that the header, the
  * findings, the coverage, the summary, the estimates and the fix set are the ones the chain
  * recorded. An empty list means the report is intact. This is the check that `report verify`
- * will run once it is built. Signing is not built, so a report that carries a signature is
- * reported as one this version cannot check.
+ * runs. A report that carries a signature is checked with the public key the caller gives.
  */
-export function verifyReport(report: RunReport): string[] {
+export function verifyReport(report: RunReport, options: VerifyReportOptions = {}): string[] {
   const chain = verifyEvidenceChain(report.evidence);
   if (!chain.valid) return [`Event ${String(chain.index)}: ${chain.reason}`];
   const problems: string[] = [];
@@ -96,7 +102,11 @@ export function verifyReport(report: RunReport): string[] {
     problems.push(`The report says it has version ${String(report.version)}, which this engine does not read.`);
   }
   if (report.signature !== null) {
-    problems.push('The report carries a signature, and this version cannot check signatures.');
+    if (options.publicKey === undefined) {
+      problems.push('The report is signed. Give the signer\'s public key to check the signature.');
+    } else if (!verifyEd25519(reportSigningInput(report), report.signature, options.publicKey)) {
+      problems.push('The report signature does not match the report.');
+    }
   }
   const first = report.evidence[0];
   const last = report.evidence[report.evidence.length - 1];

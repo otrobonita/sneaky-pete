@@ -1,7 +1,7 @@
 // The command line of section 10 of the specification. `runCli` takes its arguments and its
 // output as inputs, so the tests can call it without starting a process.
 
-import { mkdirSync, readdirSync, statSync, writeFileSync } from 'node:fs';
+import { mkdirSync, readFileSync, readdirSync, statSync, writeFileSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
 import { parseArgs } from 'node:util';
 import { CALIBRATION_SEEDS, countRecallMatrix } from '../bench/recall.js';
@@ -11,13 +11,16 @@ import { checkCompliance } from '../compliance/rules.js';
 import { ContentError, loadCatalog, loadRecallMatrix, readEngineVersion } from '../content/load.js';
 import { canonicalize, toPrettyJson } from '../core/canonical.js';
 import { FAMILY_TITLES, catalogDigest } from '../core/catalog.js';
-import type { Catalog, CatalogEntry, CatalogId, Lane } from '../core/types.js';
+import type { Catalog, CatalogEntry, CatalogId, Lane, RunReport } from '../core/types.js';
 import { normalizeNow, readSystemClock } from '../gate/clock.js';
+import { privateKeyFromSeed, signEd25519 } from '../gate/ed25519.js';
 import { STOP_FILE, stopFilePresent } from '../gate/killswitch.js';
 import { DirectoryRepositoryView } from '../repo/directory-view.js';
 import { readHeadCommit } from '../repo/git.js';
+import { verifyReport } from '../report/ledger.js';
 import { renderPlain } from '../report/plain.js';
 import { StaleContentError, scanLaneZero } from '../report/scan.js';
+import { signReport } from '../report/signing.js';
 
 export interface CliIo {
   stdout: (text: string) => void;
@@ -38,6 +41,7 @@ export const COMMANDS: readonly string[] = [
   'bench generate',
   'bench run',
   'compliance',
+  'report verify',
 ];
 
 const USAGE = `sneaky-pete <command> [flags]
@@ -49,6 +53,7 @@ Commands
   bench generate           Write one twin pair, a flawed app and its fixed copy, to a folder
   bench run                Count the recall matrix on the twin pairs
   compliance [path]        Check a Sneaky Pete repository against its own rules
+  report verify <file>     Check a report's evidence chain and its signature
 
 Flags
   --json                   Write canonical JSON to standard output and nothing else
@@ -57,6 +62,8 @@ Flags
   --now <time>             scan: the time to record, such as 2026-12-19T10:00:00Z
   --entry <id>             bench generate: the catalog entry
   --out <path>             bench generate: the folder. bench run: the file for the matrix
+  --signing-key <file>     scan: sign the report with the Ed25519 seed in this file
+  --key <base64url>        report verify: the signer's public key for a signed report
   --help, --version
 
 Exit codes
@@ -79,6 +86,8 @@ const OPTIONS = {
   now: { type: 'string' },
   entry: { type: 'string' },
   out: { type: 'string' },
+  'signing-key': { type: 'string' },
+  key: { type: 'string' },
 } as const;
 
 interface Flags {
@@ -90,6 +99,8 @@ interface Flags {
   now?: string | undefined;
   entry?: string | undefined;
   out?: string | undefined;
+  'signing-key'?: string | undefined;
+  key?: string | undefined;
 }
 
 function onlyFlags(flags: Flags, command: string, allowed: readonly (keyof Flags)[]): void {
@@ -203,8 +214,23 @@ function lanesOf(flags: Flags): Lane[] {
   return lanes.sort((a, b) => a - b);
 }
 
+function readSigningKey(io: CliIo, path: string): ReturnType<typeof privateKeyFromSeed> {
+  let text: string;
+  try {
+    text = readFileSync(resolve(io.cwd, path), 'utf8').trim();
+  } catch {
+    throw new UsageError(`The signing key file cannot be read: ${path}`);
+  }
+  const seed = /^[0-9a-fA-F]{64}$/.test(text) ? Buffer.from(text, 'hex') : Buffer.from(text, 'base64url');
+  try {
+    return privateKeyFromSeed(seed);
+  } catch {
+    throw new UsageError('--signing-key must name a file that holds a 32-byte Ed25519 seed, in hex or base64url.');
+  }
+}
+
 function scan(io: CliIo, flags: Flags, rest: readonly string[]): number {
-  onlyFlags(flags, 'scan', ['json', 'lane', 'seed', 'now']);
+  onlyFlags(flags, 'scan', ['json', 'lane', 'seed', 'now', 'signing-key']);
   noMoreArguments(rest, 'scan', 1);
   const lanes = lanesOf(flags);
   const seed = flags.seed === undefined ? 0 : wholeNumber(flags.seed, 'seed', 0);
@@ -233,7 +259,7 @@ function scan(io: CliIo, flags: Flags, rest: readonly string[]): number {
 
   const catalog = loadCatalog(io.contentRoot);
   const recall = loadRecallMatrix(io.contentRoot);
-  const report = scanLaneZero({
+  let report = scanLaneZero({
     reader: readRepository(root),
     catalog,
     recall,
@@ -246,6 +272,10 @@ function scan(io: CliIo, flags: Flags, rest: readonly string[]): number {
       io.stderr(`${line}\n`);
     },
   });
+  if (flags['signing-key'] !== undefined) {
+    const key = readSigningKey(io, flags['signing-key']);
+    report = signReport(report, (message) => signEd25519(message, key));
+  }
   io.stdout(flags.json === true ? canonicalize(report) : renderPlain(report, catalog));
   return report.summary.proven + report.summary.probable > 0 ? EXIT.findings : EXIT.ok;
 }
@@ -386,6 +416,33 @@ function compliance(io: CliIo, flags: Flags, rest: readonly string[]): number {
   return EXIT.findings;
 }
 
+// ---- report ----
+
+function reportVerify(io: CliIo, flags: Flags, rest: readonly string[]): number {
+  onlyFlags(flags, 'report verify', ['json', 'key']);
+  noMoreArguments(rest, 'report verify', 1);
+  const path = rest[0];
+  if (path === undefined) throw new UsageError('"report verify" needs the path to a report.');
+  let parsed: unknown;
+  try {
+    parsed = JSON.parse(readFileSync(resolve(io.cwd, path), 'utf8')) as unknown;
+  } catch {
+    throw new UsageError(`The report cannot be read: ${path}`);
+  }
+  const candidate = parsed as Partial<RunReport> | null;
+  if (candidate === null || typeof candidate !== 'object' || !Array.isArray(candidate.evidence)) {
+    throw new UsageError(`The file is not a Sneaky Pete report: ${path}`);
+  }
+  const report = candidate as RunReport;
+  const problems = verifyReport(report, flags.key === undefined ? {} : { publicKey: flags.key });
+  if (problems.length === 0) {
+    io.stdout(flags.json === true ? canonicalize({ valid: true }) : 'Valid.\n');
+    return EXIT.ok;
+  }
+  io.stderr(`${problems[0] ?? 'The report is not valid.'}\n`);
+  return EXIT.findings;
+}
+
 // ---- entry point ----
 
 function dispatch(argv: readonly string[], io: CliIo): number {
@@ -417,6 +474,9 @@ function dispatch(argv: readonly string[], io: CliIo): number {
       throw new UsageError('"bench" needs "generate" or "run".');
     case 'compliance':
       return compliance(io, flags, afterCommand);
+    case 'report':
+      if (second === 'verify') return reportVerify(io, flags, rest);
+      throw new UsageError('"report" needs "verify".');
     default:
       throw new UsageError(`Unknown command: ${command}`);
   }
