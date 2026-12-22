@@ -1259,7 +1259,7 @@
       "proofTypes": [
         "observation"
       ],
-      "status": "not built"
+      "status": "built"
     },
     {
       "id": "SP-44",
@@ -1290,7 +1290,7 @@
       "proofTypes": [
         "observation"
       ],
-      "status": "not built"
+      "status": "built"
     },
     {
       "id": "SP-45",
@@ -1314,7 +1314,7 @@
         "S7"
       ],
       "proofTypes": [],
-      "status": "not built"
+      "status": "built"
     },
     {
       "id": "SP-46",
