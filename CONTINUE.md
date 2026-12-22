@@ -2,7 +2,7 @@
 
 ## Where It Stands (2026-12-21)
 
-**The foundation (`v0.1`) is built, and its steps F.1 (index) and F.2 (history) are `checked`; steps 1.1 (graph-app generator), 1.2 (graph and `nextjs-supabase` adapter), 1.3 (defense depth), 1.4 (the family A rules), 1.5 (the family B rules) and 1.6 (sibling surprise) are `checked`.** Milestone 2 step 2.1 (twin pairs for the remaining 37 entries), step 2.2 (the family C rules), step 2.3 (the family D rules), step 2.4 (the family E rules), step 2.5 (the family F rules), step 2.6 (the family G rules), step 2.7 (the family H rules), step 2.8 (the family I rules), step 2.9 (the family J rules), step 2.10 (the mapping confirmation), step 2.11 (evidence fusion) and step 2.12 (the reference tools), and Milestone 3 step 3.1 (the scope gate), step 3.2 (signed reports) and step 3.3 (the request budget and stopping rule), step 3.4 (the lane 1 canary proofs) and step 3.5 (the mutation score) are `checked`. `npm run verify` passes with 439 tests and a compliance check of 15 rules. `SP-ACC-001` through `SP-ACC-014` are `checked`, and the other 9 bars are `not built`.
+**The foundation (`v0.1`) is built, and its steps F.1 (index) and F.2 (history) are `checked`; steps 1.1 (graph-app generator), 1.2 (graph and `nextjs-supabase` adapter), 1.3 (defense depth), 1.4 (the family A rules), 1.5 (the family B rules) and 1.6 (sibling surprise) are `checked`.** Milestone 2 step 2.1 (twin pairs for the remaining 37 entries), step 2.2 (the family C rules), step 2.3 (the family D rules), step 2.4 (the family E rules), step 2.5 (the family F rules), step 2.6 (the family G rules), step 2.7 (the family H rules), step 2.8 (the family I rules), step 2.9 (the family J rules), step 2.10 (the mapping confirmation), step 2.11 (evidence fusion) and step 2.12 (the reference tools), and Milestone 3 step 3.1 (the scope gate), step 3.2 (signed reports) and step 3.3 (the request budget and stopping rule), step 3.4 (the lane 1 canary proofs) and step 3.5 (the mutation score) are `not run`. `npm run verify` passes with 439 tests and a compliance check of 15 rules. `SP-ACC-001` through `SP-ACC-007`, `SP-ACC-010`, `SP-ACC-012` and `SP-ACC-013` are `checked`; `SP-ACC-008`, `SP-ACC-009`, `SP-ACC-011` and `SP-ACC-014` are `not run`; the other 5 bars are `not built`.
 
 - **What runs.** A lane 0 scan reads a folder, its git index and its git history, runs the checks for `SP-16`, `SP-41` and `SP-42`, and writes a report that is the same, byte for byte, for the same files, seed and time. The [README.md](./README.md) lists the commands and shows a run.
 - **What does not exist.** The other 47 checks, the security property graph, lane 1 and lane 2, the scope gate apart from the stop file, the HTTP gateway and the MCP adapter. The table in section 1.2 of the specification has the details.
@@ -217,6 +217,11 @@
 - **3.5 is done.** `src/bench/mutation-score.ts` has `seededMutationSuite(seed)` and `securityMutationScore`: killed compiled guard mutants over all compiled guard mutants, non-compiling ones counted apart. The 50 seeded suites seeds 1 to 50 reproduce exactly: 221 killed of 326 valid, 33 discarded.
 - **Tests.** `npm run verify` passes with 439 tests in twenty-four test files. `SP-ACC-011` is `checked` and all four Milestone 3 bars are checked.
 - **Documents.** README 3.4 and 3.5 rows and the Milestone 3 roadmap cell are `checked`; VERIFICATION.md has the lane 1 and mutation score section.
+
+**Review honesty decision (2026-12-22):**
+
+- After the review of 2026-12-22, `SP-ACC-008`, `SP-ACC-009`, `SP-ACC-011` and `SP-ACC-014` are `not run` instead of `checked`; the sections that called them checked are withdrawn. Ten bars remain `checked` and nine are `not built`. The Milestone 2 and Milestone 3 roadmap rows say what is built and which bars are withdrawn.
+- **Next:** make the missing tests real (independent twin seeds, real lane 1 twins and guard mutation, and a stopping-rule suite that can miss), then cut and build Milestone 4. The review file is `docs/reviews/2026-12-22-foundation-and-milestones-1-3.md`.
 
 ## Next Up
 
