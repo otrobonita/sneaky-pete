@@ -2,7 +2,7 @@
 
 This register tracks every objective verification bar in Sneaky Pete, its acceptance identifier from [specs/sneaky-pete-spec.md](./specs/sneaky-pete-spec.md), the command that verifies it, and its honest current status: `checked`, `not built` or `not run`.
 
-**As of 2026-12-21, the foundation (`v0.1`) is built and its steps F.1 (index) and F.2 (history) are `checked`; steps 1.1 (graph-app generator), 1.2 (graph and `nextjs-supabase` adapter), 1.3 (defense depth), 1.4 (the family A rules), 1.5 (the family B rules) and 1.6 (sibling surprise) are `checked`; Milestone 2 step 2.1 (twin pairs for the remaining 37 entries), step 2.2 (the family C rules), step 2.3 (the family D rules), step 2.4 (the family E rules), step 2.5 (the family F rules), step 2.6 (the family G rules), step 2.7 (the family H rules), step 2.8 (the family I rules) and step 2.9 (the family J rules), step 2.10 (the mapping confirmation), step 2.11 (evidence fusion) and step 2.12 (the reference tools) are `checked`. `SP-ACC-001` through `SP-ACC-010` are `checked`, and the other 13 bars are `not built`.** A command marked planned does not exist yet, or does not cover its bar yet. A bar moves to `checked` only when its command exists, has been run, and passed.
+**As of 2026-12-22, the foundation (`v0.1`) is built and its steps F.1 (index) and F.2 (history) are `checked`; steps 1.1 (graph-app generator), 1.2 (graph and `nextjs-supabase` adapter), 1.3 (defense depth), 1.4 (the family A rules), 1.5 (the family B rules) and 1.6 (sibling surprise) are `checked`; Milestone 2 step 2.1 (twin pairs for the remaining 37 entries), step 2.2 (the family C rules), step 2.3 (the family D rules), step 2.4 (the family E rules), step 2.5 (the family F rules), step 2.6 (the family G rules), step 2.7 (the family H rules), step 2.8 (the family I rules) and step 2.9 (the family J rules), step 2.10 (the mapping confirmation), step 2.11 (evidence fusion), step 2.12 (the reference tools) and Milestone 3 step 3.1 (the scope gate) are `checked`. `SP-ACC-001` through `SP-ACC-010` and `SP-ACC-012` are `checked`, and the other 12 bars are `not built`.** A command marked planned does not exist yet, or does not cover its bar yet. A bar moves to `checked` only when its command exists, has been run, and passed.
 
 ---
 
@@ -21,7 +21,7 @@ This register tracks every objective verification bar in Sneaky Pete, its accept
 | `SP-ACC-009` | Evidence fusion scores a Brier score of at most 0.10 on held-out seeds 21 to 25 | Milestone 2 | `npm run verify` | `checked` |
 | `SP-ACC-010` | The calibration corpus is run through each reference tool from the origin document that reads a repository, and per-entry results are published beside Sneaky Pete's | Milestone 2 | `npm run verify` | `checked` |
 | `SP-ACC-011` | For every entry with a lane 1 proof: zero proofs on fixed twins and recall of at least 0.90 on vulnerable twins; the security mutation score is reproduced exactly on 50 seeded test suites | Milestone 3 | `sneaky-pete bench run` (planned) | `not built` |
-| `SP-ACC-012` | The gate refuses every one of 1,000 seeded bad tokens with the expected refusal code and accepts every one of 100 valid tokens; `jurisdictions/se.json` validates against the pack schema | Milestone 3 | Planned scope gate suite | `not built` |
+| `SP-ACC-012` | The gate refuses every one of 1,000 seeded bad tokens with the expected refusal code and accepts every one of 100 valid tokens; `jurisdictions/se.json` validates against the pack schema | Milestone 3 | `npm run verify` | `checked` |
 | `SP-ACC-013` | For 100 seeded reports, changing any single byte of any evidence event makes verification fail at that event | Milestone 3 | `sneaky-pete report verify` (planned) | `not built` |
 | `SP-ACC-014` | With the stopping rule on: at most 200 probes per check per route, total requests inside the token's budget, and recall within 0.02 of recall with the rule off; with a stop file present no run starts, and a running run sends nothing after its next gate check | Milestone 3 | Planned request budget suite | `not built` |
 | `SP-ACC-015` | The minimum fix set matches exhaustive search in size on 200 seeded attack-path graphs, and the greedy choice closes at least `(1 − 1/e)` of the best weight for every budget | Milestone 4 | Planned fix set suite | `not built` |
@@ -43,7 +43,7 @@ This register tracks every objective verification bar in Sneaky Pete, its accept
 | Step | Result |
 | :--- | :--- |
 | Type check and build, with strict TypeScript | No error |
-| Tests | 401 of 401 passed, in eighteen test files |
+| Tests | 412 of 412 passed, in nineteen test files |
 | Compliance check | 15 rules, no violation |
 | README example | 25,732 bytes, same digest |
 
@@ -258,6 +258,12 @@ One mapping changed. The official page of CWE-613 (Insufficient Session Expirati
 `docs/reference-tools.md` records the run and publishes the per-entry results beside Sneaky Pete's; `bench/reference-trivy.json` holds the same numbers. Of the tools that the origin document names, Trivy 0.77.0 is the one that reads a repository without a running target. It ran in Docker on 2026-12-21 with the `secret` and `misconfig` scanners over the calibration corpus (1,000 twin pairs, 2,000 twin directories, 12,488 files).
 
 Trivy flagged 60 of 1,000 vulnerable twins and 60 of 1,000 fixed twins, all of them on SP-16, SP-41 and SP-42 (20 of 20 in both trees). On the other 47 entries it flagged nothing. `tests/reference-tools.test.ts` pins the published rows and the totals, and checks that every catalog entry has a line beside Sneaky Pete's recall and false-positive rate.
+
+### The scope gate (3.1)
+
+`src/gate/gate.ts` runs the eleven steps of section 5.2 in order and returns the first refusal with its own code. `src/gate/ed25519.ts` verifies the token signature over the canonical JSON with `signature` removed; keys and signatures are raw base64url Ed25519. `src/gate/jurisdiction.ts` validates a pack against `jurisdictions/pack.schema.json`, with the small checker in `src/gate/schema.ts`; `jurisdictions/se.json` is the Swedish pack, marked `unreviewed`, allowing only lanes 0 and 1 and never lane 2.
+
+`tests/scope-gate.test.ts` generates 1,000 seeded bad tokens (250 malformed, 250 expired, 250 out of scope, 250 bot-signed) and demands the expected refusal code for each, then 100 seeded valid tokens that are accepted. It also covers every other refusal code the gate has, host coverage through a scope file, its tags, lanes, impacts and windows, the jurisdiction pack rules, and that the committed schema and the schema the checker uses are the same object.
 
 ---
 
