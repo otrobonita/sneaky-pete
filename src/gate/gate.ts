@@ -221,6 +221,8 @@ export function validateIdentities(value: unknown): string[] {
   if (value['version'] !== 'sneaky-pete.identities.v1') problems.push('version must be sneaky-pete.identities.v1.');
   const identities = value['identities'];
   if (!Array.isArray(identities)) return [...problems, 'identities must be an array.'];
+  const ids = new Set<string>();
+  const keys = new Set<string>();
   for (const identity of identities) {
     if (
       !isRecord(identity) ||
@@ -231,7 +233,14 @@ export function validateIdentities(value: unknown): string[] {
       !isEd25519PublicKey(identity['publicKey'])
     ) {
       problems.push('an identity must be { id, kind, displayName, publicKey }.');
+      continue;
     }
+    const id = identity['id'] as string;
+    const key = identity['publicKey'] as string;
+    if (ids.has(id)) problems.push(`identity id ${id} appears more than once.`);
+    ids.add(id);
+    if (keys.has(key)) problems.push('a public key may belong to only one identity.');
+    keys.add(key);
   }
   return problems;
 }
