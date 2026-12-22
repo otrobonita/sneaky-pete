@@ -414,3 +414,33 @@ describe('review D9: a guard in an unrelated block does not silence a sink', () 
     }
   });
 });
+
+describe('review D4: shared guard nodes do not merge route chains', () => {
+  it('does not report a guarded route just because it shares a validation guard with an open route', () => {
+    const guarded = [
+      "import { requireUser } from '@/lib/auth';",
+      "import { orderSchema } from '@/lib/validation';",
+      'export async function POST(request: Request) {',
+      '  orderSchema.parse(await request.json());',
+      '  await requireUser(request);',
+      "  return db.from('orders').insert(await request.json());",
+      '}',
+    ].join('\n');
+    const open = [
+      "import { orderSchema } from '@/lib/validation';",
+      'export async function POST(request: Request) {',
+      '  orderSchema.parse(await request.json());',
+      "  return db.from('orders').insert(await request.json());",
+      '}',
+    ].join('\n');
+    const files = new Map([
+      ['package.json', '{"dependencies":{"next":"15.0.0"}}\n'],
+      ['lib/auth.ts', 'export async function requireUser() { return {}; }\n'],
+      ['lib/validation.ts', 'export const orderSchema = { parse() { return {}; } };\n'],
+      ['app/api/guarded/route.ts', guarded],
+      ['app/api/open/route.ts', open],
+    ]);
+    const detections = sp01.run(new MemoryRepositoryView(files)).detections;
+    assert.deepEqual(detections.map((detection) => detection.detail), ['POST /api/open']);
+  });
+});
