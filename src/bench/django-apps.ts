@@ -61,8 +61,20 @@ const GUARDS = [
   { symbol: 'requireTenant', kind: 'tenant' as const },
 ] as const;
 
-export function generateDjangoApp(seed: number): DjangoApp {
+export interface DjangoAppOptions {
+  requireAuth?: boolean;
+  requireOwnership?: boolean;
+  tenantPolicy?: boolean;
+  edgeGuard?: boolean;
+  noHandlerGuards?: boolean;
+  requireAuthAll?: boolean;
+}
+
+export function generateDjangoApp(seed: number, options: DjangoAppOptions = {}): DjangoApp {
   const prng = new Prng(`sneaky-pete.django-app.v1:${String(seed)}`);
+  const tenantPolicy = options.tenantPolicy !== false;
+  const migration = tenantPolicy ? MIGRATION : MIGRATION.replace(/\ncreate policy items_tenant_all[\s\S]*?;\n/, '\n');
+  const dataPolicies = tenantPolicy ? DATA_POLICIES : DATA_POLICIES.filter((policy) => policy.name !== 'items_tenant_all');
   const views: string[] = [
     'from rest_framework.decorators import api_view',
     'from .guards import requireUser, requireOwner, requireTenant',
@@ -93,7 +105,13 @@ export function generateDjangoApp(seed: number): DjangoApp {
     }
     used.add(id);
     views.push(`@api_view(["${method.toUpperCase()}"])`);
-    const guard = prng.int(2) === 0 ? prng.pick(GUARDS) : null;
+    let guard = prng.int(2) === 0 ? prng.pick(GUARDS) : null;
+    if (options.noHandlerGuards === true) guard = null;
+    if (options.requireAuth === true && method !== 'get' && guard?.symbol !== 'requireUser') guard = GUARDS[0];
+    if (options.requireAuthAll === true && guard?.symbol !== 'requireUser') guard = GUARDS[0];
+    if (options.requireOwnership === true && path.includes('<int:id>') && guard?.symbol !== 'requireOwner') {
+      guard = GUARDS[1];
+    }
     if (guard !== null) {
       views.push(`@${guard.symbol}`);
       const guardNodeId = guardId(DJANGO_VIEWS_FILE, guard.symbol);
@@ -143,9 +161,15 @@ export function generateDjangoApp(seed: number): DjangoApp {
     ['requirements.txt', 'django==5.0\ndjangorestframework==3.15.0\n'],
     [DJANGO_URLS_FILE, `${urlLines.join('\n')}\n`],
     [DJANGO_VIEWS_FILE, `${views.join('\n')}\n`],
-    ['db/migrations/0001_init.sql', `${MIGRATION}\n`],
+    ['db/migrations/0001_init.sql', `${migration}\n`],
     ['README.md', `# Django app ${String(seed)}\n`],
   ]);
+  if (options.edgeGuard === true) {
+    files.set(
+      'settings.py',
+      'MIDDLEWARE = ["api.middleware.RequireUserMiddleware"]\n',
+    );
+  }
   return {
     files,
     manifest: {
@@ -154,7 +178,7 @@ export function generateDjangoApp(seed: number): DjangoApp {
       routes,
       guards,
       sinks,
-      dataPolicies: DATA_POLICIES,
+      dataPolicies,
       tables: TABLES,
     },
   };

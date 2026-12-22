@@ -46,7 +46,7 @@ This register tracks every objective verification bar in Sneaky Pete, its accept
 | Step | Result |
 | :--- | :--- |
 | Type check and build, with strict TypeScript | No error |
-| Tests | 487 of 487 passed, in thirty-four test files |
+| Tests | 494 of 494 passed, in thirty-five test files |
 | Compliance check | 15 rules, no violation |
 | README example | 25,732 bytes, same digest |
 
