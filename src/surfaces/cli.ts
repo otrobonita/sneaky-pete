@@ -398,11 +398,13 @@ function compliance(io: CliIo, flags: Flags, rest: readonly string[]): number {
   });
   const passed = result.violations.length === 0;
   if (flags.json === true) {
-    io.stdout(canonicalize({ passed, rules: result.rules, violations: result.violations }));
+    io.stdout(canonicalize({ passed, rules: result.rules, violations: result.violations, notes: result.notes }));
     return passed ? EXIT.ok : EXIT.findings;
   }
   if (passed) {
-    io.stdout(`Compliance check passed: ${String(result.rules.length)} rules, no violation.\n`);
+    let output = `Compliance check passed: ${String(result.rules.length)} rules, no violation.\n`;
+    if (result.notes.length > 0) output += `${result.notes.map((note) => `  Note: ${note}`).join('\n')}\n`;
+    io.stdout(output);
     return EXIT.ok;
   }
   const lines = [
@@ -412,6 +414,7 @@ function compliance(io: CliIo, flags: Flags, rest: readonly string[]): number {
   for (const violation of result.violations) {
     lines.push(`  ${violation.rule}  ${violation.file}`, `    ${violation.message}`);
   }
+  if (result.notes.length > 0) lines.push('', ...result.notes.map((note) => `  Note: ${note}`));
   io.stdout(`${lines.join('\n')}\n`);
   return EXIT.findings;
 }
@@ -434,10 +437,19 @@ function reportVerify(io: CliIo, flags: Flags, rest: readonly string[]): number 
     throw new UsageError(`The file is not a Sneaky Pete report: ${path}`);
   }
   const report = candidate as RunReport;
-  const problems = verifyReport(report, flags.key === undefined ? {} : { publicKey: flags.key });
+  let problems: string[];
+  try {
+    problems = verifyReport(report, flags.key === undefined ? {} : { publicKey: flags.key });
+  } catch {
+    throw new UsageError(`The report is malformed: ${path}`);
+  }
   if (problems.length === 0) {
     io.stdout(flags.json === true ? canonicalize({ valid: true }) : 'Valid.\n');
     return EXIT.ok;
+  }
+  if (flags.json === true) {
+    io.stdout(canonicalize({ valid: false, problems }));
+    return EXIT.findings;
   }
   io.stderr(`${problems[0] ?? 'The report is not valid.'}\n`);
   return EXIT.findings;

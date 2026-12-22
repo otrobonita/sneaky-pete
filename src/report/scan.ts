@@ -34,6 +34,7 @@ export const LANE: Lane = 0;
 
 export const NOT_BUILT_REASON = 'The lane 0 check for this entry is not built yet.';
 export const NO_LANE_ZERO_RULE_REASON = 'This entry has no lane 0 rule in version 1.';
+export const NO_FILES_CHECKED_REASON = 'The lane 0 check read 0 files.';
 
 export interface ScanInput {
   reader: RepositoryReader;
@@ -128,6 +129,7 @@ export function scanLaneZero(input: ScanInput): RunReport {
   const findings: Finding[] = [];
   const seen = new Set<string>();
   const coverageNotes = new Map<CatalogId, string>();
+  const noFilesChecked = new Set<CatalogId>();
   for (const entry of catalog.entries) {
     const check = checks.find((candidate) => candidate.catalogId === entry.id);
     if (check === undefined) continue;
@@ -135,6 +137,9 @@ export function scanLaneZero(input: ScanInput): RunReport {
       `Checking ${plural(records.length, 'file', 'files')} for ${check.looksFor} · lane 0 · read-only`,
     );
     const outcome = check.run(reader);
+    if (records.length === 0 && outcome.filesChecked === 0 && outcome.detections.length === 0) {
+      noFilesChecked.add(check.catalogId);
+    }
     const checkEvent = ledger.nextIndex;
     const ratio = ratios.get(check.catalogId) ?? 1;
     const probability = roundSix(fuse(UNCALIBRATED_PRIOR, new Map([[LANE, [ratio]]])));
@@ -194,6 +199,9 @@ export function scanLaneZero(input: ScanInput): RunReport {
   }
 
   const coverage: CoverageRow[] = catalog.entries.map((entry) => {
+    if (noFilesChecked.has(entry.id)) {
+      return { catalogId: entry.id, lane: LANE, state: 'not tested', reason: NO_FILES_CHECKED_REASON };
+    }
     const note = coverageNotes.get(entry.id);
     if (note !== undefined) return { catalogId: entry.id, lane: LANE, state: 'tested', reason: note };
     if (!lanesOf(entry).includes(LANE)) {

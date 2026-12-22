@@ -46,7 +46,7 @@ export function renderPlain(report: RunReport, catalog: Catalog): string {
   // 1. The verdict.
   line('1. Verdict');
   line();
-  const share = `${String(tested.length)} of the ${String(total)} catalog entries were tested, and ${String(summary.notTested)} were not.`;
+  const share = `${String(tested.length)} of the ${String(total)} catalog entries were tested, and ${String(summary.notTested)} ${summary.notTested === 1 ? 'was' : 'were'} not.`;
   if (counted.length === 0) {
     line(`No proven or probable finding. ${share}`);
     line('This is not a clean bill of health: it says nothing about the entries that were not tested.');

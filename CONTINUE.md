@@ -303,7 +303,7 @@ extjsSupabase today; the four new adapters will be registered there. 	ests/graph
 
 - Milestone 4 is closed: steps 4.1 to 4.7 are `checked`, and `SP-ACC-015`, `SP-ACC-016` and `SP-ACC-017` are `checked`. Of the 23 bars, 13 are `checked`, 4 `not run` and 6 `not built`.
 - The review findings outside the four withdrawn bars (B1 to B5, C, D2 to D12 and E) remain open and are recorded as such; the close does not claim they were fixed.
-- `npm run verify` passes with 504 tests in 37 test files. No tag or release was made.
+- `npm run verify` passes with 510 tests in 37 test files. No tag or release was made.
 
 **Milestone 2/3 evidence, SP-ACC-014 (2026-12-22):**
 
@@ -316,10 +316,51 @@ extjsSupabase today; the four new adapters will be registered there. 	ests/graph
 - `tests/lane-one-proofs.test.ts` passes the vulnerable and fixed side from the generated pair. All 20 seeds find a proof on the vulnerable side and none on the fixed one for SP-01, SP-02 and SP-35.
 - SP-ACC-011 stays `not run`: the lane 1 half is now twin-based, but the security mutation score half is still the seeded boolean suite.
 
+**Milestone 2/3 evidence, SP-ACC-011 mutation score (2026-12-22):**
+
+- `src/bench/mutation-score.ts` no longer uses random killed booleans. Each seeded suite now selects assertions and applies operator behavior: remove, bypass and unwire let every caller through; reorder denies an anonymous caller but writes before the guard decides. `killed` is true only when at least one chosen assertion fails on that mutant; the 50 per-seed killed/valid scores are pinned in `tests/mutation-score.test.ts`.
+- SP-ACC-011 and the roadmap steps 3.4 and 3.5 are restored to `checked`; Milestone 3 is complete. Counts: 15 checked, 2 not run, 6 not built.
+
+**Milestone 2 evidence, SP-ACC-008 and SP-ACC-009 (2026-12-22):**
+
+- `generateM2Twin` now derives its identifier suffix from the full seed and appends seeded helper code (`twinValue<seed>` plus one or two `twinHelper<seed>_N` functions) to both trees, so seeds 1 to 25 differ beyond the old V0..V7 suffix. `tests/twins.test.ts` asserts every M2 seed gets those helpers and pins the new corpus digest.
+- `SP-ACC-008` and `SP-009` are restored to `checked`; with them the milestone 2 row is `checked`. Status: 17 checked, no `not run`, 6 not built.
+
+**Review finding C1, the empty-folder coverage (2026-12-22):**
+
+- `src/report/scan.ts` now keeps a zero-file scan from claiming tests it did not do: when the folder read no files and a check read 0, its coverage row is `not tested` with `NO_FILES_CHECKED_REASON`. `tests/review-fixes.test.ts` asserts an empty tree has 0 tested, 49 not tested and SP-35 cannot test.
+- This fixes the empty-folder case named in the review. A check that reads 0 files in a non-empty tree is still marked tested; that remainder of C1 is open.
+
+**Review finding C4, the large file in compliance (2026-12-22):**
+
+- `RepositoryView` now exposes optional skipped counts. `checkCompliance` returns `notes` when the reader skipped files over 2 MiB; the CLI prints them and includes them in `--json`. `tests/review-fixes.test.ts` writes a >2 MiB source file and asserts the note.
+
+**Review findings E, two small report/schema fixes (2026-12-22):**
+
+- The plain-language summary now says "1 was not" instead of "1 were not". `src/report/plain.ts`, `tests/report.test.ts` and the README examples follow the singular.
+- `src/gate/schema.ts` uses own-property checks for required fields and schema properties, so `constructor` or `toString` cannot pass as known fields. `tests/review-fixes.test.ts` has the inherited-property regression.
+
+**Review findings E, malformed report verify (2026-12-22):**
+
+- `report verify` now catches a structurally malformed report and exits 2 with an input-error message instead of an internal error (exit 4). With `--json`, a report that fails verification produces canonical `{ valid: false, problems }` on stdout rather than nothing; the console path still writes the first problem to stderr.
+- `tests/report-verify.test.ts` covers both: a report missing `findings` and a report with a changed `evidenceRoot`.
+
+**Review findings E, strict `now` calendar validation (2026-12-22):**
+
+- `src/gate/clock.ts` checks the calendar fields before `Date.parse`: month, day for the month (with leap years), hour, minute and second. `2026-02-30` and `2026-02-29` are refused; `2024-02-29` is accepted. `tests/core.test.ts` covers the bounds.
+
+**Review findings E, toPrettyJson key order (2026-12-22):**
+
+- `toPrettyJson` no longer passes through JSON.stringify (which reorders integer-like keys). It lays out the value itself in canonical code-unit order, with the same two-space indentation and trailing newline. `tests/core.test.ts` adds an object with keys 10, 2 and a and checks the pretty output.
+
+**Review finding C7, index.skipHash (2026-12-22):**
+
+- `src/repo/index.ts` accepts an all-zero 20-byte index trailer (what `index.skipHash` writes) while still rejecting a wrong non-zero checksum. `tests/repo-index.test.ts` adds the zero-trailer case and keeps the corrupt-checksum case.
+
 ## Next Up
 
 1. **Scan applications, and let someone else read the findings.** The first scan read libraries, and the hand that wrote the patterns read its findings. The catalog is about applications that coding agents write. A few of the owner's own repositories are the next step: read every finding, and write down each flaw that is known to be there and was not found. Lane 0 reads and nothing else.
-2. **Milestone 4 is closed**: steps 4.1 to 4.7 are `checked`. The next work is the open review findings (B1 to B5, C, D2 to D12 and E); Milestone 3 is not complete: `SP-ACC-008`, `SP-ACC-009` and `SP-ACC-011` are `not run` after the review (SP-ACC-014 is restored to checked).
+2. **Milestone 4 is closed**: steps 4.1 to 4.7 are `checked`. The next work is the open review findings (B1 to B5, C, D2 to D12 and E); Milestone 3 and Milestone 2 are complete; the next work is the open review findings.
 
 ## Waiting on the Owner
 

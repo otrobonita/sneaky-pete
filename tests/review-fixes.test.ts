@@ -9,10 +9,14 @@ import { performance } from 'node:perf_hooks';
 import { describe, it } from 'node:test';
 import { deflateSync } from 'node:zlib';
 import { PATTERNS } from '../src/checks/sp41.js';
+import { checkCompliance } from '../src/compliance/rules.js';
 import { isIgnored, parseIgnoreFile } from '../src/core/ignore.js';
+import { validateSchema, type SchemaNode } from '../src/gate/schema.js';
+import { DirectoryRepositoryView } from '../src/repo/directory-view.js';
 import { gitCommonDirectoryOf, gitDirectoryOf } from '../src/repo/git.js';
 import { GitObjectError, GitObjectStore, MAX_GIT_OBJECT_BYTES } from '../src/repo/git-objects.js';
-import { removeFolder, temporaryFolder } from './helpers.js';
+import { NO_FILES_CHECKED_REASON } from '../src/report/scan.js';
+import { removeFolder, scanTree, temporaryFolder } from './helpers.js';
 
 describe('the Milestone 3 review: fail-closed and bounded readers', () => {
   it('refuses a .git pointer outside the scanned folder, and a commondir pointer that leaves it', () => {
@@ -76,5 +80,42 @@ describe('the Milestone 3 review: fail-closed and bounded readers', () => {
     assert.equal(isIgnored(rules, `${'a'.repeat(100)}b`, false), false);
     const elapsed = performance.now() - started;
     assert.ok(elapsed < 1000, `the ignore rule took ${elapsed.toFixed(1)} ms`);
+  });
+});
+
+describe('the Milestone 3 review: a clean report must not claim tests that read nothing', () => {
+  it('does not call a lane 0 entry tested when its check read 0 files', () => {
+    const report = scanTree(new Map());
+    assert.equal(report.coverage.filter((row) => row.state === 'tested').length, 0);
+    const noFiles = report.coverage.filter((row) => row.reason === NO_FILES_CHECKED_REASON);
+    assert.equal(noFiles.length, 49);
+    assert.ok(noFiles.every((row) => row.state === 'not tested'));
+    assert.equal(report.coverage.find((row) => row.catalogId === 'SP-35')?.state, 'cannot test');
+    assert.equal(report.summary.notTested, 50);
+  });
+
+  it('says when the reader skipped a file over 2 MiB instead of silently passing compliance', () => {
+    const folder = temporaryFolder();
+    try {
+      writeFileSync(join(folder, 'big.ts'), `${'a'.repeat(2 * 1024 * 1024 + 1)}\n`, 'utf8');
+      const result = checkCompliance(new DirectoryRepositoryView(folder), { builtCatalogIds: [], commands: [] });
+      assert.ok(result.notes.some((note) => note.includes('over 2 MiB')), result.notes.join(' | '));
+    } finally {
+      removeFolder(folder);
+    }
+  });
+
+  it('does not read inherited properties as required or known schema fields', () => {
+    const schema: SchemaNode = {
+      type: 'object',
+      required: ['name'],
+      properties: { name: { type: 'string' } },
+      additionalProperties: false,
+    };
+    assert.ok(validateSchema(schema, Object.create({ name: 'x' })).some((problem) => problem.includes('missing name')));
+    assert.ok(
+      validateSchema(schema, { name: 'x', constructor: 'x' }).some((problem) => problem.includes('unknown field constructor')),
+    );
+    assert.deepEqual(validateSchema(schema, { name: 'x' }), []);
   });
 });

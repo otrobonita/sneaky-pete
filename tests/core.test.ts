@@ -78,6 +78,10 @@ describe('canonical JSON', () => {
   it('lays out the same value over lines for files people read', () => {
     assert.equal(toPrettyJson({ b: [1], a: 'x' }), '{\n  "a": "x",\n  "b": [\n    1\n  ]\n}\n');
     assert.equal(canonicalize(JSON.parse(toPrettyJson({ b: [1], a: 'x' }))), '{"a":"x","b":[1]}');
+    assert.equal(
+      toPrettyJson({ '2': 'two', '10': 'ten', a: 'a' }),
+      '{\n  "10": "ten",\n  "2": "two",\n  "a": "a"\n}\n',
+    );
   });
 
   it('rounds to six decimals', () => {
@@ -503,5 +507,10 @@ describe('the clock value', () => {
     assert.equal(normalizeNow('yesterday'), null);
     assert.equal(normalizeNow(''), null);
     assert.equal(normalizeNow('2026-13-45T10:00:00Z'), null);
+    assert.equal(normalizeNow('2026-02-30T10:00:00Z'), null);
+    assert.equal(normalizeNow('2026-02-29T10:00:00Z'), null);
+    assert.equal(normalizeNow('2024-02-29T10:00:00Z'), '2024-02-29T10:00:00.000Z');
+    assert.equal(normalizeNow('2026-01-01T24:00:00Z'), null);
+    assert.equal(normalizeNow('2026-01-01T10:60:00Z'), null);
   });
 });
