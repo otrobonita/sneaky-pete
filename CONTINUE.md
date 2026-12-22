@@ -480,6 +480,10 @@ extjsSupabase today; the four new adapters will be registered there. 	ests/graph
 
 - A make recipe line with the ignore-error `-` prefix and a gate command is reported as forced to succeed without needing || true. A gate followed by `; true` (or `:`, `exit 0`, `echo`) is reported too. The skip-call pattern accepts `test.describe.skip` / nested group skips. Tests cover all three and the manifest digest is refreshed. Missing gate words are still to investigate.
 
+**Review finding D11, missing gate words (2026-12-22):**
+
+- GATE_WORDS now includes check, coverage, unit and biome, with test commands for each and a check-named pipeline command. "checks" stays out because ./run-checks.sh is deliberately not a gate by its name. The manifest digest is refreshed; D11 is complete.
+
 ## Next Up
 
 1. **Scan applications, and let someone else read the findings.** The first scan read libraries, and the hand that wrote the patterns read its findings. The catalog is about applications that coding agents write. A few of the owner's own repositories are the next step: read every finding, and write down each flaw that is known to be there and was not found. Lane 0 reads and nothing else.
