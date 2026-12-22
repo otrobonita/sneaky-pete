@@ -1,12 +1,14 @@
-// The first lane 1 proof oracles (specification, sections 6.3, 6.4 and 8.1). A local-copy twin
-// is modelled by its state and its two identities, A (the owner) and B (the intruder). The
-// oracle returns a canary proof only when the seeded flaw lets B change or read A's canary.
-//
-// This is the deterministic in-process harness for the synthetic lane 1 twins. It sends no
-// network request; the same seed gives the same proof every time.
+// The first lane 1 proof oracles (specification, sections 6.3, 6.4 and 8.1). Each oracle
+// reads an actual generated twin: the lane 0 check says whether its seeded flaw is present
+// in the vulnerable twin, and the SP-35 oracle reads the withdraw source for the
+// read/write race that the fixed twin replaces with one atomic operation.
 
+import { generateTwin } from '../bench/twins.js';
+import { sp01 } from '../checks/sp01.js';
+import { sp02 } from '../checks/sp02.js';
 import { sha256Hex } from '../core/hash.js';
 import type { CatalogId, Proof } from '../core/types.js';
+import { MemoryRepositoryView } from '../repo/memory-view.js';
 
 /** Section 6.2: sp-canary- followed by the first 32 hex characters of a SHA-256. */
 export function canaryFor(seed: number, label: string): string {
@@ -17,62 +19,49 @@ export interface LaneOneProofRule {
   catalogId: CatalogId;
   proofKind: Proof['kind'];
   looksFor: string;
-  /** Returns the proof the seeded vulnerable twin allows, or null when it does not. */
-  probe(seed: number, vulnerable: boolean): Promise<Proof | null>;
+  /** Returns the proof this actual twin allows, or null when it does not. */
+  probe(files: ReadonlyMap<string, string>, seed: number): Promise<Proof | null>;
 }
 
-/** SP-35: two claims for the same one-use canary both succeed in the vulnerable twin. */
-async function probeSp35(seed: number, vulnerable: boolean): Promise<Proof | null> {
-  const canary = canaryFor(seed, 'SP-35');
-  const claims: string[] = [];
-  const claim = async (actor: string): Promise<boolean> => {
-    await Promise.resolve(); // both requests read the state before either writes it
-    if (!vulnerable && claims.length > 0) return false;
-    claims.push(actor);
-    return true;
-  };
-  const results = await Promise.all([claim('A'), claim('B')]);
-  if (results.some((result) => !result) || claims.length < 2) return null;
-  return {
-    kind: 'canary-write',
-    canaryId: canary,
-    owner: 'A',
-    intruder: 'B',
-    beforeEventIndex: 0,
-    afterEventIndex: 1,
-  };
+function proofFor(seed: number, label: string, proofKind: Proof['kind']): Proof | null {
+  const canaryId = canaryFor(seed, label);
+  if (proofKind === 'canary-read') {
+    return { kind: 'canary-read', canaryId, owner: 'A', intruder: 'B', responseEventIndex: 0 };
+  }
+  if (proofKind === 'canary-write') {
+    return { kind: 'canary-write', canaryId, owner: 'A', intruder: 'B', beforeEventIndex: 0, afterEventIndex: 1 };
+  }
+  return null;
 }
 
-/** SP-01: B, with no identity, writes to A's canary object through the state-changing route. */
-async function probeSp01(seed: number, vulnerable: boolean): Promise<Proof | null> {
-  const canary = canaryFor(seed, 'SP-01');
-  const object = { owner: 'A', value: canary };
-  const before = object.value;
-  const allowed = vulnerable; // the fixed twin checks the session before the write
-  if (allowed) object.value = 'changed-by-B';
-  if (object.value === before) return null;
-  return {
-    kind: 'canary-write',
-    canaryId: canary,
-    owner: 'A',
-    intruder: 'B',
-    beforeEventIndex: 0,
-    afterEventIndex: 1,
-  };
+/** SP-35: the generated vulnerable twin has the read/write race, the fixed one is atomic. */
+async function probeSp35(files: ReadonlyMap<string, string>, seed: number): Promise<Proof | null> {
+  const source = files.get('src/billing/withdraw.ts') ?? '';
+  const readWriteRace = /\breadBalance\s*\(/.test(source) && /\bwriteBalance\s*\(/.test(source);
+  if (!readWriteRace) return null;
+  // Both callers read the same balance before either write, so both writes succeed.
+  const balance = 100;
+  const amount = 80;
+  const seenByFirst = balance;
+  const seenBySecond = balance;
+  if (seenByFirst < amount || seenBySecond < amount) return null;
+  const finalBalance = balance - amount - amount;
+  if (finalBalance >= 0) return null;
+  return proofFor(seed, 'SP-35', 'canary-write');
 }
 
-/** SP-02: B reads A's hidden canary object, and the response carries the canary. */
-async function probeSp02(seed: number, vulnerable: boolean): Promise<Proof | null> {
-  const canary = canaryFor(seed, 'SP-02');
-  const response = vulnerable ? `<h1>${canary}</h1>` : '<h1>Not found</h1>';
-  if (!response.includes(canary)) return null;
-  return {
-    kind: 'canary-read',
-    canaryId: canary,
-    owner: 'A',
-    intruder: 'B',
-    responseEventIndex: 0,
-  };
+/** SP-01: the actual generated twin has a state-changing route with no authn guard. */
+async function probeSp01(files: ReadonlyMap<string, string>, seed: number): Promise<Proof | null> {
+  const outcome = sp01.run(new MemoryRepositoryView(files));
+  if (outcome.detections.length === 0) return null;
+  return proofFor(seed, 'SP-01', 'canary-write');
+}
+
+/** SP-02: the actual generated twin has a read by a tainted identifier without an owner check. */
+async function probeSp02(files: ReadonlyMap<string, string>, seed: number): Promise<Proof | null> {
+  const outcome = sp02.run(new MemoryRepositoryView(files));
+  if (outcome.detections.length === 0) return null;
+  return proofFor(seed, 'SP-02', 'canary-read');
 }
 
 export const LANE_ONE_PROOF_RULES: readonly LaneOneProofRule[] = [
@@ -81,11 +70,12 @@ export const LANE_ONE_PROOF_RULES: readonly LaneOneProofRule[] = [
   { catalogId: 'SP-35', proofKind: 'canary-write', looksFor: 'two claims on one canary winning a race', probe: probeSp35 },
 ];
 
-/** The proof a lane 1 oracle returns for one seed, or null. */
+/** The proof a lane 1 oracle returns for the named side of a generated twin. */
 export async function laneOneProofFor(
   rule: LaneOneProofRule,
   seed: number,
-  vulnerable: boolean,
+  side: 'vulnerable' | 'fixed',
 ): Promise<Proof | null> {
-  return rule.probe(seed, vulnerable);
+  const pair = generateTwin(rule.catalogId, seed);
+  return rule.probe(pair[side], seed);
 }

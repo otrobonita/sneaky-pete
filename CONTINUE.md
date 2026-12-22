@@ -310,10 +310,16 @@ extjsSupabase today; the four new adapters will be registered there. 	ests/graph
 - `tests/request-budget.test.ts` now has two vulnerable routes whose canary appears only at probe 15 (seeds 100 and 200). With the stopping rule on, they are missed: recall is 0.98 against 1.00 with the rule off (the 0.02 difference is accepted), the rule uses fewer requests, and the cap and budget assertions remain. The test can now fail if the stopping rule misses more than the allowed two.
 - `SP-014` is restored to `checked`: 14 checked, 3 not run, 6 not built. The review note in VERIFICATION records why.
 
+**Milestone 2/3 evidence, SP-011 lane 1 proofs (2026-12-22):**
+
+- `src/lane1/lane-one.ts` no longer takes a `vulnerable` boolean. `laneOneProofFor(rule, seed, side)` generates the actual twin with `generateTwin(rule.catalogId, seed)` and probes `pair[side]`. The SP-01 and SP-02 oracles run the real lane 0 checks on that twin's files; the SP-35 oracle reads the generated withdraw source for the read/write race that the fixed twin replaces with one atomic operation.
+- `tests/lane-one-proofs.test.ts` passes the vulnerable and fixed side from the generated pair. All 20 seeds find a proof on the vulnerable side and none on the fixed one for SP-01, SP-02 and SP-35.
+- SP-ACC-011 stays `not run`: the lane 1 half is now twin-based, but the security mutation score half is still the seeded boolean suite.
+
 ## Next Up
 
 1. **Scan applications, and let someone else read the findings.** The first scan read libraries, and the hand that wrote the patterns read its findings. The catalog is about applications that coding agents write. A few of the owner's own repositories are the next step: read every finding, and write down each flaw that is known to be there and was not found. Lane 0 reads and nothing else.
-2. **Milestone 4 is closed**: steps 4.1 to 4.7 are `checked`. The next work is the open review findings (B1 to B5, C, D2 to D12 and E); Milestone 3 is not complete: `SP-ACC-008`, `SP-ACC-009`, `SP-ACC-011` and `SP-ACC-014` are `not run` after the review.
+2. **Milestone 4 is closed**: steps 4.1 to 4.7 are `checked`. The next work is the open review findings (B1 to B5, C, D2 to D12 and E); Milestone 3 is not complete: `SP-ACC-008`, `SP-ACC-009` and `SP-ACC-011` are `not run` after the review (SP-ACC-014 is restored to checked).
 
 ## Waiting on the Owner
 
