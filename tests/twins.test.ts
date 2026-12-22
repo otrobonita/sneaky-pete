@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
+import { M2_TWIN_ENTRIES } from '../src/bench/m2-twins.js';
 import { TWIN_ENTRIES, TWIN_VARIANTS, generateTwin } from '../src/bench/twins.js';
 import { findPrivateKeyBlocks, findProviderKeys } from '../src/checks/sp16.js';
 import type { CatalogId } from '../src/core/types.js';
@@ -56,7 +57,7 @@ describe('twin fixtures', () => {
       }),
     );
     assert.equal(corpus.length, TWIN_ENTRIES.length * SEEDS.length);
-    assert.equal(sha256OfCanonical(corpus), '372bc9711b74c9a82fa51782089fd8f472ef85b9bb537dc8762842b47758a308');
+    assert.equal(sha256OfCanonical(corpus), '266adef7d1c8231a4dd6b69d0dbb144ba955721d11e4b35ce73adba66ad67aa2');
   });
 
   it('differ between seeds and between entries', () => {
@@ -65,6 +66,17 @@ describe('twin fixtures', () => {
       for (const seed of SEEDS) seen.add(canonicalize(asObject(generateTwin(id, seed).vulnerable)));
     }
     assert.equal(seen.size, TWIN_ENTRIES.length * SEEDS.length);
+  });
+
+  it('gives every M2 seed its own generated helpers beyond the identifier suffix', () => {
+    for (const id of M2_TWIN_ENTRIES) {
+      for (const seed of SEEDS) {
+        const pair = generateTwin(id, seed);
+        const source = pair.vulnerable.get(pair.manifest.location.file) ?? '';
+        assert.match(source, new RegExp(`twinValue${String(seed)} = \\d+;`), `${id} seed ${String(seed)}`);
+        assert.match(source, new RegExp(`twinHelper${String(seed)}_`), `${id} seed ${String(seed)}`);
+      }
+    }
   });
 
   it('differ between the two trees in exactly the files the manifest names', () => {
