@@ -526,3 +526,23 @@ describe('the gate: controlProof and unreviewed pack edges', () => {
     if (!result.allowed) assert.equal(result.code, 'pack-not-reviewed');
   });
 });
+
+describe('the gate: strict timestamp validation', () => {
+  it('refuses a token time without a zone or with a rolled-over date', () => {
+    for (const field of ['notBefore', 'notAfter'] as const) {
+      const token = signToken({ [field]: '2026-12-22T12:00:00' });
+      assert.ok(validateScopeToken(token).some((problem) => problem.includes(field)));
+      const result = verifyGate(gateInput({ token }));
+      assert.equal(result.allowed, false);
+      if (!result.allowed) assert.equal(result.code, 'malformed-token');
+    }
+    const rolled = signToken({ notBefore: '2026-02-30T10:00:00Z' });
+    assert.ok(validateScopeToken(rolled).length > 0);
+  });
+
+  it('refuses a gate now value without a zone instead of reading it as local time', () => {
+    const result = verifyGate(gateInput({ now: '2026-12-22T12:00:00' }));
+    assert.equal(result.allowed, false);
+    if (!result.allowed) assert.equal(result.code, 'not-yet-valid');
+  });
+});

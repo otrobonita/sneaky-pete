@@ -14,6 +14,7 @@ import type {
   ScopeTarget,
   ScopeToken,
 } from '../core/types.js';
+import { normalizeNow } from './clock.js';
 import { isEd25519PublicKey, verifyEd25519 } from './ed25519.js';
 import { isUnreviewedReviewer, packAllowsLane, validateJurisdictionPack } from './jurisdiction.js';
 
@@ -180,7 +181,7 @@ export function validateScopeToken(value: unknown): string[] {
     problems.push('families must hold family letters.');
   }
   for (const field of ['notBefore', 'notAfter']) {
-    if (typeof value[field] !== 'string' || Number.isNaN(Date.parse(value[field] as string))) {
+    if (typeof value[field] !== 'string' || normalizeNow(value[field] as string) === null) {
       problems.push(`${field} must be an ISO 8601 date and time.`);
     }
   }
@@ -490,7 +491,7 @@ export function verifyGate(input: GateInput): GateResult {
   if (signer.kind !== 'person') return fail('identities', 'signer-is-bot', 'The signer is registered as a bot, not a person.');
   steps.push('identities');
 
-  const nowMs = Date.parse(input.now);
+  const nowMs = normalizeNow(input.now) === null ? Number.NaN : Date.parse(input.now);
   const notBefore = Date.parse(token.notBefore);
   const notAfter = Date.parse(token.notAfter);
   if (Number.isNaN(nowMs) || nowMs < notBefore) return fail('time', 'not-yet-valid', 'The token is not valid yet.');
