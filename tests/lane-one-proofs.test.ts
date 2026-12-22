@@ -9,7 +9,7 @@ describe('SP-ACC-011: the lane 1 canary proofs', () => {
   for (const rule of LANE_ONE_PROOF_RULES) {
     it(`${rule.catalogId} (${rule.proofKind}): a proof on every vulnerable twin and none on a fixed twin`, async () => {
       for (let seed = 1; seed <= 20; seed += 1) {
-        const vulnerable = await laneOneProofFor(rule, seed, true);
+        const vulnerable = await laneOneProofFor(rule, seed, 'vulnerable');
         assert.ok(vulnerable !== null, `${rule.catalogId} seed ${String(seed)} has no proof`);
         assert.equal(vulnerable.kind, rule.proofKind);
         if (vulnerable.kind === 'canary-read' || vulnerable.kind === 'canary-write') {
@@ -17,7 +17,7 @@ describe('SP-ACC-011: the lane 1 canary proofs', () => {
           assert.equal(vulnerable.owner, 'A');
           assert.equal(vulnerable.intruder, 'B');
         }
-        const fixed = await laneOneProofFor(rule, seed, false);
+        const fixed = await laneOneProofFor(rule, seed, 'fixed');
         assert.equal(fixed, null, `${rule.catalogId} seed ${String(seed)} has a proof on the fixed twin`);
       }
     });
@@ -29,8 +29,8 @@ describe('SP-ACC-011: the lane 1 canary proofs', () => {
       let found = 0;
       let findingsOnFixed = 0;
       for (let seed = 1; seed <= 20; seed += 1) {
-        if ((await laneOneProofFor(rule, seed, true)) !== null) found += 1;
-        if ((await laneOneProofFor(rule, seed, false)) !== null) findingsOnFixed += 1;
+        if ((await laneOneProofFor(rule, seed, 'vulnerable')) !== null) found += 1;
+        if ((await laneOneProofFor(rule, seed, 'fixed')) !== null) findingsOnFixed += 1;
       }
       rows.push({ catalogId: rule.catalogId, seeded: 20, found, findingsOnFixed });
     }
@@ -46,9 +46,9 @@ describe('SP-ACC-011: the lane 1 canary proofs', () => {
   it('gives the same proof for the same seed and another one for another seed', async () => {
     const rule = LANE_ONE_PROOF_RULES.find((candidate) => candidate.catalogId === 'SP-35');
     assert.ok(rule !== undefined);
-    const first = await laneOneProofFor(rule, 1, true);
-    const again = await laneOneProofFor(rule, 1, true);
-    const other = await laneOneProofFor(rule, 2, true);
+    const first = await laneOneProofFor(rule, 1, 'vulnerable');
+    const again = await laneOneProofFor(rule, 1, 'vulnerable');
+    const other = await laneOneProofFor(rule, 2, 'vulnerable');
     assert.deepEqual(first, again);
     assert.notDeepEqual(first, other);
   });
