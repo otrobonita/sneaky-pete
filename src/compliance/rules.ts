@@ -524,6 +524,10 @@ function documentTables(files: Files, context: ComplianceContext, report: Report
 
   const manifest = parseJson(files.read('package.json'));
   const scripts = isRecord(manifest) && isRecord(manifest['scripts']) ? Object.keys(manifest['scripts']) : [];
+  const testText = files
+    .list('tests/**/*.ts')
+    .map((file) => files.read(file) ?? '')
+    .join('\n');
   for (const cells of rows) {
     const id = unticked(cells[0] ?? '');
     const status = unticked(cells[cells.length - 1] ?? '');
@@ -541,6 +545,8 @@ function documentTables(files: Files, context: ComplianceContext, report: Report
       (cliCommand !== undefined && context.commands.some((known) => cliCommand === known || cliCommand.startsWith(`${known} `)));
     if (!exists || /planned/i.test(command)) {
       report('documents.statuses', 'VERIFICATION.md', `${id} is "checked", and its command does not exist: ${command}`);
+    } else if (!testText.includes(id)) {
+      report('documents.statuses', 'VERIFICATION.md', `${id} is "checked", but no test names it: ${command}`);
     }
   }
 }

@@ -303,7 +303,7 @@ extjsSupabase today; the four new adapters will be registered there. 	ests/graph
 
 - Milestone 4 is closed: steps 4.1 to 4.7 are `checked`, and `SP-ACC-015`, `SP-ACC-016` and `SP-ACC-017` are `checked`. Of the 23 bars, 13 are `checked`, 4 `not run` and 6 `not built`.
 - The review findings outside the four withdrawn bars (B1 to B5, C, D2 to D12 and E) remain open and are recorded as such; the close does not claim they were fixed.
-- `npm run verify` passes with 553 tests in 37 test files. No tag or release was made.
+- `npm run verify` passes with 554 tests in 37 test files. No tag or release was made.
 
 **Milestone 2/3 evidence, SP-ACC-014 (2026-12-22):**
 
@@ -511,6 +511,10 @@ extjsSupabase today; the four new adapters will be registered there. 	ests/graph
 **Review finding C1, a check that reads 0 files is not tested (2026-12-22):**
 
 - `scanLaneZero` now marks a check state as "not tested" with NO_FILES_CHECKED_REASON whenever filesChecked is 0 and it neither detected anything nor skipped synthetic files, on any repository. The synthetic-marker case keeps its count note. Report and acceptance expectations now derive their tested/not-tested counts from coverage. README example counts are 39 of 50 tested, 11 not; the JSON is 26,074 bytes with SHA-256 2a8637295e748cbecdeef0071931dca70a73e715ffc501bbcd211c3d20433cae. A non-empty unknown-language regression was added. C1 is complete.
+
+**Review finding B5, checked data must have test evidence (2026-12-22):**
+
+- documents.statuses now also requires the acceptance-bar id to occur in tests/**/*.ts for a checked row; an existing script name alone is not enough. Missing bar references were added to tests/compliance.test.ts (002), twins.test.ts (007), bench.test.ts (008/009), checks.test.ts (006) and express-adapter.test.ts (017). A compliance case removes all SP-ACC-003 mentions and expects the new refusal. The common `npm run verify` command still verifies the named tests; whether each bar needs a separately named command remains a documentation decision. Test count 554.
 
 ## Next Up
 
