@@ -5,6 +5,11 @@ import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 import { EXPRESS_SEEDS, generateExpressApp } from '../src/bench/express-apps.js';
 import { sp01 } from '../src/checks/sp01.js';
+import { sp06 } from '../src/checks/sp06.js';
+import { sp07 } from '../src/checks/sp07.js';
+import { sp08 } from '../src/checks/sp08.js';
+import { sp09 } from '../src/checks/sp09.js';
+import { sp10 } from '../src/checks/sp10.js';
 import { stackAdapterFor } from '../src/graph/adapters.js';
 import { express } from '../src/graph/express.js';
 import { MemoryRepositoryView } from '../src/repo/memory-view.js';
@@ -126,5 +131,83 @@ describe('the Express SP-01 twin', () => {
     }
     assert.ok(planted > 0);
     assert.equal(foundCount, planted);
+  });
+});
+
+describe('the Express SP-10 twin', () => {
+  it('finds every items query without a tenant guard when the tenant policy is gone, and none with the policy', () => {
+    let planted = 0;
+    for (let seed = EXPRESS_SEEDS.from; seed <= EXPRESS_SEEDS.to; seed += 1) {
+      const vulnerable = generateExpressApp(seed, { tenantPolicy: false });
+      const found = sp10.run(new MemoryRepositoryView(vulnerable.files)).detections;
+      const routeById = new Map(vulnerable.manifest.routes.map((route) => [route.id, route]));
+      const expected = vulnerable.manifest.sinks
+        .filter((sink) => sink.table === 'items' && routeById.get(sink.routeId)?.guardSymbol !== 'requireTenant')
+        .map((sink) => sink.routeId)
+        .sort();
+      assert.deepEqual(found.map((detection) => `entry:${detection.detail}`).sort(), expected, `seed ${String(seed)}`);
+      planted += expected.length;
+
+      const fixed = generateExpressApp(seed);
+      assert.deepEqual(sp10.run(new MemoryRepositoryView(fixed.files)).detections, [], `seed ${String(seed)} fixed twin`);
+    }
+    assert.ok(planted > 0);
+  });
+});
+
+describe('the Express configuration twins, SP-06 to SP-09', () => {
+  const POLICY = 'db/migrations/0001_init.sql';
+  const sqlOf = (files: ReadonlyMap<string, string>): string => files.get(POLICY) as string;
+  const withSql = (files: ReadonlyMap<string, string>, sql: string): Map<string, string> => {
+    const changed = new Map(files);
+    changed.set(POLICY, sql);
+    return changed;
+  };
+
+  it('SP-06 finds a table missing its row-level security, and none with the generated migration', () => {
+    for (let seed = EXPRESS_SEEDS.from; seed <= EXPRESS_SEEDS.to; seed += 1) {
+      const base = generateExpressApp(seed);
+      const sql = sqlOf(base.files);
+      const stripped = sql.replace('alter table public.items enable row level security;', '');
+      assert.notEqual(stripped, sql, `seed ${String(seed)}`);
+      const found = sp06.run(new MemoryRepositoryView(withSql(base.files, stripped))).detections;
+      assert.equal(found.length, 1, `seed ${String(seed)}`);
+      assert.equal(found[0]?.detail, 'public.items');
+      assert.deepEqual(sp06.run(new MemoryRepositoryView(base.files)).detections, [], `seed ${String(seed)}`);
+    }
+  });
+
+  it('SP-07 finds an always-true policy for a client role, and none on the generated migration', () => {
+    for (let seed = EXPRESS_SEEDS.from; seed <= EXPRESS_SEEDS.to; seed += 1) {
+      const base = generateExpressApp(seed);
+      const sql = `${sqlOf(base.files)}\ncreate policy items_open_read on public.items for select to anon using (true);\n`;
+      const found = sp07.run(new MemoryRepositoryView(withSql(base.files, sql))).detections;
+      assert.equal(found.length, 1, `seed ${String(seed)}`);
+      assert.equal(found[0]?.detail, 'items_open_read');
+      assert.deepEqual(sp07.run(new MemoryRepositoryView(base.files)).detections, [], `seed ${String(seed)}`);
+    }
+  });
+
+  it('SP-08 finds a privileged key under a public environment prefix, and none without it', () => {
+    for (let seed = EXPRESS_SEEDS.from; seed <= EXPRESS_SEEDS.to; seed += 1) {
+      const base = generateExpressApp(seed);
+      const files = new Map(base.files);
+      files.set('.env', 'SUPABASE_URL=https://example.invalid\nNEXT_PUBLIC_SERVICE_ROLE_KEY=not-a-real-secret\n');
+      const found = sp08.run(new MemoryRepositoryView(files)).detections;
+      assert.equal(found.length, 1, `seed ${String(seed)}`);
+      assert.equal(found[0]?.detail, 'NEXT_PUBLIC_SERVICE_ROLE_KEY');
+      assert.deepEqual(sp08.run(new MemoryRepositoryView(base.files)).detections, [], `seed ${String(seed)}`);
+    }
+  });
+
+  it('SP-09 finds an anonymous storage policy, and none on the generated migration', () => {
+    for (let seed = EXPRESS_SEEDS.from; seed <= EXPRESS_SEEDS.to; seed += 1) {
+      const base = generateExpressApp(seed);
+      const sql = `${sqlOf(base.files)}\ncreate policy "public read" on storage.objects for select to anon using (true);\n`;
+      const found = sp09.run(new MemoryRepositoryView(withSql(base.files, sql))).detections;
+      assert.equal(found.length, 1, `seed ${String(seed)}`);
+      assert.equal(found[0]?.detail, 'public read');
+      assert.deepEqual(sp09.run(new MemoryRepositoryView(base.files)).detections, [], `seed ${String(seed)}`);
+    }
   });
 });
