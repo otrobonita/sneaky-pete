@@ -239,6 +239,7 @@ export function scanLaneZero(input: ScanInput): RunReport {
     links: reader.skipped.links,
   };
   if ((reader.skipped.ignored ?? 0) > 0) files['ignored'] = reader.skipped.ignored ?? 0;
+  if ((reader.skipped.invalidNames ?? 0) > 0) files['invalidNames'] = reader.skipped.invalidNames ?? 0;
   if (reader.gitIndex !== null) {
     files['trackedIgnored'] = reader.gitIndex.trackedIgnored;
     if (reader.gitIndex.note !== null) files['note'] = reader.gitIndex.note;
