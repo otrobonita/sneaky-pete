@@ -500,6 +500,10 @@ extjsSupabase today; the four new adapters will be registered there. 	ests/graph
 
 - `defenseDepths` now searches per untrusted entry when the entry has its own handler node (its file plus the method in the entry id): another route handler reached through a shared guard is not a legal continuation. Entries without a handler keep the old multi-source search. `sinksFrom` starts at that same owning handler. The D4 regression uses two POST routes that share orderSchema; the guarded route now has authn depth 1 and only the open route is reported. Defense-depth exhaustive tests still pass; manifest refreshed.
 
+**Review findings E, Math.log2 header remark (2026-12-22):**
+
+- Clarified the `src/core/formulas.ts` header: its no-transcendental statement is about this module. Section 7.2 requires Math.log2 for sibling surprise in `src/graph/siblings.ts`, so that use is intentional and stays. No behaviour changed. This leaves all E bullets either fixed or clarified.
+
 ## Next Up
 
 1. **Scan applications, and let someone else read the findings.** The first scan read libraries, and the hand that wrote the patterns read its findings. The catalog is about applications that coding agents write. A few of the owner's own repositories are the next step: read every finding, and write down each flaw that is known to be there and was not found. Lane 0 reads and nothing else.
