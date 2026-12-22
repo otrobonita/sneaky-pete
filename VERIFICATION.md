@@ -2,7 +2,7 @@
 
 This register tracks every objective verification bar in Sneaky Pete, its acceptance identifier from [specs/sneaky-pete-spec.md](./specs/sneaky-pete-spec.md), the command that verifies it, and its honest current status: `checked`, `not built` or `not run`.
 
-**As of 2026-12-21, the foundation (`v0.1`) is built and its steps F.1 (index) and F.2 (history) are `checked`; steps 1.1 (graph-app generator), 1.2 (graph and `nextjs-supabase` adapter), 1.3 (defense depth), 1.4 (the family A rules), 1.5 (the family B rules) and 1.6 (sibling surprise) are `checked`; Milestone 2 step 2.1 (twin pairs for the remaining 37 entries), step 2.2 (the family C rules), step 2.3 (the family D rules), step 2.4 (the family E rules), step 2.5 (the family F rules), step 2.6 (the family G rules), step 2.7 (the family H rules), step 2.8 (the family I rules) and step 2.9 (the family J rules) and step 2.10 (the mapping confirmation) are `checked`. `SP-ACC-001` through `SP-ACC-008` are `checked`, and the other 15 bars are `not built`.** A command marked planned does not exist yet, or does not cover its bar yet. A bar moves to `checked` only when its command exists, has been run, and passed.
+**As of 2026-12-21, the foundation (`v0.1`) is built and its steps F.1 (index) and F.2 (history) are `checked`; steps 1.1 (graph-app generator), 1.2 (graph and `nextjs-supabase` adapter), 1.3 (defense depth), 1.4 (the family A rules), 1.5 (the family B rules) and 1.6 (sibling surprise) are `checked`; Milestone 2 step 2.1 (twin pairs for the remaining 37 entries), step 2.2 (the family C rules), step 2.3 (the family D rules), step 2.4 (the family E rules), step 2.5 (the family F rules), step 2.6 (the family G rules), step 2.7 (the family H rules), step 2.8 (the family I rules) and step 2.9 (the family J rules), step 2.10 (the mapping confirmation) and step 2.11 (evidence fusion) are `checked`. `SP-ACC-001` through `SP-ACC-009` are `checked`, and the other 14 bars are `not built`.** A command marked planned does not exist yet, or does not cover its bar yet. A bar moves to `checked` only when its command exists, has been run, and passed.
 
 ---
 
@@ -18,7 +18,7 @@ This register tracks every objective verification bar in Sneaky Pete, its accept
 | `SP-ACC-006` | For each of `SP-01` to `SP-10` in lane 0: recall of at least 0.90 on vulnerable twins and zero findings on fixed twins | Milestone 1 | `npm run verify` | `checked` |
 | `SP-ACC-007` | The twin corpus (seeds 1 to 25 for all 50 entries, and graph seeds 1 to 200) regenerates byte-identically, and each pair's difference is confined to the files its manifest names | Milestone 2 | `npm run verify` | `checked` |
 | `SP-ACC-008` | For each of the 49 entries with a lane 0 rule: recall of at least 0.90, zero findings on fixed twins, a published Wilson interval, and a confirmed CWE and OWASP mapping | Milestone 2 | `npm run verify` | `checked` |
-| `SP-ACC-009` | Evidence fusion scores a Brier score of at most 0.10 on held-out seeds 21 to 25 | Milestone 2 | Planned calibration suite | `not built` |
+| `SP-ACC-009` | Evidence fusion scores a Brier score of at most 0.10 on held-out seeds 21 to 25 | Milestone 2 | `npm run verify` | `checked` |
 | `SP-ACC-010` | The calibration corpus is run through each reference tool from the origin document that reads a repository, and per-entry results are published beside Sneaky Pete's | Milestone 2 | Planned comparison run | `not built` |
 | `SP-ACC-011` | For every entry with a lane 1 proof: zero proofs on fixed twins and recall of at least 0.90 on vulnerable twins; the security mutation score is reproduced exactly on 50 seeded test suites | Milestone 3 | `sneaky-pete bench run` (planned) | `not built` |
 | `SP-ACC-012` | The gate refuses every one of 1,000 seeded bad tokens with the expected refusal code and accepts every one of 100 valid tokens; `jurisdictions/se.json` validates against the pack schema | Milestone 3 | Planned scope gate suite | `not built` |
@@ -43,7 +43,7 @@ This register tracks every objective verification bar in Sneaky Pete, its accept
 | Step | Result |
 | :--- | :--- |
 | Type check and build, with strict TypeScript | No error |
-| Tests | 393 of 393 passed, in sixteen test files |
+| Tests | 397 of 397 passed, in seventeen test files |
 | Compliance check | 15 rules, no violation |
 | README example | 25,732 bytes, same digest |
 
@@ -246,6 +246,12 @@ The recall matrix holds eighteen rows. Each of the five finds 20 of 20 vulnerabl
 `docs/mapping-confirmation.md` records the confirmation of 2026-12-21. The 40 distinct CWE ids in the catalog were read from `https://cwe.mitre.org/data/definitions/<number>.html` (CWE 5.1): every page answered HTTP 200 and its name matches the catalog entry. The OWASP Top 10:2025 categories were read from `https://owasp.org/Top10/2025/`. Every catalog entry has `mappingStatus: "confirmed"` now.
 
 One mapping changed. The official page of CWE-613 (Insufficient Session Expiration) marks the entry deprecated and its mapping usage PROHIBITED, and suggests CWE-1463 and CWE-1464. SP-12 therefore maps to CWE-1463 and CWE-1464; the catalog and the vision row changed together. The other 49 entries keep their mapping. With that, `SP-ACC-008` is `checked`: the recall matrix holds 49 rows, every row meets the bar, and every mapping is confirmed.
+
+### Evidence fusion on the held-out seeds (2.11)
+
+`src/bench/fusion.ts` adds `heldOutBrier(matrix)`. For each of the 49 built lane 0 checks and each held-out seed 21 to 25 it generates the vulnerable and the fixed twin (490 observations). The outcome is 1 on a vulnerable twin and 0 on a fixed twin. If the check fires (the seeded flaw and nothing else on a vulnerable twin; anything on a fixed twin) the likelihood ratio is the calibration ratio `((f+1)/(s+1)) / ((g+1)/(t+1))`; if it does not fire, the absence ratio is `((s-f+1)/(s+1)) / ((t-g+1)/(t+1))`. With the prior of 0.5 the fused probability is `LR / (1 + LR)`.
+
+`tests/fusion.test.ts` pins the score on the committed recall matrix: **Brier 0.002066** on 490 observations, below the 0.10 bar. It also checks that all 49 checks find their seeded flaw on all five held-out vulnerable twins and nothing on the fixed twins, that a second run is the same, and that a matrix without a row is refused.
 
 ---
 
