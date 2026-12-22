@@ -160,9 +160,10 @@ function resolveModule(files: ReadonlySet<string>, fromFile: string, specifier: 
   return null;
 }
 
-/** The route pattern an app-router `route.ts` file serves, or null when it is not one. */
+/** The route pattern an app-router route handler file serves, or null when it is not one. */
 function routePatternOf(file: string): string | null {
-  if (!file.endsWith('/route.ts')) return null;
+  const name = file.slice(file.lastIndexOf('/') + 1);
+  if (!/^route\.(?:ts|tsx|js|jsx|mjs|cjs)$/.test(name)) return null;
   let rest: string;
   if (file.startsWith('app/')) rest = file.slice(4);
   else {
@@ -170,7 +171,10 @@ function routePatternOf(file: string): string | null {
     if (at < 0) return null;
     rest = file.slice(at + 5);
   }
-  return `/${rest.slice(0, -'/route.ts'.length)}`;
+  const directory = rest.slice(0, -name.length).replace(/\/$/, '');
+  // Route groups such as (shop) organize the files but are not part of the URL.
+  const segments = directory.split('/').filter((segment) => segment !== '' && !(segment.startsWith('(') && segment.endsWith(')')));
+  return `/${segments.join('/')}`;
 }
 
 /** The middleware matchers in a middleware file. */

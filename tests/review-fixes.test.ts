@@ -13,7 +13,7 @@ import { sp01 } from '../src/checks/sp01.js';
 import { PATTERNS } from '../src/checks/sp41.js';
 import { checkCompliance } from '../src/compliance/rules.js';
 import { isIgnored, parseIgnoreFile } from '../src/core/ignore.js';
-import { addPolicies, addTableAssets } from '../src/graph/nextjs-supabase.js';
+import { addPolicies, addTableAssets, extractNextjsSupabase } from '../src/graph/nextjs-supabase.js';
 import { validateSchema, type SchemaNode } from '../src/gate/schema.js';
 import { DirectoryRepositoryView } from '../src/repo/directory-view.js';
 import { MemoryRepositoryView } from '../src/repo/memory-view.js';
@@ -273,5 +273,22 @@ describe('review E: graph line numbers use every Unicode line break', () => {
     const nodes = new Map();
     addTableAssets(view, new Set([file]), nodes);
     assert.equal(nodes.get('asset:table:public.unusual')?.location?.startLine, 2);
+  });
+});
+
+describe('review D5: route.js files and route groups', () => {
+  it('finds a route.js under a route group at its URL path', () => {
+    const route = [
+      'export async function GET() {',
+      "  return Response.json(await db.from('orders').select('*'));",
+      '}',
+    ].join('\n');
+    const files = new Map([
+      ['package.json', '{"dependencies":{"next":"15.0.0"}}\n'],
+      ['app/(shop)/orders/route.js', route],
+    ]);
+    const graph = extractNextjsSupabase(new MemoryRepositoryView(files));
+    assert.ok(graph.nodes.some((node) => node.id === 'entry:GET /orders'));
+    assert.ok(graph.nodes.some((node) => node.id === 'handler:app/(shop)/orders/route.js#GET'));
   });
 });
