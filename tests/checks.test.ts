@@ -701,6 +701,7 @@ describe('SP-42: quality gates that cannot fail', () => {
       [[ALLOWED, 5]],
     ],
     ['a test command forced to succeed in a pipeline', 'ci/pipeline.yml', text('steps:', '  - run: npm test || true'), [[FORCED, 2]]],
+    ['a command named check forced to succeed', 'ci/pipeline.yml', text('steps:', '  - run: npm run check || true'), [[FORCED, 2]]],
     ['a build command forced to succeed', 'ci/pipeline.yml', text('steps:', '  - run: npm run build || true'), []],
     [
       'commands in a block scalar',
@@ -981,6 +982,7 @@ describe('SP-42: quality gates that cannot fail', () => {
       'mypy src', 'pyright', 'npm run scan', 'run the scanner', 'npm audit', 'semgrep --config auto',
       'bandit -r src', 'trivy fs .', 'codeql analyze', 'gitleaks detect', 'npm run sast', 'npm run dast',
       'npm run security', 'checkov -d .', 'tfsec .', 'grype dir:.', 'go vet ./...', 'mvn verify',
+      'npm run check', 'npm test -- --coverage', 'npm run unit', 'npx biome check .',
     ];
     for (const command of commands) assert.ok(hasGateWord(command), command);
     const unused = GATE_WORDS.filter(

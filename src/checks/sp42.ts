@@ -65,7 +65,8 @@ export const GATE_WORDS: readonly string[] = [
   '[a-z]*lint(?:er|ing)?', 'ruff', 'flake8', 'clippy', 'shellcheck',
   'typecheck', 'type-check', 'tsc', 'mypy', 'pyright',
   'scan(?:s|ner|ning)?', 'audit', 'semgrep', 'bandit', 'trivy', 'codeql', 'gitleaks', 'sast',
-  'dast', 'security', 'checkov', 'tfsec', 'grype', 'vet', 'verify',
+  'dast', 'security', 'checkov', 'tfsec', 'grype', 'vet', 'verify', 'check',
+  'coverage', 'unit', 'biome',
 ];
 const GATE = new RegExp(`(?<![A-Za-z0-9])(?:${GATE_WORDS.join('|')})(?![A-Za-z0-9])`, 'i');
 
