@@ -316,10 +316,15 @@ extjsSupabase today; the four new adapters will be registered there. 	ests/graph
 - `tests/lane-one-proofs.test.ts` passes the vulnerable and fixed side from the generated pair. All 20 seeds find a proof on the vulnerable side and none on the fixed one for SP-01, SP-02 and SP-35.
 - SP-ACC-011 stays `not run`: the lane 1 half is now twin-based, but the security mutation score half is still the seeded boolean suite.
 
+**Milestone 2/3 evidence, SP-ACC-011 mutation score (2026-12-22):**
+
+- `src/bench/mutation-score.ts` no longer uses random killed booleans. Each seeded suite now selects assertions and applies operator behavior: remove, bypass and unwire let every caller through; reorder denies an anonymous caller but writes before the guard decides. `killed` is true only when at least one chosen assertion fails on that mutant; the 50 per-seed killed/valid scores are pinned in `tests/mutation-score.test.ts`.
+- SP-ACC-011 and the roadmap steps 3.4 and 3.5 are restored to `checked`; Milestone 3 is complete. Counts: 15 checked, 2 not run, 6 not built.
+
 ## Next Up
 
 1. **Scan applications, and let someone else read the findings.** The first scan read libraries, and the hand that wrote the patterns read its findings. The catalog is about applications that coding agents write. A few of the owner's own repositories are the next step: read every finding, and write down each flaw that is known to be there and was not found. Lane 0 reads and nothing else.
-2. **Milestone 4 is closed**: steps 4.1 to 4.7 are `checked`. The next work is the open review findings (B1 to B5, C, D2 to D12 and E); Milestone 3 is not complete: `SP-ACC-008`, `SP-ACC-009` and `SP-ACC-011` are `not run` after the review (SP-ACC-014 is restored to checked).
+2. **Milestone 4 is closed**: steps 4.1 to 4.7 are `checked`. The next work is the open review findings (B1 to B5, C, D2 to D12 and E); Milestone 3 is complete; Milestone 2 is not: `SP-ACC-008` and `SP-ACC-009` are `not run` after the review.
 
 ## Waiting on the Owner
 
