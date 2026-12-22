@@ -7,7 +7,7 @@
 import { findPrivateKeyBlocks, findProviderKeys } from '../checks/sp16.js';
 import { CATALOG_SIZE, catalogIdAt, familyAt, validateCatalog } from '../core/catalog.js';
 import { validateRecallMatrix } from '../core/recall-matrix.js';
-import { SYNTHETIC_VALUE_MARKER, compareCodeUnits, lineOfIndex, splitLines } from '../core/text.js';
+import { SYNTHETIC_VALUE_MARKER, compareCodeUnits, lineOfIndex, splitLines, stripComment } from '../core/text.js';
 import type { Catalog, CatalogId, RecallMatrix, RepositoryView } from '../core/types.js';
 
 export interface Violation {
@@ -237,13 +237,25 @@ function catalogStatus(files: Files, catalog: Catalog | null, context: Complianc
 const IMPORT_FROM = /^[ \t]*(?:import|export)\b[^'"`;]*?\bfrom\s*(['"])([^'"\n]+)\1/gm;
 const IMPORT_BARE = /^[ \t]*import\s*(['"])([^'"\n]+)\1/gm;
 // A module loaded by a call. The name is read from what follows the opening bracket.
-const LOAD_CALL = /(?<![\w.$])(?:import|require)\s*\(/g;
+const LOAD_CALL = /(?<![\w.$])(?:import|require|process\s*\.\s*getBuiltinModule)\s*\(/g;
 const FIXED_NAME = /^\s*(?:'([^'\n]+)'|"([^"\n]+)"|`([^`$\n]+)`)\s*[,)]/;
+
+/** Blank slash comments without moving any index, so import regexes can see through them. */
+function withoutLineComments(content: string): string {
+  return content
+    .split('\n')
+    .map((line) => {
+      const kept = stripComment(line, 'slash');
+      return kept + ' '.repeat(line.length - kept.length);
+    })
+    .join('\n');
+}
 
 function loadCalls(content: string): { specifier: string | null; line: number }[] {
   const calls: { specifier: string | null; line: number }[] = [];
-  for (const match of content.matchAll(LOAD_CALL)) {
-    const name = FIXED_NAME.exec(content.slice(match.index + match[0].length));
+  const code = withoutLineComments(content);
+  for (const match of code.matchAll(LOAD_CALL)) {
+    const name = FIXED_NAME.exec(code.slice(match.index + match[0].length));
     calls.push({ specifier: name?.[1] ?? name?.[2] ?? name?.[3] ?? null, line: lineOfIndex(content, match.index) });
   }
   return calls;
@@ -252,8 +264,9 @@ function loadCalls(content: string): { specifier: string | null; line: number }[
 /** The module names a source file imports, with the line of each import. */
 export function importsOf(content: string): { specifier: string; line: number }[] {
   const found: { specifier: string; line: number }[] = [];
+  const code = withoutLineComments(content);
   for (const pattern of [IMPORT_FROM, IMPORT_BARE]) {
-    for (const match of content.matchAll(pattern)) {
+    for (const match of code.matchAll(pattern)) {
       if (match[2] !== undefined) found.push({ specifier: match[2], line: lineOfIndex(content, match.index) });
     }
   }
@@ -304,7 +317,9 @@ const RANDOMNESS: readonly LinePattern[] = [
 ];
 const CLOCK: readonly LinePattern[] = [
   { pattern: /\bDate\s*\.\s*now\b/, says: 'reads the clock' },
+  { pattern: /\bDate\s*\[\s*(['"`])now\1\s*\]\s*\(/, says: 'reads the clock' },
   { pattern: /\bnew\s+Date\s*\(\s*\)/, says: 'reads the clock' },
+  { pattern: /\bnew\s+Date\b(?!\s*\()/, says: 'reads the clock' },
   { pattern: /(?<![\w.$])Date\s*\(\s*\)/, says: 'reads the clock' },
   { pattern: /\bperformance\s*\.\s*now\b/, says: 'reads the clock' },
   { pattern: /\bhrtim[e]\b/, says: 'reads the clock' },
