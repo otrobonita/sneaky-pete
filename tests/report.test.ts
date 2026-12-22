@@ -280,7 +280,7 @@ describe('the report of a lane 0 scan', () => {
     assert.deepEqual(
       ran.map((event) => event.payload['skippedSynthetic']),
       LANE_ZERO_CHECKS.map((check) =>
-        check.catalogId === 'SP-16' || check.catalogId === 'SP-41' || check.catalogId === 'SP-42' || /^(?:SP-1[1-5]|SP-1[7-9]|SP-2[0-9]|SP-3[0-4]|SP-3[6-9]|SP-40|SP-4[3-5])$/.test(check.catalogId)
+        check.catalogId === 'SP-16' || check.catalogId === 'SP-41' || check.catalogId === 'SP-42' || /^(?:SP-1[1-5]|SP-1[7-9]|SP-2[0-9]|SP-3[0-4]|SP-3[6-9]|SP-40|SP-4[3-9]|SP-50)$/.test(check.catalogId)
           ? ['samples/flawed.sh']
           : [],
       ),
@@ -342,7 +342,7 @@ describe('the report of a lane 0 scan', () => {
           return [check.catalogId, ['fixtures/flawed.sh'], 0];
         }
         if (check.catalogId === 'SP-41') return [check.catalogId, [], 1];
-        if (/^(?:SP-1[1-5]|SP-1[7-9]|SP-2[0-9]|SP-3[0-4]|SP-3[6-9]|SP-40|SP-4[3-5])$/.test(check.catalogId)) return [check.catalogId, [], 1];
+        if (/^(?:SP-1[1-5]|SP-1[7-9]|SP-2[0-9]|SP-3[0-4]|SP-3[6-9]|SP-40|SP-4[3-9]|SP-50)$/.test(check.catalogId)) return [check.catalogId, [], 1];
         return [check.catalogId, [], 0];
       }),
     );
@@ -514,7 +514,7 @@ describe('the plain-language report', () => {
     assert.ok(plain.includes('Lane 0 only: the repository was read. Nothing was run and no request was sent.'));
     assert.ok(plain.includes(`Tested (${String(BUILT)}):`));
     assert.ok(plain.includes(`Not tested (${String(NOT_TESTED_ONLY)}):`));
-    assert.ok(plain.includes(`  ${NOT_BUILT_REASON}`));
+    assert.equal(NOT_TESTED_ONLY, 0);
     assert.ok(plain.includes('Cannot test (1):'));
     assert.ok(plain.includes('SP-35  Race conditions on state changes.'));
     assert.ok(plain.includes('Left out: Working tree only. This reader does not read git history.'));
@@ -553,7 +553,7 @@ describe('the plain-language report', () => {
 
   it('says when a manual test is needed, by what the run left untested', () => {
     assert.ok(plain.includes('Now, for anything this run did not test. This run does not replace a penetration test.'));
-    assert.ok(plain.includes('  Families with no tested entry: '));
+    assert.ok(!plain.includes('  Families with no tested entry: '));
     assert.ok(plain.includes('  Entries this lane cannot test: SP-35.'));
     assert.ok(!plain.includes('Every entry was tested in this lane.'));
 
@@ -583,6 +583,16 @@ describe('the plain-language report', () => {
     const otherPlain = renderPlain(other, CATALOG);
     assert.ok(otherPlain.includes('Now, for anything this run did not test.'));
     assert.ok(!otherPlain.includes('Entries this lane cannot test'));
+
+    // A family with no tested entry is named.
+    const emptyFamily = copyOf(REPORT);
+    for (const row of emptyFamily.coverage) {
+      if (row.catalogId >= 'SP-01' && row.catalogId <= 'SP-05') {
+        Object.assign(row, { state: 'not tested', reason: 'No check is built for this entry.' });
+      }
+    }
+    const emptyFamilyPlain = renderPlain(emptyFamily, CATALOG);
+    assert.ok(emptyFamilyPlain.includes('  Families with no tested entry: '));
   });
 
   it('does not call a run with no finding clean', () => {

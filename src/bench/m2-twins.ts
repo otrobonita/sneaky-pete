@@ -436,10 +436,12 @@ const SPECS: readonly SnippetSpec[] = [
   ]),
   spec('SP-50', 'retrieval-without-isolation', 'src/rag/search.ts', [
     'export async function search{v}(store: Store, query: string) {',
+    '  const userId = currentUser();',
     '  return store.query(query);',
     '}',
   ], [
-    'export async function search{v}(store: Store, query: string, userId: string) {',
+    'export async function search{v}(store: Store, query: string) {',
+    '  const userId = currentUser();',
     '  return store.query(query, { filter: { userId } });',
     '}',
   ]),

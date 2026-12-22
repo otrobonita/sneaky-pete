@@ -1346,7 +1346,7 @@
         "structural",
         "observation"
       ],
-      "status": "not built"
+      "status": "built"
     },
     {
       "id": "SP-47",
@@ -1378,7 +1378,7 @@
         "structural",
         "canary-write"
       ],
-      "status": "not built"
+      "status": "built"
     },
     {
       "id": "SP-48",
@@ -1415,7 +1415,7 @@
         "structural",
         "observation"
       ],
-      "status": "not built"
+      "status": "built"
     },
     {
       "id": "SP-49",
@@ -1446,7 +1446,7 @@
       "proofTypes": [
         "observation"
       ],
-      "status": "not built"
+      "status": "built"
     },
     {
       "id": "SP-50",
@@ -1478,7 +1478,7 @@
         "structural",
         "canary-read"
       ],
-      "status": "not built"
+      "status": "built"
     }
   ]
 }
