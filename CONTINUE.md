@@ -303,7 +303,7 @@ extjsSupabase today; the four new adapters will be registered there. 	ests/graph
 
 - Milestone 4 is closed: steps 4.1 to 4.7 are `checked`, and `SP-ACC-015`, `SP-ACC-016` and `SP-ACC-017` are `checked`. Of the 23 bars, 13 are `checked`, 4 `not run` and 6 `not built`.
 - The review findings outside the four withdrawn bars (B1 to B5, C, D2 to D12 and E) remain open and are recorded as such; the close does not claim they were fixed.
-- `npm run verify` passes with 509 tests in 37 test files. No tag or release was made.
+- `npm run verify` passes with 510 tests in 37 test files. No tag or release was made.
 
 **Milestone 2/3 evidence, SP-ACC-014 (2026-12-22):**
 
@@ -352,6 +352,10 @@ extjsSupabase today; the four new adapters will be registered there. 	ests/graph
 **Review findings E, toPrettyJson key order (2026-12-22):**
 
 - `toPrettyJson` no longer passes through JSON.stringify (which reorders integer-like keys). It lays out the value itself in canonical code-unit order, with the same two-space indentation and trailing newline. `tests/core.test.ts` adds an object with keys 10, 2 and a and checks the pretty output.
+
+**Review finding C7, index.skipHash (2026-12-22):**
+
+- `src/repo/index.ts` accepts an all-zero 20-byte index trailer (what `index.skipHash` writes) while still rejecting a wrong non-zero checksum. `tests/repo-index.test.ts` adds the zero-trailer case and keeps the corrupt-checksum case.
 
 ## Next Up
 

@@ -65,6 +65,8 @@ interface IndexOptions {
   /** The mode of the entries. A regular file by default. */
   mode?: number;
   extensions?: { signature: string; data: Buffer }[];
+  /** Write the all-zero trailer that index.skipHash leaves instead of a checksum. */
+  skipHash?: boolean;
 }
 
 /** The bytes of a git index that lists `paths`, with a real checksum over what precedes it. */
@@ -110,7 +112,7 @@ function indexBytes(version: 2 | 3 | 4, paths: readonly string[], options: Index
     parts.push(head, extension.data);
   }
   const content = Buffer.concat(parts);
-  return Buffer.concat([content, createHash('sha1').update(content).digest()]);
+  return Buffer.concat([content, options.skipHash === true ? Buffer.alloc(20) : createHash('sha1').update(content).digest()]);
 }
 
 /** The `files` object of the run-finished event. */
@@ -148,6 +150,12 @@ describe('the git index reader', () => {
       assert.equal(result.usable, true, `extended version ${version}`);
       if (result.usable) assert.deepEqual([...result.tracked].sort(), [...paths].sort());
     }
+  });
+
+  it('accepts the all-zero checksum trailer written by index.skipHash', () => {
+    const result = parseIndex(indexBytes(2, ['a.txt', 'b.txt'], { skipHash: true }));
+    assert.equal(result.usable, true);
+    if (result.usable) assert.deepEqual([...result.tracked].sort(), ['a.txt', 'b.txt']);
   });
 
   it('names a truncated index and an index with a bad checksum', () => {
