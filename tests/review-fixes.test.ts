@@ -242,3 +242,25 @@ describe('review D2: a guard name in a comment does not count', () => {
     assert.equal(outcome.detections[0]?.detail, 'POST /api/orders');
   });
 });
+
+describe('review D3: the standard Supabase auth check is a guard', () => {
+  it('accepts supabase.auth.getUser() as an authn guard instead of reporting SP-01', () => {
+    const route = [
+      "import { createServerClient } from '@/lib/supabase';",
+      '',
+      'export async function POST(request: Request) {',
+      '  const supabase = createServerClient();',
+      '  const { data } = await supabase.auth.getUser();',
+      '  if (!data.user) return Response.json(null, { status: 401 });',
+      "  const row = await supabase.from('orders').insert(request.body);",
+      '  return Response.json(row);',
+      '}',
+    ].join('\n');
+    const files = new Map([
+      ['package.json', '{"dependencies":{"next":"15.0.0"}}\n'],
+      ['lib/supabase.ts', 'export function createServerClient() { return {}; }\n'],
+      ['app/api/orders/route.ts', route],
+    ]);
+    assert.equal(sp01.run(new MemoryRepositoryView(files)).detections.length, 0);
+  });
+});
