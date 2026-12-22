@@ -303,7 +303,7 @@ extjsSupabase today; the four new adapters will be registered there. 	ests/graph
 
 - Milestone 4 is closed: steps 4.1 to 4.7 are `checked`, and `SP-ACC-015`, `SP-ACC-016` and `SP-ACC-017` are `checked`. Of the 23 bars, 13 are `checked`, 4 `not run` and 6 `not built`.
 - The review findings outside the four withdrawn bars (B1 to B5, C, D2 to D12 and E) remain open and are recorded as such; the close does not claim they were fixed.
-- `npm run verify` passes with 532 tests in 37 test files. No tag or release was made.
+- `npm run verify` passes with 533 tests in 37 test files. No tag or release was made.
 
 **Milestone 2/3 evidence, SP-ACC-014 (2026-12-22):**
 
@@ -427,6 +427,10 @@ extjsSupabase today; the four new adapters will be registered there. 	ests/graph
 **Review findings E, ambiguous identity keys (2026-12-22):**
 
 - `validateIdentities` now rejects a public key that belongs to more than one identity and a duplicate identity id. The same key listed as person and bot therefore returns `invalid-identities` instead of resolving by file order. `tests/scope-gate.test.ts` adds both cases.
+
+**Review findings E, lone surrogate in a token (2026-12-22):**
+
+- `verifyGate` catches a canonicalization failure while checking the token signature, so a lone surrogate in `tokenId` returns `bad-signature` instead of throwing. `tests/scope-gate.test.ts` adds the regression. The rest of the gate-throws list (1e999, malformed scope fields) is still to check.
 
 ## Next Up
 
