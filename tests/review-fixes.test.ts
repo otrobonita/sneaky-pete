@@ -12,7 +12,7 @@ import { findKeyExposures } from '../src/checks/key-usage.js';
 import { PATTERNS } from '../src/checks/sp41.js';
 import { checkCompliance } from '../src/compliance/rules.js';
 import { isIgnored, parseIgnoreFile } from '../src/core/ignore.js';
-import { addPolicies } from '../src/graph/nextjs-supabase.js';
+import { addPolicies, addTableAssets } from '../src/graph/nextjs-supabase.js';
 import { validateSchema, type SchemaNode } from '../src/gate/schema.js';
 import { DirectoryRepositoryView } from '../src/repo/directory-view.js';
 import { MemoryRepositoryView } from '../src/repo/memory-view.js';
@@ -171,5 +171,31 @@ describe('review D7: quoted policy names and a policy with no TO clause', () => 
     assert.ok(quoted !== undefined && noRole !== undefined);
     assert.deepEqual(quoted.policy?.roles, ['authenticated']);
     assert.deepEqual(noRole.policy?.roles, ['public']);
+  });
+});
+
+describe('review D6: create table with IF NOT EXISTS and quoted identifiers', () => {
+  it('names the real table and still finds its row-level security and policy', () => {
+    const file = 'supabase/migrations/0002.sql';
+    const sql = [
+      'create table if not exists public.orders (id uuid primary key, user_id uuid not null);',
+      'alter table public.orders enable row level security;',
+      'create table "public"."quoted_orders" (id uuid, tenant_id uuid);',
+      'alter table "public"."quoted_orders" enable row level security;',
+      'create policy "read quoted" on "public"."quoted_orders" for select using (true);',
+    ].join('\n');
+    const view = new MemoryRepositoryView(new Map([[file, sql]]));
+    const nodes = new Map();
+    const edges = new Map();
+    addTableAssets(view, new Set([file]), nodes);
+    addPolicies(view, new Set([file]), nodes, edges);
+    const orders = nodes.get('asset:table:public.orders');
+    const quotedOrders = nodes.get('asset:table:public.quoted_orders');
+    assert.equal(orders?.rowLevelSecurity, true);
+    assert.equal(quotedOrders?.rowLevelSecurity, true);
+    assert.equal(nodes.has('asset:table:if'), false);
+    const policy = [...nodes.values()].find((node) => node.id.endsWith('#read quoted'));
+    assert.ok(policy !== undefined);
+    assert.deepEqual(policy.policy?.roles, ['public']);
   });
 });
