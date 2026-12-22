@@ -303,7 +303,7 @@ extjsSupabase today; the four new adapters will be registered there. 	ests/graph
 
 - Milestone 4 is closed: steps 4.1 to 4.7 are `checked`, and `SP-ACC-015`, `SP-ACC-016` and `SP-ACC-017` are `checked`. Of the 23 bars, 13 are `checked`, 4 `not run` and 6 `not built`.
 - The review findings outside the four withdrawn bars (B1 to B5, C, D2 to D12 and E) remain open and are recorded as such; the close does not claim they were fixed.
-- `npm run verify` passes with 504 tests in 37 test files. No tag or release was made.
+- `npm run verify` passes with 506 tests in 37 test files. No tag or release was made.
 
 **Milestone 2/3 evidence, SP-ACC-014 (2026-12-22):**
 
@@ -325,6 +325,11 @@ extjsSupabase today; the four new adapters will be registered there. 	ests/graph
 
 - `generateM2Twin` now derives its identifier suffix from the full seed and appends seeded helper code (`twinValue<seed>` plus one or two `twinHelper<seed>_N` functions) to both trees, so seeds 1 to 25 differ beyond the old V0..V7 suffix. `tests/twins.test.ts` asserts every M2 seed gets those helpers and pins the new corpus digest.
 - `SP-ACC-008` and `SP-009` are restored to `checked`; with them the milestone 2 row is `checked`. Status: 17 checked, no `not run`, 6 not built.
+
+**Review finding C1, the empty-folder coverage (2026-12-22):**
+
+- `src/report/scan.ts` now keeps a zero-file scan from claiming tests it did not do: when the folder read no files and a check read 0, its coverage row is `not tested` with `NO_FILES_CHECKED_REASON`. `tests/review-fixes.test.ts` asserts an empty tree has 0 tested, 49 not tested and SP-35 cannot test.
+- This fixes the empty-folder case named in the review. A check that reads 0 files in a non-empty tree is still marked tested; that remainder of C1 is open.
 
 ## Next Up
 

@@ -12,7 +12,8 @@ import { PATTERNS } from '../src/checks/sp41.js';
 import { isIgnored, parseIgnoreFile } from '../src/core/ignore.js';
 import { gitCommonDirectoryOf, gitDirectoryOf } from '../src/repo/git.js';
 import { GitObjectError, GitObjectStore, MAX_GIT_OBJECT_BYTES } from '../src/repo/git-objects.js';
-import { removeFolder, temporaryFolder } from './helpers.js';
+import { NO_FILES_CHECKED_REASON } from '../src/report/scan.js';
+import { removeFolder, scanTree, temporaryFolder } from './helpers.js';
 
 describe('the Milestone 3 review: fail-closed and bounded readers', () => {
   it('refuses a .git pointer outside the scanned folder, and a commondir pointer that leaves it', () => {
@@ -76,5 +77,17 @@ describe('the Milestone 3 review: fail-closed and bounded readers', () => {
     assert.equal(isIgnored(rules, `${'a'.repeat(100)}b`, false), false);
     const elapsed = performance.now() - started;
     assert.ok(elapsed < 1000, `the ignore rule took ${elapsed.toFixed(1)} ms`);
+  });
+});
+
+describe('the Milestone 3 review: a clean report must not claim tests that read nothing', () => {
+  it('does not call a lane 0 entry tested when its check read 0 files', () => {
+    const report = scanTree(new Map());
+    assert.equal(report.coverage.filter((row) => row.state === 'tested').length, 0);
+    const noFiles = report.coverage.filter((row) => row.reason === NO_FILES_CHECKED_REASON);
+    assert.equal(noFiles.length, 49);
+    assert.ok(noFiles.every((row) => row.state === 'not tested'));
+    assert.equal(report.coverage.find((row) => row.catalogId === 'SP-35')?.state, 'cannot test');
+    assert.equal(report.summary.notTested, 50);
   });
 });
