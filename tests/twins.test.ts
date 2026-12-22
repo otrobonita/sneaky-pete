@@ -1,3 +1,4 @@
+// SP-ACC-007: the regeneration and twin-pair promises.
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 import { M2_TWIN_ENTRIES } from '../src/bench/m2-twins.js';

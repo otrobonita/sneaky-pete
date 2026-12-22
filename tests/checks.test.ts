@@ -1,5 +1,5 @@
 // sneaky-pete:synthetic-fixture
-// This file holds flawed lines on purpose: they are the inputs of the three built checks.
+// This file holds flawed lines on purpose: they are the inputs of the three built checks (SP-ACC-006).
 // The marker above keeps a scan of this repository from reading them as real code. Every key
 // and secret below is made by the fixture generator at run time; none is written out here.
 // The few values that sit exactly on a threshold are written by hand. None has a key format.
