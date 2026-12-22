@@ -303,7 +303,7 @@ extjsSupabase today; the four new adapters will be registered there. 	ests/graph
 
 - Milestone 4 is closed: steps 4.1 to 4.7 are `checked`, and `SP-ACC-015`, `SP-ACC-016` and `SP-ACC-017` are `checked`. Of the 23 bars, 13 are `checked`, 4 `not run` and 6 `not built`.
 - The review findings outside the four withdrawn bars (B1 to B5, C, D2 to D12 and E) remain open and are recorded as such; the close does not claim they were fixed.
-- `npm run verify` passes with 538 tests in 37 test files. No tag or release was made.
+- `npm run verify` passes with 540 tests in 37 test files. No tag or release was made.
 
 **Milestone 2/3 evidence, SP-ACC-014 (2026-12-22):**
 
@@ -443,6 +443,10 @@ extjsSupabase today; the four new adapters will be registered there. 	ests/graph
 **Review findings E, graph line numbers for Unicode breaks (2026-12-22):**
 
 - `nextjs-supabase.ts` uses the shared `lineOfIndex`, so graph line numbers count U+2028, U+2029 and a lone CR as well as LF. `tests/review-fixes.test.ts` puts a U+2028 before a CREATE TABLE and expects the asset at line 2.
+
+**Review findings E, the gate-throws list is now covered (2026-12-22):**
+
+- `tests/scope-gate.test.ts` now pins that `environments: [null]`, an environment without `tags`, a window of `{}` and a `1e999` requestBudget number all return refusal codes without throwing. These cases were already refused by the validators; no production code changed in this step. Together with the lone-surrogate signature fix the gate-throws list is complete.
 
 ## Next Up
 

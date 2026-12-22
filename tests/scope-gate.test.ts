@@ -637,3 +637,47 @@ describe('the gate: unrepresentable token strings', () => {
     if (result !== undefined && !result.allowed) assert.equal(result.code, 'bad-signature');
   });
 });
+
+describe('the gate: malformed scope inputs are refusals, not throws', () => {
+  const base: ScopeFile = {
+    version: 'sneaky-pete.scope.v1',
+    service: 'shop',
+    environments: [],
+    excludedPaths: [],
+    budget: { total: 100, perSecond: 10, burst: 20 },
+    windows: [],
+    triggers: ['schedule'],
+    contacts: [],
+    stopFile: 'stop',
+  };
+
+  it('refuses malformed environments, missing tags and an empty window', () => {
+    const malformed: unknown[] = [
+      { ...base, environments: [null] },
+      {
+        ...base,
+        environments: [{ name: 'local', class: 'local', hosts: [], lanes: [1], maxImpact: 'canary-write' }],
+      },
+      { ...base, windows: [{}] },
+    ];
+    for (const value of malformed) {
+      const token = signToken({ scopeFile: { digest: '0'.repeat(64), environmentTags: [] } });
+      let result: ReturnType<typeof verifyGate> | undefined;
+      assert.doesNotThrow(() => {
+        result = verifyGate(gateInput({ token, scopeFile: value as ScopeFile }));
+      });
+      assert.equal(result?.allowed, false);
+      if (result !== undefined && !result.allowed) assert.equal(result.code, 'invalid-scope-file');
+    }
+  });
+
+  it('refuses a 1e999 requestBudget number as a malformed token instead of throwing', () => {
+    const token = { ...signToken(), requestBudget: { total: 1e999, perSecond: 10, burst: 20 } };
+    let result: ReturnType<typeof verifyGate> | undefined;
+    assert.doesNotThrow(() => {
+      result = verifyGate(gateInput({ token }));
+    });
+    assert.equal(result?.allowed, false);
+    if (result !== undefined && !result.allowed) assert.equal(result.code, 'malformed-token');
+  });
+});
