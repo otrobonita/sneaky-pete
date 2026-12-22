@@ -345,6 +345,10 @@ extjsSupabase today; the four new adapters will be registered there. 	ests/graph
 - `report verify` now catches a structurally malformed report and exits 2 with an input-error message instead of an internal error (exit 4). With `--json`, a report that fails verification produces canonical `{ valid: false, problems }` on stdout rather than nothing; the console path still writes the first problem to stderr.
 - `tests/report-verify.test.ts` covers both: a report missing `findings` and a report with a changed `evidenceRoot`.
 
+**Review findings E, strict `now` calendar validation (2026-12-22):**
+
+- `src/gate/clock.ts` checks the calendar fields before `Date.parse`: month, day for the month (with leap years), hour, minute and second. `2026-02-30` and `2026-02-29` are refused; `2024-02-29` is accepted. `tests/core.test.ts` covers the bounds.
+
 ## Next Up
 
 1. **Scan applications, and let someone else read the findings.** The first scan read libraries, and the hand that wrote the patterns read its findings. The catalog is about applications that coding agents write. A few of the owner's own repositories are the next step: read every finding, and write down each flaw that is known to be there and was not found. Lane 0 reads and nothing else.
