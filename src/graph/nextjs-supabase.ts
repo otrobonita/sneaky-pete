@@ -237,13 +237,22 @@ function enforcementKinds(expressions: string): GuardKind[] {
   return kinds;
 }
 
+const SQL_NAME_PATTERN = '(?:"[^"]+"|[\\w]+)(?:\\.(?:"[^"]+"|[\\w]+))*';
+const CREATE_TABLE_PATTERN = new RegExp(`create\\s+table\\s+(?:if\\s+not\\s+exists\\s+)?(${SQL_NAME_PATTERN})`, 'gi');
+const ALTER_TABLE_PATTERN = new RegExp(`alter\\s+table\\s+(${SQL_NAME_PATTERN})\\s+enable\\s+row\\s+level\\s+security`, 'gi');
+
+function sqlName(raw: string): string {
+  return raw.replaceAll('"', '');
+}
+
 export function addTableAssets(repo: RepositoryView, files: ReadonlySet<string>, nodes: Map<string, GraphNode>): void {
   for (const file of [...files].sort(compareCodeUnits)) {
     if (!file.endsWith('.sql')) continue;
     const source = repo.read(file);
-    for (const match of source.matchAll(/create\s+table\s+([\w.]+)/gi)) {
-      const name = match[1];
-      if (name === undefined) continue;
+    for (const match of source.matchAll(CREATE_TABLE_PATTERN)) {
+      const raw = match[1];
+      if (raw === undefined) continue;
+      const name = sqlName(raw);
       const id = assetId('table', name);
       if (nodes.has(id)) continue;
       const at = lineAt(source, match.index ?? 0);
@@ -258,10 +267,10 @@ export function addTableAssets(repo: RepositoryView, files: ReadonlySet<string>,
         userColumn: /\buser_id\b/.test(statement) ? 'user_id' : null,
       });
     }
-    for (const match of source.matchAll(/alter\s+table\s+([\w.]+)\s+enable\s+row\s+level\s+security/gi)) {
-      const name = match[1];
-      if (name === undefined) continue;
-      const node = nodes.get(assetId('table', name));
+    for (const match of source.matchAll(ALTER_TABLE_PATTERN)) {
+      const raw = match[1];
+      if (raw === undefined) continue;
+      const node = nodes.get(assetId('table', sqlName(raw)));
       if (node !== undefined) node.rowLevelSecurity = true;
     }
   }
@@ -276,11 +285,12 @@ export function addPolicies(
   for (const file of [...files].sort(compareCodeUnits)) {
     if (!file.endsWith('.sql')) continue;
     const source = repo.read(file);
-    const pattern = /create\s+policy\s+(?:"([^"]+)"|([\w]+))\s+on\s+([\w.]+)([\s\S]*?);/gi;
+    const pattern = new RegExp(`create\\s+policy\\s+(?:"([^"]+)"|([\\w]+))\\s+on\\s+(${SQL_NAME_PATTERN})([\\s\\S]*?);`, 'gi');
     for (const match of source.matchAll(pattern)) {
       const name = match[1] ?? match[2];
-      const table = match[3];
-      if (name === undefined || table === undefined) continue;
+      const rawTable = match[3];
+      if (name === undefined || rawTable === undefined) continue;
+      const table = sqlName(rawTable);
       const statement = match[0];
       const cleaned = statement.replace(/;\s*$/, '');
       const usingMatch = /\busing\b/i.exec(cleaned);
