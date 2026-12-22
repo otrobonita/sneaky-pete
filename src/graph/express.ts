@@ -5,7 +5,7 @@
 
 import { compareCodeUnits, splitLines } from '../core/text.js';
 import type { GuardKind, RepositoryView } from '../core/types.js';
-import { entryId, guardId, sinkId } from './ids.js';
+import { assetId, entryId, guardId, sinkId } from './ids.js';
 import { addPolicies, addTableAssets } from './nextjs-supabase.js';
 import type { Graph, GraphEdge, GraphNode, SinkKind, StackAdapter } from './types.js';
 
@@ -34,6 +34,7 @@ export function extractExpress(repo: RepositoryView): Graph {
   const nodes: GraphNode[] = [];
   const guards = new Map<string, GraphNode>();
   const edges = new Map<string, GraphEdge>();
+  const sinkTables = new Map<string, string>();
   for (const file of repo.list('**')) {
     if (!file.endsWith('.js')) continue;
     let content: string;
@@ -78,6 +79,7 @@ export function extractExpress(repo: RepositoryView): Graph {
       if (call === null || entry === null) return;
       const operation = call[2] as 'select' | 'insert' | 'update' | 'delete';
       const sinkNodeId = sinkId(file, index + 1);
+      sinkTables.set(sinkNodeId, call[1] as string);
       nodes.push({
         id: sinkNodeId,
         kind: 'sink',
@@ -99,6 +101,13 @@ export function extractExpress(repo: RepositoryView): Graph {
   const files = new Set(repo.list('**'));
   addTableAssets(repo, files, nodeMap);
   addPolicies(repo, files, nodeMap, edges);
+  for (const [sinkNodeId, table] of sinkTables) {
+    const target = assetId('table', `public.${table}`);
+    if (!nodeMap.has(target)) continue;
+    const sinkNode = nodeMap.get(sinkNodeId);
+    const kind: GraphEdge['kind'] = sinkNode?.sinkKind === 'read' ? 'reads' : 'writes';
+    edges.set(`${sinkNodeId}\u0000${kind}\u0000${target}`, { from: sinkNodeId, to: target, kind });
+  }
   const all = [...nodeMap.values()].sort((a, b) => compareCodeUnits(a.id, b.id));
   const allEdges = [...edges.values()].sort((a, b) =>
     compareCodeUnits(`${a.from}\u0000${a.kind}\u0000${a.to}`, `${b.from}\u0000${b.kind}\u0000${b.to}`),

@@ -48,6 +48,7 @@ export interface ExpressTable {
 
 export interface ExpressSink {
   id: string;
+  routeId: string;
   table: string;
   operation: 'select' | 'insert' | 'update' | 'delete';
   sinkKind: 'read' | 'write' | 'delete';
@@ -81,6 +82,10 @@ const GUARDS = [
 export interface ExpressAppOptions {
   /** Put an authentication guard on every state-changing route (the fixed SP-01 twin). */
   requireAuth?: boolean;
+  /** Put an ownership guard on every :id route (the fixed SP-02 and SP-03 twin). */
+  requireOwnership?: boolean;
+  /** Keep the tenant-enforcing policy (true by default; false is the vulnerable SP-10 twin). */
+  tenantPolicy?: boolean;
 }
 
 const GUARD_FILE = EXPRESS_APP_FILE;
@@ -136,6 +141,9 @@ export function generateExpressApp(seed: number, options: ExpressAppOptions = {}
   const req = 'require';
   const lines = ["'use strict';", `const express = ${req}('express');`, 'const app = express();', ''];
   const routeCount = 2 + prng.int(3);
+  const tenantPolicy = options.tenantPolicy !== false;
+  const migration = tenantPolicy ? MIGRATION : MIGRATION.replace(/\ncreate policy items_tenant_all[\s\S]*?;\n/, '\n');
+  const dataPolicies = tenantPolicy ? DATA_POLICIES : DATA_POLICIES.filter((policy) => policy.name !== 'items_tenant_all');
   const routes: ExpressRoute[] = [];
   const sinks: ExpressSink[] = [];
   const guards: ExpressGuard[] = [];
@@ -160,6 +168,7 @@ export function generateExpressApp(seed: number, options: ExpressAppOptions = {}
     const line = lines.length + 1;
     let guard = prng.int(2) === 0 ? prng.pick(GUARDS) : null;
     if (options.requireAuth === true && method !== 'get' && guard?.symbol !== 'requireUser') guard = GUARDS[0];
+    if (options.requireOwnership === true && path.includes(':id') && guard?.symbol !== 'requireOwner') guard = GUARDS[1];
     if (guard === null) {
       lines.push(`app.${method}('${path}', (req, res) => {`);
     } else {
@@ -181,6 +190,7 @@ export function generateExpressApp(seed: number, options: ExpressAppOptions = {}
     lines.push(`  const result = await db.from('${resource}')${access}`);
     sinks.push({
       id: sinkId(EXPRESS_APP_FILE, lines.length),
+      routeId: id,
       table: resource,
       operation,
       sinkKind,
@@ -201,11 +211,11 @@ export function generateExpressApp(seed: number, options: ExpressAppOptions = {}
   const files = new Map<string, string>([
     ['package.json', `${JSON.stringify({ name: `express-app-${String(seed)}`, private: true, dependencies: { express: '^5.0.0' } }, null, 2)}\n`],
     [EXPRESS_APP_FILE, `${lines.join('\n')}\n`],
-    [POLICY_FILE, `${MIGRATION}\n`],
+    [POLICY_FILE, `${migration}\n`],
     ['README.md', `# Express app ${String(seed)}\n`],
   ]);
   return {
     files,
-    manifest: { version: EXPRESS_APP_VERSION, seed, routes, guards, dataPolicies: DATA_POLICIES, tables: TABLES, sinks },
+    manifest: { version: EXPRESS_APP_VERSION, seed, routes, guards, dataPolicies, tables: TABLES, sinks },
   };
 }
