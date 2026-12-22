@@ -900,10 +900,24 @@ The ratio is stored per entry and lane in the recall matrix (section 8.4), and a
 ### 7.8 Exploitation probability for dependencies
 
 ```text
-P_exploit(v) = max( EPSS(v), KEV(v), LEV(v) )
+P_exploit(v) = max( EPSS(v), KEV(v), LEV(v, d0, dn) )
 ```
 
-`KEV(v)` is 1 when the vulnerability is on the known-exploited list and 0 otherwise. `LEV` is defined in NIST CSWP 41. Its exact equation is copied from the paper into this section before Milestone 4 work begins and is not restated from memory here. All three come from one dated offline snapshot, and the snapshot date is printed in the report. The `SP-37` threshold is `0.10` *(pending calibration)*.
+`EPSS(v)` is the EPSS score of v at the snapshot cutoff `dn` (the latest point at or before dn; 0 when there is none). `KEV(v)` is 1 when the vulnerability is on the known-exploited list and 0 otherwise. `LEV(v, d0, dn)` is the lower bound of NIST CSWP 41 (May 2025), section 4.1:
+
+```text
+LEV(v, d0, dn) >= 1 - product over di in dates(d0, dn, 30) of
+                      (1 - epss(v, di) * weight(di, dn, 30))
+
+dates(d0, dn, w)    d0, d0 + w, d0 + 2w, ... while the date is at most dn
+datediff(di, dj)    the number of days between di and dj, inclusive
+winsize(di, dn, w)  30 if datediff(di, dn) >= w, otherwise datediff(di, dn)
+weight(di, dn, w)   winsize(di, dn, w) / w
+```
+
+`d0` is the first date on which an EPSS score exists for v; `dn` is the snapshot cutoff. All three terms come from one dated offline snapshot, and the report prints the snapshot date. The `SP-37` threshold is `0.10` *(pending calibration)*.
+
+**The vulnerability snapshot (decided for Milestone 4).** `bench/vulnerability-snapshot.json` is JSON with version `sneaky-pete.vulnerability-snapshot.v1`: `{ version, cutoff, maxAgeDays, vulnerabilities: [{ id, knownExploited, epss: [{ date, score }] }] }`. Dates are `YYYY-MM-DD`, `score` is in [0, 1], and the cutoff is `dn`. The snapshot is read whole or not at all: a version it does not know, a malformed record or a score outside [0, 1] refuses the run. The package registry snapshot (`SP-36`) uses the same envelope shape with its own version, name, cutoff, maximum age and records; its records are not part of this milestone.
 
 ### 7.9 Minimum fix set
 
@@ -1333,7 +1347,7 @@ These are undecided. Each is resolved in this document before the milestone that
 6. **Report language.** Whether the plain-language report also ships in Swedish, the language of the origin document.
 7. **A lane 0 rule for `SP-35`.** Race conditions have no static rule in version 1. Whether a read-then-write outside a transaction is a useful indicator is undecided.
 8. **Taint tracking depth.** Whether family E follows data within a file or across files, and with which analysis. Needed for Milestone 2.
-9. **Offline snapshots.** The format and refresh procedure for the package registry snapshot (`SP-36`) and the vulnerability snapshot (`SP-37`). Needed for Milestone 2 and Milestone 4.
+9. **Offline snapshots (decided for the vulnerability snapshot).** The vulnerability snapshot is `bench/vulnerability-snapshot.json`, version `sneaky-pete.vulnerability-snapshot.v1`, section 7.8: a cutoff, a maximum age and per-vulnerability known-exploited flag and dated EPSS points. The package registry snapshot (`SP-36`) uses the same envelope shape; its records are left open.
 10. **Prior values.** Every prior is 0.5 until the prevalence track produces measured base rates. How that track collects them is undecided.
 11. **Event sources.** Sections 2.4, 5.6 to 5.9 and 10.1 fold in [docs/the-triggers.md](../docs/the-triggers.md): a scope file per service, a standing token, tiers started by events, seeded test identities, an environment registry and a kill switch. Still open: how each deploy and pipeline system reports its events to `sneaky-pete trigger`, and in which format the owner exports hostnames for the environment registry. Needed for Milestone 5.
 12. **The replay.** Section 9.7 says what a replay may read and what it must show. Still open: which scene each kind of evidence event gets, the output formats, and the tools. The owner's first suggestion is a framework that renders web pages to video frames, together with a 3D graphics library for the browser. No milestone of version 1 needs it.
