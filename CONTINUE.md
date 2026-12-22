@@ -436,6 +436,10 @@ extjsSupabase today; the four new adapters will be registered there. 	ests/graph
 
 - `CLOCK` also flags `new Date` without parentheses and `Date["now"]()` (both quote styles). `LOAD_CALL` includes `process.getBuiltinModule`, so its fixed module name goes through the dependency, network and isolation rules. Import scanning blanks slash comments while keeping indexes, so a quote in a comment before `from` no longer hides an import. `tests/compliance.test.ts` adds four cases.
 
+**Review findings E, gitignore compatibility (2026-12-22):**
+
+- `src/core/ignore.ts` now strips trailing spaces only (not tabs), treats an unclosed `[` class as matching nothing (as git wildmatch does), and matches the ASCII companions of a class containing non-ASCII characters (or nothing when no ASCII member remains). `tests/core.test.ts` pins the cases against git behavior.
+
 ## Next Up
 
 1. **Scan applications, and let someone else read the findings.** The first scan read libraries, and the hand that wrote the patterns read its findings. The catalog is about applications that coding agents write. A few of the owner's own repositories are the next step: read every finding, and write down each flaw that is known to be there and was not found. Lane 0 reads and nothing else.
