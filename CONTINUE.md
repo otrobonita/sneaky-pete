@@ -303,7 +303,7 @@ extjsSupabase today; the four new adapters will be registered there. 	ests/graph
 
 - Milestone 4 is closed: steps 4.1 to 4.7 are `checked`, and `SP-ACC-015`, `SP-ACC-016` and `SP-ACC-017` are `checked`. Of the 23 bars, 13 are `checked`, 4 `not run` and 6 `not built`.
 - The review findings outside the four withdrawn bars (B1 to B5, C, D2 to D12 and E) remain open and are recorded as such; the close does not claim they were fixed.
-- `npm run verify` passes with 511 tests in 37 test files. No tag or release was made.
+- `npm run verify` passes with 512 tests in 37 test files. No tag or release was made.
 
 **Milestone 2/3 evidence, SP-ACC-014 (2026-12-22):**
 
@@ -360,6 +360,10 @@ extjsSupabase today; the four new adapters will be registered there. 	ests/graph
 **Review findings E, bench run --out directory (2026-12-22):**
 
 - `bench run --out` now checks an existing target and raises a `UsageError` ("must name a file, not a directory") instead of writing through the path and ending as an internal error. `tests/cli.test.ts` covers the usage exit 2.
+
+**Review findings E, repeated flags (2026-12-22):**
+
+- The CLI now inspects `parseArgs` tokens and rejects a repeated single-value flag ("--json was given more than once") with exit 2 instead of silently keeping the last value. `--lane` is the one multiple flag and remains allowed. `tests/cli.test.ts` covers the duplicate `--json` case.
 
 ## Next Up
 
