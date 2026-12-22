@@ -1,0 +1,31 @@
+{
+  "version": "sneaky-pete.jurisdiction.v1",
+  "country": "SE",
+  "packVersion": "2026-12-22",
+  "reviewedBy": "unreviewed",
+  "lanesAllowed": [0, 1],
+  "authorization": {
+    "requiredFields": [
+      "tokenId",
+      "issuedTo",
+      "signedBy",
+      "country",
+      "lanes",
+      "families",
+      "notBefore",
+      "notAfter",
+      "requestBudget"
+    ],
+    "controlProofRequired": false,
+    "maxValidityDays": 90
+  },
+  "evidenceRetentionDays": 30,
+  "reporting": [],
+  "notes": [
+    "This pack covers lane 0 and lane 1 only. It has not been reviewed by a lawyer and never allows lane 2.",
+    "It is a starting point for the owner's legal review and is not legal advice."
+  ],
+  "sources": [
+    { "title": "Swedish Authority for Privacy Protection (IMY)", "url": "https://www.imy.se/" }
+  ]
+}

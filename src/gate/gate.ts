@@ -1,0 +1,481 @@
+// The scope gate of section 5.2. Steps run in order and the first failure is the refusal.
+// The gate decides from values given to it; it reads no file and no clock.
+
+import { canonicalize } from '../core/canonical.js';
+import { FAMILY_IDS } from '../core/catalog.js';
+import { sha256OfCanonical } from '../core/hash.js';
+import type {
+  FamilyId,
+  Impact,
+  JsonValue,
+  JurisdictionPack,
+  Lane,
+  ScopeFile,
+  ScopeTarget,
+  ScopeToken,
+} from '../core/types.js';
+import { isEd25519PublicKey, verifyEd25519 } from './ed25519.js';
+import { packAllowsLane, validateJurisdictionPack } from './jurisdiction.js';
+
+export type GateStep =
+  | 'kill-switch'
+  | 'token-schema'
+  | 'signature'
+  | 'identities'
+  | 'time'
+  | 'lanes-and-families'
+  | 'targets'
+  | 'self-scheduled'
+  | 'jurisdiction'
+  | 'authorization'
+  | 'control-proof';
+
+export type GateRefusalCode =
+  | 'stop-file'
+  | 'malformed-token'
+  | 'bad-signature'
+  | 'unknown-signer'
+  | 'signer-is-bot'
+  | 'invalid-identities'
+  | 'not-yet-valid'
+  | 'expired'
+  | 'lane-not-in-token'
+  | 'family-not-in-token'
+  | 'target-not-in-token'
+  | 'scope-file-mismatch'
+  | 'environment-not-covered'
+  | 'lane-not-allowed-by-environment'
+  | 'impact-exceeds-environment'
+  | 'self-scheduled-not-granted'
+  | 'outside-window'
+  | 'invalid-scope-file'
+  | 'no-jurisdiction-pack'
+  | 'invalid-jurisdiction-pack'
+  | 'lane-not-allowed-by-pack'
+  | 'token-not-authorized-by-pack'
+  | 'validity-exceeds-pack'
+  | 'pack-not-reviewed'
+  | 'control-proof-required'
+  | 'control-proof-failed';
+
+export interface GateRequest {
+  lanes: readonly Lane[];
+  families: readonly FamilyId[];
+  targets: readonly ScopeTarget[];
+  impacts: readonly Impact[];
+  selfScheduled: boolean;
+}
+
+export interface GateInput {
+  now: string;
+  token: unknown;
+  identities: unknown;
+  jurisdiction: unknown | null;
+  scopeFile: ScopeFile | null;
+  stopFile: boolean;
+  request: GateRequest;
+  /** For a lane 2 request: the caller verified the control proof (section 5.3). */
+  controlProofVerified?: boolean;
+}
+
+export type GateResult =
+  | { allowed: true; steps: GateStep[]; token: ScopeToken }
+  | {
+      allowed: false;
+      code: GateRefusalCode;
+      step: GateStep;
+      steps: GateStep[];
+      message: string;
+      tokenId: string | null;
+    };
+
+export interface Identity {
+  id: string;
+  kind: 'person' | 'bot';
+  displayName: string;
+  publicKey: string;
+}
+
+export interface IdentitiesFile {
+  version: 'sneaky-pete.identities.v1';
+  identities: Identity[];
+}
+
+function isRecord(value: unknown): value is Record<string, unknown> {
+  return typeof value === 'object' && value !== null && !Array.isArray(value);
+}
+
+function nonEmptyString(value: unknown): value is string {
+  return typeof value === 'string' && value.length > 0;
+}
+
+function isWholeNumberAtLeast(value: unknown, min: number): value is number {
+  return typeof value === 'number' && Number.isInteger(value) && value >= min;
+}
+
+/** Problems of a scope token against the shape in section 2.4. Empty means valid. */
+export function validateScopeToken(value: unknown): string[] {
+  if (!isRecord(value)) return ['The token is not an object.'];
+  const problems: string[] = [];
+  if (value['version'] !== 'sneaky-pete.token.v1') problems.push('version must be sneaky-pete.token.v1.');
+  if (!nonEmptyString(value['tokenId'])) problems.push('tokenId must be a non-empty string.');
+  const issuedTo = value['issuedTo'];
+  if (!isRecord(issuedTo) || (issuedTo['kind'] !== 'person' && issuedTo['kind'] !== 'bot') || !nonEmptyString(issuedTo['id'])) {
+    problems.push('issuedTo must be { kind: person | bot, id }.');
+  }
+  const signedBy = value['signedBy'];
+  if (
+    !isRecord(signedBy) ||
+    !nonEmptyString(signedBy['id']) ||
+    !nonEmptyString(signedBy['publicKey']) ||
+    !isEd25519PublicKey(signedBy['publicKey'])
+  ) {
+    problems.push('signedBy must be { id, publicKey } with an Ed25519 base64url public key.');
+  }
+  if (typeof value['country'] !== 'string' || !/^[A-Z]{2}$/.test(value['country'])) {
+    problems.push('country must be two capital letters.');
+  }
+  if (!Array.isArray(value['targets'])) {
+    problems.push('targets must be an array.');
+  } else {
+    for (const target of value['targets']) {
+      if (!isRecord(target)) {
+        problems.push('a target must be an object.');
+        continue;
+      }
+      if (target['kind'] === 'repository') {
+        if (!nonEmptyString(target['commit'])) problems.push('a repository target needs a commit.');
+      } else if (target['kind'] === 'host') {
+        if (
+          (target['scheme'] !== 'https' && target['scheme'] !== 'http') ||
+          !nonEmptyString(target['hostname']) ||
+          !isWholeNumberAtLeast(target['port'], 1)
+        ) {
+          problems.push('a host target needs scheme, hostname and port.');
+        }
+      } else {
+        problems.push('a target kind must be repository or host.');
+      }
+    }
+  }
+  const scopeFile = value['scopeFile'];
+  if (scopeFile !== null) {
+    if (!isRecord(scopeFile) || typeof scopeFile['digest'] !== 'string' || !/^[0-9a-f]{64}$/.test(scopeFile['digest'])) {
+      problems.push('scopeFile must be null or { digest, environmentTags }.');
+    } else if (!Array.isArray(scopeFile['environmentTags']) || !scopeFile['environmentTags'].every(nonEmptyString)) {
+      problems.push('scopeFile.environmentTags must be strings.');
+    }
+  }
+  if (typeof value['selfScheduled'] !== 'boolean') problems.push('selfScheduled must be a boolean.');
+  if (!Array.isArray(value['lanes']) || !value['lanes'].every((lane) => lane === 0 || lane === 1 || lane === 2)) {
+    problems.push('lanes must hold lane numbers.');
+  }
+  if (
+    !Array.isArray(value['families']) ||
+    !value['families'].every((family) => (FAMILY_IDS as readonly string[]).includes(family as string))
+  ) {
+    problems.push('families must hold family letters.');
+  }
+  for (const field of ['notBefore', 'notAfter']) {
+    if (typeof value[field] !== 'string' || Number.isNaN(Date.parse(value[field] as string))) {
+      problems.push(`${field} must be an ISO 8601 date and time.`);
+    }
+  }
+  const budget = value['requestBudget'];
+  if (
+    !isRecord(budget) ||
+    !isWholeNumberAtLeast(budget['total'], 0) ||
+    !isWholeNumberAtLeast(budget['perSecond'], 1) ||
+    !isWholeNumberAtLeast(budget['burst'], 1)
+  ) {
+    problems.push('requestBudget must be { total, perSecond, burst }.');
+  }
+  if (value['controlProof'] !== null && !isRecord(value['controlProof'])) {
+    problems.push('controlProof must be null or an object.');
+  }
+  if (!nonEmptyString(value['signature'])) problems.push('signature must be a non-empty string.');
+  return problems;
+}
+
+/** Problems of an identities file (section 5.5); empty means valid. */
+export function validateIdentities(value: unknown): string[] {
+  if (!isRecord(value)) return ['The identities file is not an object.'];
+  const problems: string[] = [];
+  if (value['version'] !== 'sneaky-pete.identities.v1') problems.push('version must be sneaky-pete.identities.v1.');
+  const identities = value['identities'];
+  if (!Array.isArray(identities)) return [...problems, 'identities must be an array.'];
+  for (const identity of identities) {
+    if (
+      !isRecord(identity) ||
+      !nonEmptyString(identity['id']) ||
+      (identity['kind'] !== 'person' && identity['kind'] !== 'bot') ||
+      !nonEmptyString(identity['displayName']) ||
+      typeof identity['publicKey'] !== 'string' ||
+      !isEd25519PublicKey(identity['publicKey'])
+    ) {
+      problems.push('an identity must be { id, kind, displayName, publicKey }.');
+    }
+  }
+  return problems;
+}
+
+export function validateScopeFile(value: unknown): string[] {
+  if (!isRecord(value)) return ['The scope file is not an object.'];
+  const problems: string[] = [];
+  if (value['version'] !== 'sneaky-pete.scope.v1') problems.push('version must be sneaky-pete.scope.v1.');
+  if (!nonEmptyString(value['service'])) problems.push('service must be a non-empty string.');
+  if (!Array.isArray(value['environments'])) problems.push('environments must be an array.');
+  if (!Array.isArray(value['excludedPaths'])) problems.push('excludedPaths must be an array.');
+  const budget = value['budget'];
+  if (
+    !isRecord(budget) ||
+    !isWholeNumberAtLeast(budget['total'], 0) ||
+    !isWholeNumberAtLeast(budget['perSecond'], 1) ||
+    !isWholeNumberAtLeast(budget['burst'], 1)
+  ) {
+    problems.push('budget must be { total, perSecond, burst }.');
+  }
+  if (!Array.isArray(value['windows'])) problems.push('windows must be an array.');
+  if (!Array.isArray(value['triggers'])) problems.push('triggers must be an array.');
+  if (!Array.isArray(value['contacts'])) problems.push('contacts must be an array.');
+  if (!nonEmptyString(value['stopFile'])) problems.push('stopFile must be a non-empty string.');
+  return problems;
+}
+
+const IMPACT_RANK: Record<Impact, number> = { 'read-only': 0, 'canary-write': 1, intrusive: 2 };
+
+function minutesOf(text: string): number | null {
+  const match = /^(\d{2}):(\d{2})$/.exec(text);
+  if (match === null) return null;
+  const hours = Number(match[1]);
+  const minutes = Number(match[2]);
+  if (hours > 23 || minutes > 59) return null;
+  return hours * 60 + minutes;
+}
+
+function inWindow(
+  now: Date,
+  window: { days: string[]; from: string; to: string; timeZone: string },
+): boolean {
+  let parts: Intl.DateTimeFormatPart[];
+  try {
+    parts = new Intl.DateTimeFormat('en-US', {
+      timeZone: window.timeZone,
+      weekday: 'short',
+      hour: '2-digit',
+      minute: '2-digit',
+      hourCycle: 'h23',
+    }).formatToParts(now);
+  } catch {
+    return false;
+  }
+  const get = (type: string): string => parts.find((part) => part.type === type)?.value ?? '';
+  const day = get('weekday').toLowerCase().slice(0, 3);
+  const nowMinutes = Number(get('hour')) * 60 + Number(get('minute'));
+  const dayAllowed = window.days.some((candidate) => candidate.toLowerCase().slice(0, 3) === day);
+  if (!dayAllowed) return false;
+  const from = minutesOf(window.from);
+  const to = minutesOf(window.to);
+  if (from === null || to === null) return false;
+  if (from <= to) return nowMinutes >= from && nowMinutes < to;
+  return nowMinutes >= from || nowMinutes < to;
+}
+
+interface HostLike {
+  scheme: 'https' | 'http';
+  hostname: string;
+  port: number;
+}
+
+function sameHost(a: HostLike, b: HostLike): boolean {
+  return a.scheme === b.scheme && a.hostname === b.hostname && a.port === b.port;
+}
+
+function sameTarget(a: ScopeTarget, b: ScopeTarget): boolean {
+  if (a.kind !== b.kind) return false;
+  if (a.kind === 'repository' && b.kind === 'repository') return a.commit === b.commit;
+  if (a.kind === 'host' && b.kind === 'host') return sameHost(a, b);
+  return false;
+}
+
+function isNonEmptyField(value: unknown): boolean {
+  if (value === null || value === undefined) return false;
+  if (typeof value === 'string') return value.length > 0;
+  if (Array.isArray(value)) return value.length > 0;
+  if (typeof value === 'object') return Object.keys(value as Record<string, unknown>).length > 0;
+  return true;
+}
+
+/**
+ * Section 5.2, steps 1 to 11. Returns the first refusal, or allowed with the steps that ran.
+ */
+export function verifyGate(input: GateInput): GateResult {
+  const steps: GateStep[] = [];
+  const fail = (step: GateStep, code: GateRefusalCode, message: string, tokenId: string | null = null): GateResult => ({
+    allowed: false,
+    code,
+    step,
+    steps,
+    message,
+    tokenId,
+  });
+
+  if (input.stopFile) return fail('kill-switch', 'stop-file', 'A stop file is present. No run starts.');
+  steps.push('kill-switch');
+
+  const tokenProblems = validateScopeToken(input.token);
+  if (tokenProblems.length > 0) {
+    return fail('token-schema', 'malformed-token', `The token is malformed: ${tokenProblems[0] ?? ''}`);
+  }
+  const token = input.token as ScopeToken;
+  steps.push('token-schema');
+
+  const unsigned = { ...(token as unknown as Record<string, JsonValue>) };
+  delete unsigned['signature'];
+  if (!verifyEd25519(canonicalize(unsigned), token.signature, token.signedBy.publicKey)) {
+    return fail('signature', 'bad-signature', 'The Ed25519 signature of the token does not match.');
+  }
+  steps.push('signature');
+
+  const identityProblems = validateIdentities(input.identities);
+  if (identityProblems.length > 0) {
+    return fail('identities', 'invalid-identities', `The identities file is malformed: ${identityProblems[0] ?? ''}`);
+  }
+  const identities = input.identities as IdentitiesFile;
+  const signer = identities.identities.find(
+    (identity) => identity.id === token.signedBy.id && identity.publicKey === token.signedBy.publicKey,
+  );
+  if (signer === undefined) return fail('identities', 'unknown-signer', 'The signer is not in the identities file.');
+  if (signer.kind !== 'person') return fail('identities', 'signer-is-bot', 'The signer is registered as a bot, not a person.');
+  steps.push('identities');
+
+  const nowMs = Date.parse(input.now);
+  const notBefore = Date.parse(token.notBefore);
+  const notAfter = Date.parse(token.notAfter);
+  if (Number.isNaN(nowMs) || nowMs < notBefore) return fail('time', 'not-yet-valid', 'The token is not valid yet.');
+  if (nowMs > notAfter) return fail('time', 'expired', 'The token has expired.');
+  steps.push('time');
+
+  for (const lane of input.request.lanes) {
+    if (!token.lanes.includes(lane)) return fail('lanes-and-families', 'lane-not-in-token', `The token does not grant lane ${String(lane)}.`);
+  }
+  for (const family of input.request.families) {
+    if (!token.families.includes(family)) {
+      return fail('lanes-and-families', 'family-not-in-token', `The token does not grant family ${family}.`);
+    }
+  }
+  steps.push('lanes-and-families');
+
+  let scope: ScopeFile | null = null;
+  if (token.scopeFile !== null) {
+    if (input.scopeFile === null) {
+      return fail('targets', 'scope-file-mismatch', 'The token names a scope file and none was given.');
+    }
+    if (validateScopeFile(input.scopeFile).length > 0) {
+      return fail('targets', 'invalid-scope-file', 'The scope file is malformed.');
+    }
+    if (sha256OfCanonical(input.scopeFile) !== token.scopeFile.digest) {
+      return fail('targets', 'scope-file-mismatch', 'The scope file does not have the digest the token names.');
+    }
+    scope = input.scopeFile;
+  }
+
+  for (const requested of input.request.targets) {
+    if (token.targets.some((candidate) => sameTarget(candidate, requested))) continue;
+    if (scope === null || token.scopeFile === null) {
+      return fail('targets', 'target-not-in-token', 'The requested target is not in the token.');
+    }
+    if (requested.kind !== 'host') {
+      return fail('targets', 'target-not-in-token', 'A repository target is not covered by a scope file.');
+    }
+    const environment = scope.environments.find((candidate) =>
+      candidate.hosts.some((host) => sameHost(host, requested)),
+    );
+    if (environment === undefined) {
+      return fail('targets', 'environment-not-covered', 'No environment of the scope file holds the requested host.');
+    }
+    if (!token.scopeFile.environmentTags.every((tag) => environment.tags.includes(tag))) {
+      return fail('targets', 'environment-not-covered', 'The environment does not carry every tag the token requires.');
+    }
+    for (const lane of input.request.lanes) {
+      if (!environment.lanes.includes(lane)) {
+        return fail('targets', 'lane-not-allowed-by-environment', `The environment does not allow lane ${String(lane)}.`);
+      }
+    }
+    const allowedRank = IMPACT_RANK[environment.maxImpact];
+    for (const impact of input.request.impacts) {
+      if (IMPACT_RANK[impact] > allowedRank) {
+        return fail('targets', 'impact-exceeds-environment', 'A requested impact exceeds the environment maxImpact.');
+      }
+    }
+  }
+  steps.push('targets');
+
+  if (input.request.selfScheduled) {
+    if (!token.selfScheduled) {
+      return fail('self-scheduled', 'self-scheduled-not-granted', 'The token does not allow self-scheduled runs.');
+    }
+    if (scope === null || !scope.windows.some((window) => inWindow(new Date(nowMs), window))) {
+      return fail('self-scheduled', 'outside-window', 'The time is outside every window of the scope file.');
+    }
+  }
+  steps.push('self-scheduled');
+
+  const wantsLaneTwo = input.request.lanes.includes(2);
+  let pack: JurisdictionPack | null = null;
+  if (input.jurisdiction === null) {
+    if (wantsLaneTwo) return fail('jurisdiction', 'no-jurisdiction-pack', 'Lane 2 needs a jurisdiction pack.');
+  } else {
+    const packProblems = validateJurisdictionPack(input.jurisdiction);
+    if (packProblems.length > 0) {
+      return fail('jurisdiction', 'invalid-jurisdiction-pack', `The jurisdiction pack is malformed: ${packProblems[0] ?? ''}`);
+    }
+    pack = input.jurisdiction as JurisdictionPack;
+  }
+  steps.push('jurisdiction');
+
+  if (pack !== null) {
+    for (const lane of input.request.lanes) {
+      if (!packAllowsLane(pack, lane)) {
+        return fail(
+          'authorization',
+          lane === 2 && pack.reviewedBy === 'unreviewed' ? 'pack-not-reviewed' : 'lane-not-allowed-by-pack',
+          `The jurisdiction pack does not allow lane ${String(lane)}.`,
+        );
+      }
+    }
+    const record = token as unknown as Record<string, unknown>;
+    for (const field of pack.authorization.requiredFields) {
+      if (!isNonEmptyField(record[field])) {
+        return fail('authorization', 'token-not-authorized-by-pack', `The jurisdiction pack requires the token field ${field}.`);
+      }
+    }
+    if ((notAfter - notBefore) / 86_400_000 > pack.authorization.maxValidityDays) {
+      return fail('authorization', 'validity-exceeds-pack', 'The token is valid for longer than the pack allows.');
+    }
+    if (pack.authorization.controlProofRequired && token.controlProof === null) {
+      return fail('authorization', 'control-proof-required', 'The jurisdiction pack requires a control proof.');
+    }
+  }
+  steps.push('authorization');
+
+  if (wantsLaneTwo) {
+    if (token.controlProof === null) {
+      return fail('control-proof', 'control-proof-required', 'Lane 2 needs a control proof.');
+    }
+    if (input.controlProofVerified !== true) {
+      return fail('control-proof', 'control-proof-failed', 'The control proof was not verified.');
+    }
+  }
+  steps.push('control-proof');
+
+  return { allowed: true, steps, token };
+}
+
+/** Signs a token without its signature field. */
+export function signScopeToken(
+  token: Omit<ScopeToken, 'signature'>,
+  sign: (message: string) => string,
+): ScopeToken {
+  return { ...token, signature: sign(canonicalize(token as unknown as JsonValue)) };
+}

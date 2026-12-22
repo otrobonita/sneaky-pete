@@ -1,0 +1,397 @@
+// SP-ACC-012: the gate refuses seeded bad tokens with their expected refusal code, accepts
+// seeded valid tokens, and the Swedish jurisdiction pack validates against the pack schema.
+
+import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+import { join } from 'node:path';
+import { describe, it } from 'node:test';
+import { canonicalize } from '../src/core/canonical.js';
+import { FAMILY_IDS } from '../src/core/catalog.js';
+import { sha256Hex, sha256OfCanonical } from '../src/core/hash.js';
+import { privateKeyFromSeed, publicKeyOf, signEd25519 } from '../src/gate/ed25519.js';
+import {
+  type GateInput,
+  type GateRequest,
+  validateIdentities,
+  validateScopeFile,
+  validateScopeToken,
+  verifyGate,
+} from '../src/gate/gate.js';
+import {
+  JURISDICTION_PACK_SCHEMA,
+  validateJurisdictionPack,
+} from '../src/gate/jurisdiction.js';
+import type {
+  JurisdictionPack,
+  ScopeFile,
+  ScopeHost,
+  ScopeTarget,
+  ScopeToken,
+} from '../src/core/types.js';
+import { ROOT } from './helpers.js';
+
+const NOW = '2026-12-22T12:00:00.000Z';
+const COMMIT = '1'.repeat(40);
+const OTHER_COMMIT = '2'.repeat(40);
+
+function keyFrom(label: string) {
+  return privateKeyFromSeed(Buffer.from(sha256Hex(label), 'hex'));
+}
+const personKey = keyFrom('sneaky-pete-gate-person');
+const botKey = keyFrom('sneaky-pete-gate-bot');
+const strangerKey = keyFrom('sneaky-pete-gate-stranger');
+const personPublic = publicKeyOf(personKey);
+const botPublic = publicKeyOf(botKey);
+
+const identities = {
+  version: 'sneaky-pete.identities.v1' as const,
+  identities: [
+    { id: 'alice', kind: 'person' as const, displayName: 'Alice', publicKey: personPublic },
+    { id: 'bot', kind: 'bot' as const, displayName: 'A bot', publicKey: botPublic },
+  ],
+};
+
+const sePack = JSON.parse(readFileSync(join(ROOT, 'jurisdictions/se.json'), 'utf8')) as JurisdictionPack;
+
+const baseToken: Omit<ScopeToken, 'signature'> = {
+  version: 'sneaky-pete.token.v1',
+  tokenId: 'token-1',
+  issuedTo: { kind: 'person', id: 'alice' },
+  signedBy: { id: 'alice', publicKey: personPublic },
+  country: 'SE',
+  targets: [{ kind: 'repository', commit: COMMIT }],
+  scopeFile: null,
+  selfScheduled: false,
+  lanes: [0, 1],
+  families: [...FAMILY_IDS],
+  notBefore: '2026-12-22T00:00:00.000Z',
+  notAfter: '2026-12-23T00:00:00.000Z',
+  requestBudget: { total: 100, perSecond: 10, burst: 20 },
+  controlProof: null,
+};
+
+function signToken(
+  overrides: Partial<Omit<ScopeToken, 'signature'>> = {},
+  key = personKey,
+): ScopeToken {
+  const unsigned = { ...baseToken, ...overrides };
+  return { ...unsigned, signature: signEd25519(canonicalize(unsigned), key) };
+}
+
+const request: GateRequest = {
+  lanes: [1],
+  families: ['A'],
+  targets: [{ kind: 'repository', commit: COMMIT }],
+  impacts: ['canary-write'],
+  selfScheduled: false,
+};
+
+function gateInput(overrides: Partial<GateInput> = {}): GateInput {
+  return {
+    now: NOW,
+    token: signToken(),
+    identities,
+    jurisdiction: sePack,
+    scopeFile: null,
+    stopFile: false,
+    request,
+    ...overrides,
+  };
+}
+
+describe('SP-ACC-012: the scope gate', () => {
+  it('accepts a valid signed token and lists the steps that ran', () => {
+    const result = verifyGate(gateInput());
+    assert.equal(result.allowed, true);
+    assert.deepEqual(result.steps, [
+      'kill-switch',
+      'token-schema',
+      'signature',
+      'identities',
+      'time',
+      'lanes-and-families',
+      'targets',
+      'self-scheduled',
+      'jurisdiction',
+      'authorization',
+      'control-proof',
+    ]);
+    if (result.allowed) assert.equal(result.token.tokenId, 'token-1');
+  });
+
+  it('accepts all of 100 seeded valid tokens', () => {
+    for (let seed = 1; seed <= 100; seed += 1) {
+      const token = signToken({
+        tokenId: `valid-${String(seed)}`,
+        notAfter: `2026-12-${String(23 + (seed % 5)).padStart(2, '0')}T00:00:00.000Z`,
+        requestBudget: { total: 100 + seed, perSecond: 10, burst: 20 + (seed % 10) },
+      });
+      const result = verifyGate(gateInput({ token }));
+      assert.equal(result.allowed, true, `seed ${String(seed)}: ${result.allowed ? '' : result.message}`);
+    }
+  });
+
+  it('refuses all of 1,000 seeded bad tokens with their expected refusal code', () => {
+    const categories = ['malformed-token', 'expired', 'target-not-in-token', 'signer-is-bot'] as const;
+    const counts: Record<string, number> = {};
+    for (let seed = 1; seed <= 1000; seed += 1) {
+      const expected = categories[(seed - 1) % categories.length] ?? 'malformed-token';
+      let token: unknown;
+      if (expected === 'malformed-token') {
+        const form = seed % 4;
+        const draft = signToken() as unknown as Record<string, unknown>;
+        if (form === 0) draft['version'] = 'sneaky-pete.token.v0';
+        if (form === 1) draft['tokenId'] = '';
+        if (form === 2) delete draft['lanes'];
+        if (form === 3) draft['country'] = 'sweden';
+        token = draft;
+      } else if (expected === 'expired') {
+        token = signToken({
+          notBefore: '2026-12-21T00:00:00.000Z',
+          notAfter: '2026-12-22T06:00:00.000Z',
+        });
+      } else if (expected === 'target-not-in-token') {
+        token = signToken({ targets: [{ kind: 'repository', commit: OTHER_COMMIT }] });
+      } else {
+        token = signToken(
+          {
+            issuedTo: { kind: 'bot', id: 'bot' },
+            signedBy: { id: 'bot', publicKey: botPublic },
+          },
+          botKey,
+        );
+      }
+      const result = verifyGate(gateInput({ token }));
+      assert.equal(result.allowed, false, `seed ${String(seed)} (${expected}) was accepted`);
+      if (!result.allowed) assert.equal(result.code, expected, `seed ${String(seed)}`);
+      counts[expected] = (counts[expected] ?? 0) + 1;
+    }
+    assert.deepEqual(counts, {
+      'malformed-token': 250,
+      expired: 250,
+      'target-not-in-token': 250,
+      'signer-is-bot': 250,
+    });
+  });
+
+  it('refuses in the order of section 5.2: a stop file first, then a malformed token, then its signature', () => {
+    const stopped = verifyGate(gateInput({ stopFile: true }));
+    assert.equal(stopped.allowed, false);
+    if (!stopped.allowed) {
+      assert.equal(stopped.code, 'stop-file');
+      assert.equal(stopped.step, 'kill-switch');
+    }
+
+    const malformed = verifyGate(gateInput({ token: { version: 'nope' } }));
+    assert.equal(malformed.allowed, false);
+    if (!malformed.allowed) assert.equal(malformed.code, 'malformed-token');
+
+    const good = signToken();
+    const tampered = { ...good, tokenId: 'another-token' };
+    const badSignature = verifyGate(gateInput({ token: tampered }));
+    assert.equal(badSignature.allowed, false);
+    if (!badSignature.allowed) assert.equal(badSignature.code, 'bad-signature');
+
+    const wrongSignature = verifyGate(gateInput({ token: { ...good, signature: 'A'.repeat(86) } }));
+    assert.equal(wrongSignature.allowed, false);
+    if (!wrongSignature.allowed) assert.equal(wrongSignature.code, 'bad-signature');
+  });
+
+  it('refuses a signer who is not registered, registered as a bot, or registered with another key', () => {
+    const stranger = signToken(
+      { signedBy: { id: 'alice', publicKey: publicKeyOf(strangerKey) } },
+      strangerKey,
+    );
+    const unregistered = verifyGate(gateInput({ token: stranger }));
+    assert.equal(unregistered.allowed, false);
+    if (!unregistered.allowed) assert.equal(unregistered.code, 'unknown-signer');
+
+    const bot = verifyGate(gateInput({ token: signToken({ issuedTo: { kind: 'bot', id: 'bot' }, signedBy: { id: 'bot', publicKey: botPublic } }, botKey) }));
+    assert.equal(bot.allowed, false);
+    if (!bot.allowed) assert.equal(bot.code, 'signer-is-bot');
+
+    const swapped = verifyGate(gateInput({ token: signToken({ signedBy: { id: 'alice', publicKey: botPublic } }, botKey) }));
+    assert.equal(swapped.allowed, false);
+    if (!swapped.allowed) assert.equal(swapped.code, 'unknown-signer');
+
+    const badIdentities = verifyGate(gateInput({ identities: {} }));
+    assert.equal(badIdentities.allowed, false);
+    if (!badIdentities.allowed) assert.equal(badIdentities.code, 'invalid-identities');
+  });
+
+  it('refuses before notBefore, after notAfter, for an ungranted lane, family or target', () => {
+    const early = verifyGate(gateInput({ token: signToken({ notBefore: '2026-12-22T13:00:00.000Z' }) }));
+    assert.equal(early.allowed, false);
+    if (!early.allowed) assert.equal(early.code, 'not-yet-valid');
+
+    const lane = verifyGate(gateInput({ token: signToken({ lanes: [0] }) }));
+    assert.equal(lane.allowed, false);
+    if (!lane.allowed) assert.equal(lane.code, 'lane-not-in-token');
+
+    const family = verifyGate(gateInput({ token: signToken({ families: ['A'] }), request: { ...request, families: ['J'] } }));
+    assert.equal(family.allowed, false);
+    if (!family.allowed) assert.equal(family.code, 'family-not-in-token');
+
+    const target = verifyGate(gateInput({ token: signToken({ targets: [{ kind: 'repository', commit: OTHER_COMMIT }] }) }));
+    assert.equal(target.allowed, false);
+    if (!target.allowed) assert.equal(target.code, 'target-not-in-token');
+  });
+
+  it('covers hosts through the scope file the token names, and checks tags, lanes and impacts', () => {
+    const host: ScopeHost = { scheme: 'https', hostname: 'app.example.invalid', port: 443 };
+    const scope: ScopeFile = {
+      version: 'sneaky-pete.scope.v1',
+      service: 'shop',
+      environments: [
+        {
+          name: 'staging',
+          class: 'staging',
+          hosts: [host],
+          tags: ['test-ok'],
+          lanes: [1],
+          maxImpact: 'canary-write',
+        },
+      ],
+      excludedPaths: [],
+      budget: { total: 100, perSecond: 10, burst: 20 },
+      windows: [{ days: ['mon', 'tue', 'wed', 'thu', 'fri', 'sat', 'sun'], from: '00:00', to: '23:59', timeZone: 'Europe/Stockholm' }],
+      triggers: ['manual'],
+      contacts: [],
+      stopFile: '.sneaky-pete/STOP',
+    };
+    const hostTarget: ScopeTarget = { kind: 'host', ...host };
+    const hostRequest: GateRequest = {
+      ...request,
+      targets: [hostTarget],
+      impacts: ['canary-write'],
+    };
+    const scoped = signToken({
+      targets: [],
+      scopeFile: { digest: sha256OfCanonical(scope), environmentTags: ['test-ok'] },
+    });
+    const allowed = verifyGate(gateInput({ token: scoped, scopeFile: scope, request: hostRequest }));
+    assert.equal(allowed.allowed, true, allowed.allowed ? '' : allowed.message);
+
+    const noDigest = verifyGate(gateInput({ token: scoped, scopeFile: null, request: hostRequest }));
+    assert.equal(noDigest.allowed, false);
+    if (!noDigest.allowed) assert.equal(noDigest.code, 'scope-file-mismatch');
+
+    const wrongDigest = signToken({ targets: [], scopeFile: { digest: '0'.repeat(64), environmentTags: ['test-ok'] } });
+    const digest = verifyGate(gateInput({ token: wrongDigest, scopeFile: scope, request: hostRequest }));
+    assert.equal(digest.allowed, false);
+    if (!digest.allowed) assert.equal(digest.code, 'scope-file-mismatch');
+
+    const wrongTag = signToken({ targets: [], scopeFile: { digest: sha256OfCanonical(scope), environmentTags: ['prod-ok'] } });
+    const tagResult = verifyGate(gateInput({ token: wrongTag, scopeFile: scope, request: hostRequest }));
+    assert.equal(tagResult.allowed, false);
+    if (!tagResult.allowed) assert.equal(tagResult.code, 'environment-not-covered');
+
+    const impact = verifyGate(
+      gateInput({ token: scoped, scopeFile: scope, request: { ...hostRequest, impacts: ['intrusive'] } }),
+    );
+    assert.equal(impact.allowed, false);
+    if (!impact.allowed) assert.equal(impact.code, 'impact-exceeds-environment');
+  });
+
+  it('checks the self-scheduled flag and the scope-file windows', () => {
+    const scope: ScopeFile = {
+      version: 'sneaky-pete.scope.v1',
+      service: 'shop',
+      environments: [],
+      excludedPaths: [],
+      budget: { total: 100, perSecond: 10, burst: 20 },
+      windows: [{ days: ['mon', 'tue', 'wed', 'thu', 'fri', 'sat', 'sun'], from: '00:00', to: '23:59', timeZone: 'Europe/Stockholm' }],
+      triggers: ['schedule'],
+      contacts: [],
+      stopFile: '.sneaky-pete/STOP',
+    };
+    const token = signToken({
+      selfScheduled: true,
+      scopeFile: { digest: sha256OfCanonical(scope), environmentTags: [] },
+    });
+    const allowed = verifyGate(gateInput({ token, scopeFile: scope, request: { ...request, selfScheduled: true, impacts: [] } }));
+    assert.equal(allowed.allowed, true, allowed.allowed ? '' : allowed.message);
+
+    const noFlag = verifyGate(gateInput({ token: signToken({ selfScheduled: false }), request: { ...request, selfScheduled: true } }));
+    assert.equal(noFlag.allowed, false);
+    if (!noFlag.allowed) assert.equal(noFlag.code, 'self-scheduled-not-granted');
+
+    const noWindows: ScopeFile = { ...scope, environments: [{ name: 'local', class: 'local', hosts: [], tags: [], lanes: [1], maxImpact: 'canary-write' }], windows: [], stopFile: 'stop' };
+    const empty = verifyGate(
+      gateInput({
+        token: signToken({ selfScheduled: true, scopeFile: { digest: sha256OfCanonical(noWindows), environmentTags: [] }, targets: [] }),
+        scopeFile: noWindows,
+        request: { ...request, selfScheduled: true, targets: [], impacts: [] },
+      }),
+    );
+    assert.equal(empty.allowed, false);
+    if (!empty.allowed) assert.equal(empty.code, 'outside-window');
+  });
+
+  it('applies the jurisdiction pack: no pack for lane 2, unreviewed never allows lane 2, validity and controls', () => {
+    const laneTwoToken = signToken({ lanes: [0, 1, 2] });
+    const laneTwo: GateRequest = { ...request, lanes: [2] };
+    const noPack = verifyGate(gateInput({ token: laneTwoToken, jurisdiction: null, request: laneTwo }));
+    assert.equal(noPack.allowed, false);
+    if (!noPack.allowed) assert.equal(noPack.code, 'no-jurisdiction-pack');
+
+    const unreviewed: JurisdictionPack = { ...sePack, lanesAllowed: [0, 1, 2] };
+    const reviewed = verifyGate(gateInput({ token: laneTwoToken, jurisdiction: unreviewed, request: laneTwo }));
+    assert.equal(reviewed.allowed, false);
+    if (!reviewed.allowed) assert.equal(reviewed.code, 'pack-not-reviewed');
+
+    const long = verifyGate(
+      gateInput({
+        token: signToken({ notBefore: '2026-01-01T00:00:00.000Z', notAfter: '2026-12-23T00:00:00.000Z' }),
+      }),
+    );
+    assert.equal(long.allowed, false);
+    if (!long.allowed) assert.equal(long.code, 'validity-exceeds-pack');
+
+    const proofPack: JurisdictionPack = {
+      ...sePack,
+      authorization: { ...sePack.authorization, controlProofRequired: true },
+    };
+    const proof = verifyGate(gateInput({ jurisdiction: proofPack }));
+    assert.equal(proof.allowed, false);
+    if (!proof.allowed) assert.equal(proof.code, 'control-proof-required');
+
+    const invalidPack = verifyGate(gateInput({ jurisdiction: { ...sePack, lanesAllowed: [0, 1, 3] } }));
+    assert.equal(invalidPack.allowed, false);
+    if (!invalidPack.allowed) assert.equal(invalidPack.code, 'invalid-jurisdiction-pack');
+  });
+
+  it('validates the Swedish pack against the pack schema, and the schema is the committed file', () => {
+    const schemaFile = JSON.parse(readFileSync(join(ROOT, 'jurisdictions/pack.schema.json'), 'utf8')) as unknown;
+    assert.equal(canonicalize(schemaFile), canonicalize(JURISDICTION_PACK_SCHEMA));
+    assert.deepEqual(validateJurisdictionPack(sePack), []);
+    assert.equal(sePack.country, 'SE');
+    assert.equal(sePack.reviewedBy, 'unreviewed');
+    assert.ok(!sePack.lanesAllowed.includes(2));
+
+    assert.ok(validateJurisdictionPack({ ...sePack, lanesAllowed: [0, 1, 3] }).length > 0);
+    assert.ok(validateJurisdictionPack({ ...sePack, evidenceRetentionDays: -1 }).length > 0);
+    assert.ok(validateJurisdictionPack({ ...sePack, extra: true }).length > 0);
+    assert.ok(validateJurisdictionPack(null).length > 0);
+  });
+
+  it('validates token, identity and scope-file shapes on their own', () => {
+    assert.deepEqual(validateScopeToken(signToken()), []);
+    assert.ok(validateScopeToken({}).length > 0);
+    assert.deepEqual(validateIdentities(identities), []);
+    assert.ok(validateIdentities({ version: 'sneaky-pete.identities.v1', identities: [{ id: 'x' }] }).length > 0);
+    const scope: ScopeFile = {
+      version: 'sneaky-pete.scope.v1',
+      service: 'shop',
+      environments: [],
+      excludedPaths: [],
+      budget: { total: 1, perSecond: 1, burst: 1 },
+      windows: [],
+      triggers: [],
+      contacts: [],
+      stopFile: 'stop',
+    };
+    assert.deepEqual(validateScopeFile(scope), []);
+    assert.ok(validateScopeFile({ ...scope, budget: { total: -1, perSecond: 0, burst: 0 } }).length > 0);
+  });
+});

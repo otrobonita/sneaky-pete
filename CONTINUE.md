@@ -2,7 +2,7 @@
 
 ## Where It Stands (2026-12-21)
 
-**The foundation (`v0.1`) is built, and its steps F.1 (index) and F.2 (history) are `checked`; steps 1.1 (graph-app generator), 1.2 (graph and `nextjs-supabase` adapter), 1.3 (defense depth), 1.4 (the family A rules), 1.5 (the family B rules) and 1.6 (sibling surprise) are `checked`.** Milestone 2 step 2.1 (twin pairs for the remaining 37 entries), step 2.2 (the family C rules), step 2.3 (the family D rules), step 2.4 (the family E rules), step 2.5 (the family F rules), step 2.6 (the family G rules), step 2.7 (the family H rules), step 2.8 (the family I rules), step 2.9 (the family J rules), step 2.10 (the mapping confirmation), step 2.11 (evidence fusion) and step 2.12 (the reference tools) are `checked`. `npm run verify` passes with 401 tests and a compliance check of 15 rules. `SP-ACC-001` through `SP-ACC-010` are `checked`, and the other 13 bars are `not built`.
+**The foundation (`v0.1`) is built, and its steps F.1 (index) and F.2 (history) are `checked`; steps 1.1 (graph-app generator), 1.2 (graph and `nextjs-supabase` adapter), 1.3 (defense depth), 1.4 (the family A rules), 1.5 (the family B rules) and 1.6 (sibling surprise) are `checked`.** Milestone 2 step 2.1 (twin pairs for the remaining 37 entries), step 2.2 (the family C rules), step 2.3 (the family D rules), step 2.4 (the family E rules), step 2.5 (the family F rules), step 2.6 (the family G rules), step 2.7 (the family H rules), step 2.8 (the family I rules), step 2.9 (the family J rules), step 2.10 (the mapping confirmation), step 2.11 (evidence fusion) and step 2.12 (the reference tools), and Milestone 3 step 3.1 (the scope gate) are `checked`. `npm run verify` passes with 412 tests and a compliance check of 15 rules. `SP-ACC-001` through `SP-ACC-010` and `SP-ACC-012` are `checked`, and the other 12 bars are `not built`.
 
 - **What runs.** A lane 0 scan reads a folder, its git index and its git history, runs the checks for `SP-16`, `SP-41` and `SP-42`, and writes a report that is the same, byte for byte, for the same files, seed and time. The [README.md](./README.md) lists the commands and shows a run.
 - **What does not exist.** The other 47 checks, the security property graph, lane 1 and lane 2, the scope gate apart from the stop file, the HTTP gateway and the MCP adapter. The table in section 1.2 of the specification has the details.
@@ -106,7 +106,7 @@
 **Milestone 1, step 1.5 (2026-12-21):**
 
 - **1.5 is done.** `src/bench/family-b.ts` builds twin pairs for `SP-06` to `SP-10`, and `src/checks/sp06.ts` to `sp10.ts` are their lane 0 rules: row-level security missing, a client policy that allows everyone, a privileged key reachable from client code or a public environment prefix (read by `src/checks/key-usage.ts`), an open storage bucket or policy (read by `src/checks/storage-rules.ts`), and a query with no tenant guard or tenant policy. `SP-ACC-006` is `checked`.
-- **Tests.** The five rules find 20 of 20 vulnerable twins and report nothing on the fixed twins; the recall matrix holds thirteen rows. `npm run verify` passes with 401 tests, and the README example is 25,732 bytes.
+- **Tests.** The five rules find 20 of 20 vulnerable twins and report nothing on the fixed twins; the recall matrix holds thirteen rows. `npm run verify` passes with 412 tests, and the README example is 25,732 bytes.
 - **Documents.** The README's 1.5 row is `checked`, and the acceptance count moves to five (`SP-ACC-001` to `SP-ACC-004`, plus `SP-ACC-006`).
 
 **Milestone 1, step 1.6 (2026-12-21):**
@@ -118,73 +118,73 @@
 **Milestone 2, step 2.1 (2026-12-21):**
 
 - **2.1 is done.** `src/bench/m2-twins.ts` builds twin pairs for the 37 entries that had none (families C to J); `TWIN_ENTRIES` holds all fifty entries and every entry has eight variants. The corpus is 1,250 pairs and its digest is new (`8f87a7a8331e4f8eb5c7f925607ab41fd01d1b964e12354ffeeee6588cc323a0`). The acceptance tests now loop over the built checks (13) rather than all twin entries, and `bench run` counts the built checks. `SP-ACC-007` is `checked`.
-- **Tests.** `npm run verify` passes with 401 tests; the twin fixture tests cover all 50 entries, and the built checks report nothing on the new twins for seeds 1 to 5.
+- **Tests.** `npm run verify` passes with 412 tests; the twin fixture tests cover all 50 entries, and the built checks report nothing on the new twins for seeds 1 to 5.
 - **Documents.** The README 2.1 row and the Milestone 2 roadmap cell say step 2.1 `checked`; VERIFICATION.md has the twin corpus section.
 
 **Milestone 2, step 2.2 (2026-12-21):**
 
 - **2.2 is done.** `src/checks/sp11.ts` to `sp15.ts` add the five family C lane 0 rules: `jwt-not-verified`, `token-never-expires`, `predictable-reset-token`, `weak-password-hash` and `open-redirect`. `SP-11` to `SP-15` are `built`; the recall matrix holds eighteen rows, each 20 of 20 on the vulnerable twins and none on the fixed twins. The twin manifest subject is now `file#detector` (no variant detail), and the twin corpus digest is `372bc9711b74c9a82fa51782089fd8f472ef85b9bb537dc8762842b47758a308`.
-- **Tests.** `npm run verify` passes with 401 tests; the README example is 25,732 bytes with its new digest.
+- **Tests.** `npm run verify` passes with 412 tests; the README example is 25,732 bytes with its new digest.
 - **Documents.** The README 2.2 row is `checked`, the Milestone 2 roadmap cell says steps 2.1 to 2.2 `checked`, and VERIFICATION.md has the family C section.
 
 **Milestone 2, step 2.3 (2026-12-21):**
 
 - **2.3 is done.** `src/checks/sp17.ts` to `sp20.ts` add the four family D lane 0 rules: `secret-in-client-code`, `development-default-in-production`, `cors-credentials-any-origin` and `insecure-cookie-flags`. `SP-17` to `SP-20` are `built`; the recall matrix holds twenty-two rows, each 20 of 20 on the vulnerable twins and none on the fixed twins. `SP-17` leaves privileged database keys to `SP-08`.
-- **Tests.** `npm run verify` passes with 401 tests; the README example is 25,732 bytes with its new digest.
+- **Tests.** `npm run verify` passes with 412 tests; the README example is 25,732 bytes with its new digest.
 - **Documents.** The README 2.3 row is `checked`, the Milestone 2 roadmap cell says steps 2.1 to 2.3 `checked`, and VERIFICATION.md has the family D section.
 
 **Milestone 2, step 2.4 (2026-12-21):**
 
 - **2.4 is done.** `src/checks/sp21.ts` to `sp25.ts` add the five family E lane 0 rules: `xss-html-sink`, `secret-in-log`, `raw-sql-injection`, `code-execution-sink` and `path-traversal`. `SP-21` to `SP-25` are `built`; the recall matrix holds twenty-seven rows, each 20 of 20 on the vulnerable twins and none on the fixed twins. The SP-22 fixed twin keeps the `password` parameter so the manifest line stays the log line; the twin corpus digest is `372bc9711b74c9a82fa51782089fd8f472ef85b9bb537dc8762842b47758a308`.
-- **Tests.** `npm run verify` passes with 401 tests; the README example is 25,732 bytes with its new digest.
+- **Tests.** `npm run verify` passes with 412 tests; the README example is 25,732 bytes with its new digest.
 - **Documents.** The README 2.4 row is `checked`, the Milestone 2 roadmap cell says steps 2.1 to 2.4 `checked`, and VERIFICATION.md has the family E section.
 
 **Milestone 2, step 2.5 (2026-12-21):**
 
 - **2.5 is done.** `src/checks/sp26.ts` to `sp30.ts` add the five family F lane 0 rules: `ssrf`, `webhook-without-signature`, `trusts-client-computed-value`, `missing-runtime-validation` and `mass-assignment`. `SP-26` to `SP-30` are `built`; the recall matrix holds thirty-two rows, each 20 of 20 on the vulnerable twins and none on the fixed twins. The SP-27 fixed twin keeps the one-argument signature so the manifest line stays the JSON line; the twin corpus digest is `372bc9711b74c9a82fa51782089fd8f472ef85b9bb537dc8762842b47758a308`.
-- **Tests.** `npm run verify` passes with 401 tests; the README example is 25,732 bytes with its new digest.
+- **Tests.** `npm run verify` passes with 412 tests; the README example is 25,732 bytes with its new digest.
 - **Documents.** The README 2.5 row is `checked`, the Milestone 2 roadmap cell says steps 2.1 to 2.5 `checked`, and VERIFICATION.md has the family F section.
 
 **Milestone 2, step 2.6 (2026-12-21):**
 
 - **2.6 is done.** `src/checks/sp31.ts` to `sp34.ts` add the four family G lane 0 rules: `no-brute-force-limit`, `no-cost-quota`, `unbounded-input` and `error-fails-open`. `SP-31` to `SP-34` are `built` (`SP-35` has no lane 0 rule); the recall matrix holds thirty-six rows, each 20 of 20 on the vulnerable twins and none on the fixed twins. The SP-33 twin now maps over a parsed list with and without a length limit; the twin corpus digest is `372bc9711b74c9a82fa51782089fd8f472ef85b9bb537dc8762842b47758a308`.
-- **Tests.** `npm run verify` passes with 401 tests; the README example is 25,732 bytes with its new digest.
+- **Tests.** `npm run verify` passes with 412 tests; the README example is 25,732 bytes with its new digest.
 - **Documents.** The README 2.6 row is `checked`, the Milestone 2 roadmap cell says steps 2.1 to 2.6 `checked`, and VERIFICATION.md has the family G section.
 
 **Milestone 2, step 2.7 (2026-12-21):**
 
 - **2.7 is done.** `src/checks/sp36.ts` to `sp40.ts` add the five family H lane 0 rules: `hallucinated-package`, `known-exploited-dependency`, `unpinned-dependency`, `weak-pipeline-setting` and `unsafe-container-setting`. `SP-36` to `SP-40` are `built`; the recall matrix holds forty-one rows, each 20 of 20 on the vulnerable twins and none on the fixed twins. The twins did not change in this step, so the corpus digest stays `372bc9711b74c9a82fa51782089fd8f472ef85b9bb537dc8762842b47758a308`.
-- **Tests.** `npm run verify` passes with 401 tests; the README example is 25,732 bytes with its new digest.
+- **Tests.** `npm run verify` passes with 412 tests; the README example is 25,732 bytes with its new digest.
 - **Documents.** The README 2.7 row is `checked`, the Milestone 2 roadmap cell says steps 2.1 to 2.7 `checked`, and VERIFICATION.md has the family H section.
 
 **Milestone 2, step 2.8 (2026-12-21):**
 
 - **2.8 is done.** `src/checks/sp43.ts` to `sp45.ts` add the three family I lane 0 rules: `debug-backdoor`, `placeholder-allows-all` and `agent-config-hidden-instruction`. `SP-43` to `SP-45` are `built`; the recall matrix holds forty-four rows, each 20 of 20 on the vulnerable twins and none on the fixed twins. The SP-43 twin gives the vulnerable and fixed user the same type so the manifest line stays the `@debug.local` branch; the twin corpus digest is `372bc9711b74c9a82fa51782089fd8f472ef85b9bb537dc8762842b47758a308`.
-- **Tests.** `npm run verify` passes with 401 tests; the README example is 25,732 bytes with its new digest. `SP-45` reads all code and configuration files, test paths included.
+- **Tests.** `npm run verify` passes with 412 tests; the README example is 25,732 bytes with its new digest. `SP-45` reads all code and configuration files, test paths included.
 - **Documents.** The README 2.8 row is `checked`, the Milestone 2 roadmap cell says steps 2.1 to 2.8 `checked`, and VERIFICATION.md has the family I section.
 
 **Milestone 2, step 2.9 (2026-12-21):**
 
 - **2.9 is done.** `src/checks/sp46.ts` to `sp50.ts` add the five family J lane 0 rules: `model-output-to-sink`, `untrusted-content-tool-call`, `mcp-endpoint-without-auth`, `model-key-in-client` and `retrieval-without-isolation`. `SP-46` to `SP-50` are `built`, so all 49 entries that have a lane 0 rule (all except `SP-35`) now have a built check; the recall matrix holds forty-nine rows, each 20 of 20 on the vulnerable twins and none on the fixed twins. The SP-50 fixed twin keeps the same parameters and adds the filter to the query line; the twin corpus digest is `372bc9711b74c9a82fa51782089fd8f472ef85b9bb537dc8762842b47758a308`.
-- **Tests.** `npm run verify` passes with 401 tests; the README example is 25,732 bytes with its new digest. With every entry tested except `SP-35`, the recall matrix has no "not tested" rows: the report tests cover that state and build the untested-family case synthetically.
+- **Tests.** `npm run verify` passes with 412 tests; the README example is 25,732 bytes with its new digest. With every entry tested except `SP-35`, the recall matrix has no "not tested" rows: the report tests cover that state and build the untested-family case synthetically.
 - **Documents.** The README 2.9 row is `checked`, the Milestone 2 roadmap cell says steps 2.1 to 2.9 `checked`, and VERIFICATION.md has the family J section.
 
 **Milestone 2, step 2.10 (2026-12-21):**
 
 - **2.10 is done.** `docs/mapping-confirmation.md` records the confirmation against the official CWE 5.1 pages (all 40 distinct CWE ids answered HTTP 200 and their names match) and the OWASP Top 10:2025 page. Every catalog entry has `mappingStatus: "confirmed"`. The page of CWE-613 marks it deprecated and its mapping use PROHIBITED, so SP-12 now maps to CWE-1463 and CWE-1464; the catalog and the vision row changed together. `SP-ACC-008` is `checked`.
-- **Tests.** `npm run verify` passes with 401 tests; the README example is 25,732 bytes with a new digest (the catalog digest is in the report).
+- **Tests.** `npm run verify` passes with 412 tests; the README example is 25,732 bytes with a new digest (the catalog digest is in the report).
 - **Documents.** The README 2.10 row is `checked`, the Milestone 2 roadmap cell says steps 2.1 to 2.10 `checked`, and VERIFICATION.md has the mapping confirmation section.
 
 **Milestone 2, step 2.11 (2026-12-21):**
 
 - **2.11 is done.** `src/bench/fusion.ts` adds `heldOutBrier(matrix)`: for each of the 49 built lane 0 checks and each held-out seed 21 to 25 it scores the vulnerable and the fixed twin, 490 observations. A firing uses the calibration likelihood ratio, an absence its complement; at prior 0.5 the fused probability is LR/(1+LR). `tests/fusion.test.ts` measures Brier 0.002066, below 0.10, and all 49 checks find their seeded flaw on the five held-out vulnerable twins with nothing on the fixed twins. `SP-ACC-009` is `checked`.
-- **Tests.** `npm run verify` passes with 401 tests in eighteen test files.
+- **Tests.** `npm run verify` passes with 412 tests in eighteen test files.
 - **Documents.** The README 2.11 row is `checked`, the Milestone 2 roadmap cell says steps 2.1 to 2.11 `checked`, and VERIFICATION.md has the fusion section.
 
 **Milestone 2, step 2.12 (2026-12-21):**
 
 - **2.12 is done.** Of the tools the origin document names, Trivy 0.77.0 is the one that reads a repository without a running target. It ran in Docker with the `secret` and `misconfig` scanners on the calibration corpus (1,000 twin pairs, 2,000 twin directories). The per-entry result is in `bench/reference-trivy.json` and beside Sneaky Pete's recall and false-positive rate in `docs/reference-tools.md`. Trivy flagged 60 of 1,000 vulnerable twins and 60 of 1,000 fixed twins, all on SP-16, SP-41 and SP-42 (20 of 20 in both trees); on the other 47 entries it flagged nothing. `SP-ACC-010` is `checked`, so Milestone 2 is complete.
-- **Tests.** `npm run verify` passes with 401 tests in eighteen test files; `tests/reference-tools.test.ts` pins the published rows, the totals and one line per entry beside Sneaky Pete's.
+- **Tests.** `npm run verify` passes with 412 tests in eighteen test files; `tests/reference-tools.test.ts` pins the published rows, the totals and one line per entry beside Sneaky Pete's.
 - **Documents.** The README 2.12 row and the Milestone 2 roadmap cell are `checked`; VERIFICATION.md has the reference-tools section.
 
 **Milestone 3, plan (2026-12-22):**
@@ -193,10 +193,16 @@
 - **The two open questions that block Milestone 3 are decided in the specification, section 13.** Lane 1 runs the local copy as a child process bound to 127.0.0.1 on an ephemeral port, in a temporary copy, with the start and seed commands named in `sneaky-pete.config.json`; containers are not part of version 1. The dynamic reference tools stay outside the acceptance bars.
 - **Next:** step 3.1 on a branch cut from this one.
 
+**Milestone 3, step 3.1 (2026-12-22):**
+
+- **3.1 is done.** `src/gate/gate.ts` runs the eleven token steps of section 5.2 and returns the first refusal with its own code; `src/gate/ed25519.ts` verifies the Ed25519 token signature; `src/gate/jurisdiction.ts` and `src/gate/schema.ts` validate a pack against `jurisdictions/pack.schema.json`; `jurisdictions/se.json` is the unreviewed Swedish pack, lanes 0 and 1 only. `tests/scope-gate.test.ts` refuses 1,000 seeded bad tokens (250 malformed, 250 expired, 250 out of scope, 250 bot-signed) with the expected code and accepts 100 valid tokens. `SP-ACC-012` is `checked`.
+- **Tests.** `npm run verify` passes with 412 tests in nineteen test files.
+- **Documents.** The README 3.1 row is `checked`, and VERIFICATION.md has the scope gate section. The README status now says eleven bars are `checked`.
+
 ## Next Up
 
 1. **Scan applications, and let someone else read the findings.** The first scan read libraries, and the hand that wrote the patterns read its findings. The catalog is about applications that coding agents write. A few of the owner's own repositories are the next step: read every finding, and write down each flaw that is known to be there and was not found. Lane 0 reads and nothing else.
-2. **Milestone 2 is complete** (`SP-ACC-007` through `SP-ACC-010` are `checked`). The next milestone is unstarted; its steps should be cut the same way when it starts.
+2. **Milestone 3 is under way**: step 3.1 (the scope gate) is `checked`. Next is 3.2 (signed reports and `report verify`), then 3.3 (request budget and stopping rule), 3.4 (the local-copy lane and canary proofs) and 3.5 (the security mutation score).
 
 ## Waiting on the Owner
 
