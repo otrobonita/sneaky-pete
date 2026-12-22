@@ -21,43 +21,43 @@
     },
     {
       "file": "src/checks/sp01.ts",
-      "digest": "7018556b06b0b0651ab6d397bb5c49e1f0413680721cef529c5ec5d619c30f8c"
+      "digest": "d10478e30dd865892064c8020dcebf46596e1712b62f1dff978a5c6f42b891ee"
     },
     {
       "file": "src/checks/sp02.ts",
-      "digest": "19aecbb1d4da6dd6a7f88defec6af7c62cb0efa0da825d2499a8ce28207825df"
+      "digest": "c796d7fb03327e969458dccafbf24d948528e5ab221a8fb2d3bca686ba778dd4"
     },
     {
       "file": "src/checks/sp03.ts",
-      "digest": "0faa18954bac1acbd8e52fb6a6f7aa2388d9a8e5565591b0fb073871ae2037df"
+      "digest": "ef9f853aa06c153c22d915aa052b2e84649f5be230061f6f9c734653573fd17c"
     },
     {
       "file": "src/checks/sp04.ts",
-      "digest": "050f274f553b77406ecb1b48793dfe41dc32fed875f230d77923eea11ac87bca"
+      "digest": "1aad323f82e768ff21cf2453dfb74a06feb57e1070ca638f6fb962613ba5e30c"
     },
     {
       "file": "src/checks/sp05.ts",
-      "digest": "d2b94dc110ad14c05ccdaae9e44f3df9c0f4527198ed517e02e6270121988426"
+      "digest": "06823d6d2b5d640164d112d193022935373ac222f261ded0bbd5e51f8fdf3610"
     },
     {
       "file": "src/checks/sp06.ts",
-      "digest": "5d429480bfc85d98f1b5afc6cdd337f0beca22843a05cd919eab8a14cbe5e9a8"
+      "digest": "eee92c7230469c8d844f1a023965a3371a18b692cd8ff751b2ee03bc3bf879eb"
     },
     {
       "file": "src/checks/sp07.ts",
-      "digest": "b66c2c9c274cf068d00b4e865088729080b45f9e5eda8a7cf32096a8eda7c690"
+      "digest": "9e57f01430b4bc756695f58096260ca35623b21af07213eed67b4c781b74d308"
     },
     {
       "file": "src/checks/sp08.ts",
-      "digest": "460590771a1c30d45fc67ca57db7b58cdfde28fc9af822cc4108bb5bd7cb18e2"
+      "digest": "cbbcd4597fb7df3214ebe88e984cb3a550e97551a584461edcd7afc304f698a5"
     },
     {
       "file": "src/checks/sp09.ts",
-      "digest": "68de58487ebb84ed3f27b12ef1834af0f17652e56cd1cea3a86626cd6b744073"
+      "digest": "b6dd603a81277a1475a2b18903cb3e70c475b2fe897e74bfa19fff9420c0b281"
     },
     {
       "file": "src/checks/sp10.ts",
-      "digest": "45e9f3e5a7d1c11fad183cda00e8b64562c57423e152e976dc04be212964126a"
+      "digest": "459597cb4322f39c48281daae53c44fbb1b635883cfe22335b0a46eb9de764a7"
     },
     {
       "file": "src/checks/sp11.ts",

@@ -3,7 +3,7 @@
 // (specification, section 3).
 
 import type { RepositoryView } from '../core/types.js';
-import { nextjsSupabase } from '../graph/nextjs-supabase.js';
+import { stackAdapterFor } from '../graph/adapters.js';
 import { siblingGroups } from '../graph/siblings.js';
 import type { Graph, GraphNode } from '../graph/types.js';
 import { type CheckOutcome, type Detection, type LaneZeroCheck } from './check.js';
@@ -14,10 +14,11 @@ function edgeGuard(graph: Graph): GraphNode | undefined {
 }
 
 function run(view: RepositoryView): CheckOutcome {
-  if (!nextjsSupabase.detect(view)) {
+  const adapter = stackAdapterFor(view);
+  if (adapter === null) {
     return { detections: [], filesChecked: 0, skippedSynthetic: [], skippedOutOfScope: 0 };
   }
-  const graph = nextjsSupabase.extract(view);
+  const graph = adapter.extract(view);
   const entries = graph.nodes.filter((node) => node.kind === 'entry');
   const detections: Detection[] = [];
 

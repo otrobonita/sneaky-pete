@@ -3,7 +3,7 @@
 
 import type { RepositoryView } from '../core/types.js';
 import { defenseDepths } from '../graph/depth.js';
-import { nextjsSupabase } from '../graph/nextjs-supabase.js';
+import { stackAdapterFor } from '../graph/adapters.js';
 import { type CheckOutcome, type Detection, type LaneZeroCheck } from './check.js';
 import { assetsOfSink, entryInfo, sinksFrom } from './graph-support.js';
 
@@ -11,10 +11,11 @@ const WHAT = 'A query reads a table with a tenant column without a tenant guard 
 const FIX = 'Filter by the caller’s tenant and add a data policy that enforces it.';
 
 function run(view: RepositoryView): CheckOutcome {
-  if (!nextjsSupabase.detect(view)) {
+  const adapter = stackAdapterFor(view);
+  if (adapter === null) {
     return { detections: [], filesChecked: 0, skippedSynthetic: [], skippedOutOfScope: 0 };
   }
-  const graph = nextjsSupabase.extract(view);
+  const graph = adapter.extract(view);
   const depths = defenseDepths(graph, 'tenant');
   const byId = new Map(graph.nodes.map((node) => [node.id, node]));
   const entries = graph.nodes.filter((node) => node.kind === 'entry');

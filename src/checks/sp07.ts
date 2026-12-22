@@ -2,7 +2,7 @@
 // caller to the row (specification, section 3).
 
 import type { RepositoryView } from '../core/types.js';
-import { nextjsSupabase } from '../graph/nextjs-supabase.js';
+import { stackAdapterFor } from '../graph/adapters.js';
 import { type CheckOutcome, type Detection, type LaneZeroCheck } from './check.js';
 
 const WHAT = 'A policy for a client role is always true, or does not refer to the caller’s identity.';
@@ -20,10 +20,11 @@ function clientRole(policy: { roles: string[] }): boolean {
 }
 
 function run(view: RepositoryView): CheckOutcome {
-  if (!nextjsSupabase.detect(view)) {
+  const adapter = stackAdapterFor(view);
+  if (adapter === null) {
     return { detections: [], filesChecked: 0, skippedSynthetic: [], skippedOutOfScope: 0 };
   }
-  const graph = nextjsSupabase.extract(view);
+  const graph = adapter.extract(view);
   const byId = new Map(graph.nodes.map((node) => [node.id, node]));
   const policies = graph.nodes.filter((node) => node.kind === 'guard' && node.guardPlacement === 'data');
   const detections: Detection[] = [];

@@ -2,7 +2,7 @@
 
 import type { RepositoryView } from '../core/types.js';
 import { defenseDepths } from '../graph/depth.js';
-import { nextjsSupabase } from '../graph/nextjs-supabase.js';
+import { stackAdapterFor } from '../graph/adapters.js';
 import { type CheckOutcome, type Detection, type LaneZeroCheck } from './check.js';
 import { entryInfo, sinksFrom } from './graph-support.js';
 
@@ -12,10 +12,11 @@ const WHAT = 'A state-changing route has no authentication guard on its path to 
 const FIX = 'Add an authentication guard before the handler reads the request.';
 
 function run(view: RepositoryView): CheckOutcome {
-  if (!nextjsSupabase.detect(view)) {
+  const adapter = stackAdapterFor(view);
+  if (adapter === null) {
     return { detections: [], filesChecked: 0, skippedSynthetic: [], skippedOutOfScope: 0 };
   }
-  const graph = nextjsSupabase.extract(view);
+  const graph = adapter.extract(view);
   const depths = defenseDepths(graph, 'authn');
   const entries = graph.nodes.filter((node) => node.kind === 'entry');
   const detections: Detection[] = [];
