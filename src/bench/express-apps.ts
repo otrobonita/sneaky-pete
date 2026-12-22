@@ -96,7 +96,7 @@ export interface ExpressAppOptions {
 
 const GUARD_FILE = EXPRESS_APP_FILE;
 const POLICY_FILE = 'db/migrations/0001_init.sql';
-const MIGRATION = [
+export const MIGRATION = [
   'create table public.items (',
   '  id uuid primary key,',
   '  user_id uuid not null,',
@@ -114,7 +114,7 @@ const MIGRATION = [
   "  using (tenant_id = auth.jwt() ->> 'tenant_id');",
   '',
 ].join('\n');
-const DATA_POLICIES: ExpressDataPolicy[] = [
+export const DATA_POLICIES: ExpressDataPolicy[] = [
   {
     id: guardId(POLICY_FILE, 'items_select_own'),
     file: POLICY_FILE,
@@ -138,7 +138,7 @@ const DATA_POLICIES: ExpressDataPolicy[] = [
     enforces: ['tenant'],
   },
 ];
-const TABLES: ExpressTable[] = [
+export const TABLES: ExpressTable[] = [
   { name: 'public.items', rowLevelSecurity: true, hasTenantColumn: true, hasUserColumn: true },
 ];
 

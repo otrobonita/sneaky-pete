@@ -23,7 +23,7 @@ describe('the FastAPI adapter', () => {
       const graph = fastapi.extract(new MemoryRepositoryView(app.files));
       const entries = graph.nodes.filter((node) => node.kind === 'entry');
       assert.deepEqual(entries.map((node) => node.id), app.manifest.routes.map((route) => route.id), `seed ${String(seed)}`);
-      const guards = graph.nodes.filter((node) => node.kind === 'guard');
+      const guards = graph.nodes.filter((node) => node.kind === 'guard' && node.guardPlacement === 'handler');
       assert.deepEqual(guards.map((node) => node.id), app.manifest.guards.map((guard) => guard.id), `seed ${String(seed)}`);
       assert.deepEqual(
         guards.map((node) => ({ id: node.id, kind: node.guardKind, placement: node.guardPlacement })),
@@ -43,6 +43,29 @@ describe('the FastAPI adapter', () => {
         const route = app.manifest.routes.find((candidate) => candidate.id === node.id);
         assert.ok(route !== undefined);
         assert.deepEqual(node.location, { file: route.file, startLine: route.line, endLine: route.line });
+      }
+      const policies = graph.nodes.filter((node) => node.kind === 'guard' && node.guardPlacement === 'data');
+      assert.deepEqual(policies.map((node) => node.id), app.manifest.dataPolicies.map((policy) => policy.id));
+      for (const node of policies) {
+        const policy = app.manifest.dataPolicies.find((candidate) => candidate.id === node.id);
+        assert.ok(policy !== undefined);
+        assert.equal(node.guardKind, 'data-policy');
+        assert.deepEqual(node.enforces, policy.enforces);
+        assert.deepEqual(node.policy, {
+          command: policy.command,
+          roles: policy.roles,
+          using: policy.using,
+          withCheck: policy.withCheck,
+        });
+      }
+      const assets = graph.nodes.filter((node) => node.kind === 'asset');
+      assert.deepEqual(assets.map((node) => node.id), app.manifest.tables.map((table) => `asset:table:${table.name}`));
+      for (const node of assets) {
+        const table = app.manifest.tables.find((candidate) => `asset:table:${candidate.name}` === node.id);
+        assert.ok(table !== undefined);
+        assert.equal(node.rowLevelSecurity, table.rowLevelSecurity);
+        assert.equal(node.tenantColumn !== null, table.hasTenantColumn);
+        assert.equal(node.userColumn !== null, table.hasUserColumn);
       }
       for (const node of guards) assert.equal(node.location?.file, 'main.py');
       for (const node of entries) {
