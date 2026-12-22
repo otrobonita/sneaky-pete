@@ -187,6 +187,12 @@
 - **Tests.** `npm run verify` passes with 401 tests in eighteen test files; `tests/reference-tools.test.ts` pins the published rows, the totals and one line per entry beside Sneaky Pete's.
 - **Documents.** The README 2.12 row and the Milestone 2 roadmap cell are `checked`; VERIFICATION.md has the reference-tools section.
 
+**Milestone 3, plan (2026-12-22):**
+
+- **Milestone 3 is cut into steps 3.1 to 3.5** in the README roadmap table. 3.1 is the scope gate (`SP-ACC-012`), 3.2 is signed reports and `report verify` (`SP-ACC-013`), 3.3 is the request budget, the stopping rule and the kill-switch recheck (`SP-ACC-014`), 3.4 is the local-copy lane with canary proofs, and 3.5 is the security mutation score which closes `SP-ACC-011`.
+- **The two open questions that block Milestone 3 are decided in the specification, section 13.** Lane 1 runs the local copy as a child process bound to 127.0.0.1 on an ephemeral port, in a temporary copy, with the start and seed commands named in `sneaky-pete.config.json`; containers are not part of version 1. The dynamic reference tools stay outside the acceptance bars.
+- **Next:** step 3.1 on a branch cut from this one.
+
 ## Next Up
 
 1. **Scan applications, and let someone else read the findings.** The first scan read libraries, and the hand that wrote the patterns read its findings. The catalog is about applications that coding agents write. A few of the owner's own repositories are the next step: read every finding, and write down each flaw that is known to be there and was not found. Lane 0 reads and nothing else.
