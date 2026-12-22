@@ -13,7 +13,7 @@ import {
 } from './check.js';
 
 const DETECTOR = 'predictable-reset-token';
-const PATTERNS: readonly RegExp[] = [
+export const PATTERNS: readonly RegExp[] = [
   /return\s+String\(\s*resetCounter\w*\s*\)\s*;/,
   /return\s+String\(\s*\w*Counter\w*\s*\)\s*;/,
 ];

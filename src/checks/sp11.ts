@@ -13,7 +13,7 @@ import {
 } from './check.js';
 
 const DETECTOR = 'jwt-not-verified';
-const PATTERNS: readonly RegExp[] = [
+export const PATTERNS: readonly RegExp[] = [
   /JSON\.parse\(\s*Buffer\.from\(\s*[A-Za-z_$][\w$]*\.split\(\s*['"]\.['"]\s*\)\[1\]/,
   /\bjwt\.decode\s*\(/,
 ];

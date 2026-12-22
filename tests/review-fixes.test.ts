@@ -11,6 +11,11 @@ import { deflateSync } from 'node:zlib';
 import { findKeyExposures } from '../src/checks/key-usage.js';
 import { sp01 } from '../src/checks/sp01.js';
 import { sp11 } from '../src/checks/sp11.js';
+import { PATTERNS as JWT_PATTERNS } from '../src/checks/sp11.js';
+import { sp13 } from '../src/checks/sp13.js';
+import { PATTERNS as PREDICTABLE_TOKEN_PATTERNS } from '../src/checks/sp13.js';
+import { sp21 } from '../src/checks/sp21.js';
+import { PATTERNS as HTML_SINK_PATTERNS } from '../src/checks/sp21.js';
 import { sp26 } from '../src/checks/sp26.js';
 import { sp31 } from '../src/checks/sp31.js';
 import { sp32 } from '../src/checks/sp32.js';
@@ -442,5 +447,38 @@ describe('review D4: shared guard nodes do not merge route chains', () => {
     ]);
     const detections = sp01.run(new MemoryRepositoryView(files)).detections;
     assert.deepEqual(detections.map((detection) => detection.detail), ['POST /api/open']);
+  });
+});
+
+describe('review D9: exported pattern lists have a case for every entry', () => {
+  it('makes every JWT, predictable-token and HTML-sink pattern fire', () => {
+    const cases: [RegExp, string][] = [
+      [JWT_PATTERNS[0] as RegExp, 'const claims = JSON.parse(Buffer.from(token.split(".")[1], "base64").toString());'],
+      [JWT_PATTERNS[1] as RegExp, 'const claims = jwt.decode(token);'],
+      [PREDICTABLE_TOKEN_PATTERNS[0] as RegExp, 'return String(resetCounterValue);'],
+      [PREDICTABLE_TOKEN_PATTERNS[1] as RegExp, 'return String(userCounter);'],
+      [HTML_SINK_PATTERNS[0] as RegExp, 'element.innerHTML = value;'],
+      [HTML_SINK_PATTERNS[1] as RegExp, 'return <div dangerouslySetInnerHTML={{ __html: value }} />;'],
+    ];
+    for (const [pattern, line] of cases) assert.ok(pattern.test(line), pattern.source);
+    assert.equal(JWT_PATTERNS.length, 2);
+    assert.equal(PREDICTABLE_TOKEN_PATTERNS.length, 2);
+    assert.equal(HTML_SINK_PATTERNS.length, 2);
+    assert.equal(
+      sp13.run(
+        new MemoryRepositoryView(
+          new Map([['src/reset.ts', 'return String(resetCounterValue);\nreturn String(userCounter);\n']]),
+        ),
+      ).detections.length,
+      2,
+    );
+    assert.equal(
+      sp21.run(
+        new MemoryRepositoryView(
+          new Map([['src/render.tsx', 'element.innerHTML = value;\nreturn <div dangerouslySetInnerHTML={{ __html: value }} />;\n']]),
+        ),
+      ).detections.length,
+      2,
+    );
   });
 });

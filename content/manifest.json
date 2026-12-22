@@ -61,7 +61,7 @@
     },
     {
       "file": "src/checks/sp11.ts",
-      "digest": "386f3c2ea1d81be49f787039e55de501b1fc0f6b8bb33ef2e4c797e5c8d50df6"
+      "digest": "359bbd6949f3c8b1d51601c8360d18796a7736bf1487b1fc73f86df45ccb5e83"
     },
     {
       "file": "src/checks/sp12.ts",
@@ -69,7 +69,7 @@
     },
     {
       "file": "src/checks/sp13.ts",
-      "digest": "b9fae4e19bd59e0a810cad5344da9cc95ed7e14b3c1cce7996a4f8aadf32801a"
+      "digest": "8797aa985de2802211e113c89c7aa83cfb9491bc30645f7b2dbbda4e9a959512"
     },
     {
       "file": "src/checks/sp14.ts",
@@ -101,7 +101,7 @@
     },
     {
       "file": "src/checks/sp21.ts",
-      "digest": "4ec2f5bdab97d44df629084303e55d18ac5bb7011fb9a47b3a0928b90946a29f"
+      "digest": "ad5cf8eb097455c17b97a9f8e61f0e6acdf3983a6606008e0077404071905fc6"
     },
     {
       "file": "src/checks/sp22.ts",
