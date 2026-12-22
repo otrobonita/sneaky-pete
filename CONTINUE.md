@@ -253,6 +253,9 @@
 - **Tests.** `npm run verify` passes with 458 tests in twenty-nine test files.
 - **Documents.** README 4.4 row checked; VERIFICATION.md has the exploitation probability section; spec 7.8 and open question 9 updated.
 
+**Milestone 4, step 4.6 decisions (2026-12-22):**
+
+- The four later adapters are Express (Node), FastAPI (Python), Django (Python) and Rails (Ruby; the older stack). Each gets its own seeded app generator, seeds 1 to 20, with a manifest of routes, guards and data policies; the adapter detects its stack from its own files, recovers the manifest exactly and passes the family A and B lane 0 recall on its own seeded twin pairs (SP-ACC-017). This is recorded in spec section 4.3. The adapters and generators are not built yet; the step is `not built`.
 **Milestone 4, step 4.5 (2026-12-22):**
 
 - **4.5 is done.** `content/manifest.json` records the catalog and every check digest, a snapshot cut-off and maximum age, and an expiry date. `src/content/currency.ts` has `checkContentCurrency`, `ageDaysAt` and `validateContentManifest`: stale ages, an expired manifest and unreadable ages are stale; only an override with a written reason and an unexpired date allows the run. `tests/content-currency.test.ts` checks the manifest against the actual content, fresh and stale runs, the override cases, and that the plain report states the snapshot age.

@@ -624,6 +624,8 @@ The first adapter, `nextjs-supabase`, extracts:
 
 Later adapters (Express, FastAPI, Django, one older stack) emit the same node and edge kinds. Checks never read source text directly, only the graph and a small set of configuration readers. The three foundation rules are the exception: `SP-16`, `SP-41` and `SP-42` are text and configuration rules that need no graph, and they read files through `RepositoryView` (section 3.2).
 
+**Decided for Milestone 4.** The four later adapters are Express (Node), FastAPI (Python), Django (Python) and Rails (Ruby; the older stack). Each stack has its own seeded app generator: seeds 1 to 20, one small app per seed with a manifest of its routes, guards and data policies. An adapter detects its stack from its own files and nothing else; it must recover every entry, guard and data policy the manifest names and add none. Each adapter must also pass the family A and B lane 0 recall on its own seeded twin pairs (`SP-ACC-017`).
+
 The version built for Milestone 1 reads what the graph apps write: app-router route handlers, the middleware, handler guards, schema validation calls, rate-limit calls, Supabase table calls, and tables and policies from SQL migrations. Pages-router routes, server actions, webhook routes, the other sink kinds, client reachability and key usage are not read yet.
 
 ### 4.4 Sibling groups
