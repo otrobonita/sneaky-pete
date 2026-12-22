@@ -496,7 +496,14 @@ export function verifyGate(input: GateInput): GateResult {
 
   const unsigned = { ...(token as unknown as Record<string, JsonValue>) };
   delete unsigned['signature'];
-  if (!verifyEd25519(canonicalize(unsigned), token.signature, token.signedBy.publicKey)) {
+  let signatureOkay: boolean;
+  try {
+    signatureOkay = verifyEd25519(canonicalize(unsigned), token.signature, token.signedBy.publicKey);
+  } catch {
+    // A string with a lone surrogate cannot be canonical JSON; it cannot have a valid signature.
+    signatureOkay = false;
+  }
+  if (!signatureOkay) {
     return fail('signature', 'bad-signature', 'The Ed25519 signature of the token does not match.');
   }
   steps.push('signature');

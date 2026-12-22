@@ -624,3 +624,16 @@ describe('the gate: identities with an ambiguous key', () => {
     assert.ok(validateIdentities(duplicate).some((problem) => problem.includes('appears more than once')));
   });
 });
+
+describe('the gate: unrepresentable token strings', () => {
+  it('refuses a lone surrogate tokenId as a bad signature instead of throwing', () => {
+    const token = { ...signToken(), tokenId: '\ud800' };
+    assert.deepEqual(validateScopeToken(token), []);
+    let result: ReturnType<typeof verifyGate> | undefined;
+    assert.doesNotThrow(() => {
+      result = verifyGate(gateInput({ token }));
+    });
+    assert.equal(result?.allowed, false);
+    if (result !== undefined && !result.allowed) assert.equal(result.code, 'bad-signature');
+  });
+});
