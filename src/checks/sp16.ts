@@ -93,7 +93,7 @@ export const SECRET_WORDS: ReadonlySet<string> = new Set([
 ]);
 export const SECRET_PAIRS: ReadonlySet<string> = new Set([
   'api key', 'private key', 'access key', 'secret key', 'signing key', 'encryption key',
-  'auth key', 'master key', 'service key',
+  'auth key', 'master key', 'service key', 'role key',
 ]);
 export const NOT_SECRET_WORDS: ReadonlySet<string> = new Set(['public', 'publishable', 'example', 'sample', 'dummy', 'fake', 'mock']);
 export const NOT_SECRET_LAST_WORDS: ReadonlySet<string> = new Set([
@@ -165,6 +165,10 @@ export function looksRandom(value: string): boolean {
 
 const QUOTED_ASSIGNMENT =
   /([A-Za-z_][A-Za-z0-9_.-]*)["']?\s*(?:=>|:=|[:=])\s*(["'`])([^"'`\s]{16,})\2/g;
+const TYPED_QUOTED_ASSIGNMENT =
+  /\b([A-Za-z_][A-Za-z0-9_.-]*)\??\s*:\s*[^=;\n]+?=\s*(["'`])([^"'`\s]{16,})\2/g;
+const FALLBACK_QUOTED_ASSIGNMENT =
+  /\b([A-Za-z_][A-Za-z0-9_.-]*)\s*(?::[^=;\n]+?)?=\s*process\.env\s*(?:\.[A-Za-z_][A-Za-z0-9_]*|\[[^\]]+\])\s*(?:\|\||\?\?)\s*(["'`])([^"'`\s]{16,})\2/g;
 const BARE_ASSIGNMENT =
   /^\s*(?:export\s+|ENV\s+|-\s+)?([A-Za-z_][A-Za-z0-9_.-]*)\s*[:=]\s*([^\s"'`#;,]{16,})\s*(?:[#;].*)?$/;
 const BARE_ASSIGNMENT_EXTENSIONS = new Set([
@@ -207,6 +211,11 @@ export function findSecrets(file: string, content: string): RawHit[] {
     const candidates: { name: string; value: string }[] = [];
     for (const match of line.matchAll(QUOTED_ASSIGNMENT)) {
       if (match[1] !== undefined && match[3] !== undefined) candidates.push({ name: match[1], value: match[3] });
+    }
+    for (const pattern of [TYPED_QUOTED_ASSIGNMENT, FALLBACK_QUOTED_ASSIGNMENT]) {
+      for (const match of line.matchAll(pattern)) {
+        if (match[1] !== undefined && match[3] !== undefined) candidates.push({ name: match[1], value: match[3] });
+      }
     }
     if (bare) {
       const match = BARE_ASSIGNMENT.exec(line);
