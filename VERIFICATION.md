@@ -2,7 +2,7 @@
 
 This register tracks every objective verification bar in Sneaky Pete, its acceptance identifier from [specs/sneaky-pete-spec.md](./specs/sneaky-pete-spec.md), the command that verifies it, and its honest current status: `checked`, `not built` or `not run`.
 
-**As of 2026-12-22, the foundation (`v0.1`) is built and its steps F.1 (index) and F.2 (history) are `checked`; steps 1.1 (graph-app generator), 1.2 (graph and `nextjs-supabase` adapter), 1.3 (defense depth), 1.4 (the family A rules), 1.5 (the family B rules) and 1.6 (sibling surprise) are `checked`; Milestone 2 step 2.1 (twin pairs for the remaining 37 entries), step 2.2 (the family C rules), step 2.3 (the family D rules), step 2.4 (the family E rules), step 2.5 (the family F rules), step 2.6 (the family G rules), step 2.7 (the family H rules), step 2.8 (the family I rules) and step 2.9 (the family J rules), step 2.10 (the mapping confirmation), step 2.11 (evidence fusion), step 2.12 (the reference tools), Milestone 3 step 3.1 (the scope gate), step 3.2 (signed reports), step 3.3 (the request budget and stopping rule), step 3.4 (the lane 1 canary proofs) and step 3.5 (the mutation score) are `not run`; Milestone 4 step 4.1 (the minimum fix set) is `checked`. `SP-ACC-001` through `SP-ACC-007`, `SP-ACC-010`, `SP-ACC-012`, `SP-ACC-013` and `SP-ACC-015` are `checked`; `SP-ACC-008`, `SP-ACC-009`, `SP-ACC-011` and `SP-ACC-014` are `not run`; the other 4 bars are `not built`.** A command marked planned does not exist yet, or does not cover its bar yet. A bar moves to `checked` only when its command exists, has been run, and passed.
+**As of 2026-12-22, the foundation (`v0.1`) is built and its steps F.1 (index) and F.2 (history) are `checked`; steps 1.1 (graph-app generator), 1.2 (graph and `nextjs-supabase` adapter), 1.3 (defense depth), 1.4 (the family A rules), 1.5 (the family B rules) and 1.6 (sibling surprise) are `checked`; Milestone 2 step 2.1 (twin pairs for the remaining 37 entries), step 2.2 (the family C rules), step 2.3 (the family D rules), step 2.4 (the family E rules), step 2.5 (the family F rules), step 2.6 (the family G rules), step 2.7 (the family H rules), step 2.8 (the family I rules) and step 2.9 (the family J rules), step 2.10 (the mapping confirmation), step 2.11 (evidence fusion), step 2.12 (the reference tools), Milestone 3 step 3.1 (the scope gate), step 3.2 (signed reports), step 3.3 (the request budget and stopping rule), step 3.4 (the lane 1 canary proofs) and step 3.5 (the mutation score) are `not run`; Milestone 4 step 4.1 (the minimum fix set) is `checked`, and step 4.2 (the estimated-miss interval) is `checked`. `SP-ACC-001` through `SP-ACC-007`, `SP-ACC-010`, `SP-ACC-012`, `SP-ACC-013` and `SP-ACC-015` are `checked`; `SP-ACC-008`, `SP-ACC-009`, `SP-ACC-011` and `SP-ACC-014` are `not run`; the other 4 bars are `not built`.** A command marked planned does not exist yet, or does not cover its bar yet. A bar moves to `checked` only when its command exists, has been run, and passed.
 
 **Review decision, 2026-12-22.** The review of the foundation and Milestones 1 to 3 found that four checked bars could pass by construction. `SP-ACC-008`, `SP-ACC-009`, `SP-ACC-011` and `SP-ACC-014` are now `not run`: the code exists, but their evidence does not show the bar. Older sections of this register that call these four bars `checked` are withdrawn where they do so. The review is in [docs/reviews/2026-12-22-foundation-and-milestones-1-3.md](./docs/reviews/2026-12-22-foundation-and-milestones-1-3.md).
 
@@ -46,7 +46,7 @@ This register tracks every objective verification bar in Sneaky Pete, its accept
 | Step | Result |
 | :--- | :--- |
 | Type check and build, with strict TypeScript | No error |
-| Tests | 443 of 443 passed, in twenty-five test files |
+| Tests | 446 of 446 passed, in twenty-six test files |
 | Compliance check | 15 rules, no violation |
 | README example | 25,732 bytes, same digest |
 
@@ -291,6 +291,11 @@ Trivy flagged 60 of 1,000 vulnerable twins and 60 of 1,000 fixed twins, all of t
 `src/report/fix-set.ts` builds the vertex-split flow network of section 7.9 from the findings and the attack paths: a capacity-1 edge for every finding, unlimited edges for everything else, breadth-first augmenting paths visited in identifier order. The saturated split edges on the source side are the minimum fix set, sorted by id. `greedyFixSet(graph, k)` takes at each step the finding whose fix closes the largest weight of still-open paths, ties by finding id; a path weight is its largest finding probability.
 
 `tests/fix-set.test.ts` compares the flow result with an exhaustive branch search on 200 seeded layered attack-path graphs of at most 20 findings (8 to 20 findings, with decoy findings), and checks that greedy closes at least (1 - 1/e) of the best weight for every budget against an exhaustive best-weight table. It also pins a small known graph and determinism.
+### The estimated-miss interval (4.2)
+
+`src/report/estimates.ts` has `estimateMissed(found, recall)` = found * (1 - recall) / recall, `missedInterval(found, recallInterval)` which applies the same formula at both ends of the recall interval (the upper end of the recall interval gives the lower end of the miss interval; a zero recall gives no estimate and a zero lower end gives no finite interval), and `estimateMiss` returning both.
+
+`tests/estimate-miss.test.ts` runs 200 seeded runs: true recall 0.70 to 0.90, a calibration sample of 20 seeded twins gives the Wilson recall interval, and a run of 1,000 seeded flaws gives the found count. The miss interval contains the true number missed in 192 of the 200 runs (96%), above the 90% bar. It also pins the formula and its zero and invalid cases.
 ### Review corrections (2026-12-22)
 
 The Milestone 3 review found fail-open edges in the trust core and the readers. Fixed here:
