@@ -3,7 +3,7 @@
 // migrations. Checks never read source text directly; they read the graph it emits.
 
 import type { GuardKind, RepositoryView, SourceLocation } from '../core/types.js';
-import { compareCodeUnits } from '../core/text.js';
+import { commentStyleOf, compareCodeUnits, stripComment } from '../core/text.js';
 import { assetId, entryId, guardId, handlerId, sinkId } from './ids.js';
 import type { Graph, GraphEdge, GraphNode, GuardPlacement, SinkKind, StackAdapter } from './types.js';
 
@@ -18,6 +18,18 @@ const GUARD_KINDS: Record<string, GuardKind> = {
   requireRole: 'role',
   checkRateLimit: 'rate-limit',
 };
+
+/** Removes comments without moving any index: every removed character becomes a space. */
+function withoutComments(file: string, source: string): string {
+  const style = commentStyleOf(file);
+  return source
+    .split('\n')
+    .map((line) => {
+      const kept = stripComment(line, style);
+      return kept + ' '.repeat(line.length - kept.length);
+    })
+    .join('\n');
+}
 
 interface FunctionBlock {
   name: string;
@@ -486,7 +498,8 @@ export function extractNextjsSupabase(repo: RepositoryView): Graph {
       nodes.set(entry, { id: entry, kind: 'entry', untrusted: true, location });
       nodes.set(handler, { id: handler, kind: 'handler', location });
 
-      const guards = guardCallsIn(files, file, source, block, bindings);
+      const code = withoutComments(file, source);
+      const guards = guardCallsIn(files, file, code, block, bindings);
       for (const call of guards) {
         if (!nodes.has(call.id)) {
           const placement: GuardPlacement = 'handler';
@@ -520,7 +533,7 @@ export function extractNextjsSupabase(repo: RepositoryView): Graph {
       const entryNode = nodes.get(entry);
       if (entryNode !== undefined) entryNode.guardKinds = [...entryKinds].sort(compareCodeUnits);
 
-      for (const sink of sinkCallsIn(source, block)) {
+      for (const sink of sinkCallsIn(code, block)) {
         const line = lineAt(source, sink.at);
         const id = sinkId(file, line);
         if (!nodes.has(id)) {

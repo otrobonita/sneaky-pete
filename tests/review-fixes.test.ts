@@ -9,6 +9,7 @@ import { performance } from 'node:perf_hooks';
 import { describe, it } from 'node:test';
 import { deflateSync } from 'node:zlib';
 import { findKeyExposures } from '../src/checks/key-usage.js';
+import { sp01 } from '../src/checks/sp01.js';
 import { PATTERNS } from '../src/checks/sp41.js';
 import { checkCompliance } from '../src/compliance/rules.js';
 import { isIgnored, parseIgnoreFile } from '../src/core/ignore.js';
@@ -197,5 +198,27 @@ describe('review D6: create table with IF NOT EXISTS and quoted identifiers', ()
     const policy = [...nodes.values()].find((node) => node.id.endsWith('#read quoted'));
     assert.ok(policy !== undefined);
     assert.deepEqual(policy.policy?.roles, ['public']);
+  });
+});
+
+describe('review D2: a guard name in a comment does not count', () => {
+  it('still reports the unauthenticated POST when requireUser appears only in a comment', () => {
+    const route = [
+      "import { requireUser } from '@/lib/auth';",
+      '',
+      'export async function POST(request: Request) {',
+      '  // await requireUser(request);',
+      "  const row = await db.from('orders').insert(request.body);",
+      '  return Response.json(row);',
+      '}',
+    ].join('\n');
+    const files = new Map([
+      ['package.json', '{"dependencies":{"next":"15.0.0"}}\n'],
+      ['lib/auth.ts', 'export async function requireUser() { return {}; }\n'],
+      ['app/api/orders/route.ts', route],
+    ]);
+    const outcome = sp01.run(new MemoryRepositoryView(files));
+    assert.equal(outcome.detections.length, 1);
+    assert.equal(outcome.detections[0]?.detail, 'POST /api/orders');
   });
 });
