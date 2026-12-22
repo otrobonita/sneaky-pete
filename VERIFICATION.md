@@ -14,7 +14,7 @@ This register tracks every objective verification bar in Sneaky Pete, its accept
 | Acceptance ID | Verification Bar | Scope / Milestone | Command | Status |
 | :--- | :--- | :--- | :--- | :--- |
 | `SP-ACC-001` | Strict TypeScript compiles with zero errors; the catalog loads with exactly 50 entries; a lane 0 scan with `SP-16`, `SP-41` and `SP-42` finds each seeded flaw and reports nothing on each fixed twin for seeds 1 to 20; the report records the trigger, the catalog digest and its content stamp, and is byte-identical across 100 runs | Foundation Baseline (`v0.1`) | `npm run verify` | `checked` |
-| `SP-ACC-002` | The compliance check passes: required documents exist, the catalog file and the vision agree, every lane 0 check is read-only and no lane 2 check is intrusive, no unseeded randomness, no network imports in lane 0 modules, no real secrets in source or tests | Foundation Baseline (`v0.1`) | `npm run compliance:check` | `checked` |
+| `SP-ACC-002` | The compliance check passes: required documents exist, the catalog file and the vision agree, every lane 0 check is read-only and no lane 2 check is intrusive, no unseeded randomness, no network imports in lane 0 modules, no real secrets in source or tests | Foundation Baseline (`v0.1`) | `npm run verify` (includes `npm run compliance:check`) | `checked` |
 | `SP-ACC-003` | The `nextjs-supabase` adapter recovers 100% of the routes, guards and data policies in the manifests of graph seeds 1 to 200, and adds none | Milestone 1 | `npm run verify` | `checked` |
 | `SP-ACC-004` | Defense depth equals the value from exhaustive path enumeration for every sink and guard kind in graph seeds 1 to 200 | Milestone 1 | `npm run verify` | `checked` |
 | `SP-ACC-005` | With the calibrated threshold, sibling surprise flags every seeded odd-one-out route and no route in the fixed twins | Milestone 1 | `npm run verify` | `checked` |
@@ -46,7 +46,7 @@ This register tracks every objective verification bar in Sneaky Pete, its accept
 | Step | Result |
 | :--- | :--- |
 | Type check and build, with strict TypeScript | No error |
-| Tests | 554 of 554 passed, in thirty-seven test files |
+| Tests | 555 of 555 passed, in thirty-seven test files |
 | Compliance check | 15 rules, no violation |
 | README example | 26,074 bytes, same digest |
 
@@ -320,7 +320,7 @@ Trivy flagged 60 of 1,000 vulnerable twins and 60 of 1,000 fixed twins, all of t
 
 As of 2026-12-22, Milestone 4 steps 4.1 to 4.7 are `checked`, and the three Milestone 4 bars `SP-ACC-015`, `SP-ACC-016` and `SP-ACC-017` are `checked`. Of the 23 acceptance bars, 17 are `checked`, none is `not run` and 6 are `not built`. The four bars withdrawn after the review (`SP-ACC-008`, `SP-ACC-009`, `SP-ACC-011`, `SP-ACC-014`) were restored after their tests were made able to fail.
 
-The review findings outside those four bars (B1 to B5, C, D2 to D12 and E) remain open. This close records them; it does not claim they were fixed. `npm run verify` passes with 554 tests in 37 test files.
+The review findings outside those four bars (B1 to B5, C, D2 to D12 and E) remain open. This close records them; it does not claim they were fixed. `npm run verify` passes with 555 tests in 37 test files.
 ### Review corrections (2026-12-22)
 
 The Milestone 3 review found fail-open edges in the trust core and the readers. Fixed here:

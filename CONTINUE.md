@@ -303,7 +303,7 @@ extjsSupabase today; the four new adapters will be registered there. 	ests/graph
 
 - Milestone 4 is closed: steps 4.1 to 4.7 are `checked`, and `SP-ACC-015`, `SP-ACC-016` and `SP-ACC-017` are `checked`. Of the 23 bars, 13 are `checked`, 4 `not run` and 6 `not built`.
 - The review findings outside the four withdrawn bars (B1 to B5, C, D2 to D12 and E) remain open and are recorded as such; the close does not claim they were fixed.
-- `npm run verify` passes with 554 tests in 37 test files. No tag or release was made.
+- `npm run verify` passes with 555 tests in 37 test files. No tag or release was made.
 
 **Milestone 2/3 evidence, SP-ACC-014 (2026-12-22):**
 
@@ -515,6 +515,10 @@ extjsSupabase today; the four new adapters will be registered there. 	ests/graph
 **Review finding B5, checked data must have test evidence (2026-12-22):**
 
 - documents.statuses now also requires the acceptance-bar id to occur in tests/**/*.ts for a checked row; an existing script name alone is not enough. Missing bar references were added to tests/compliance.test.ts (002), twins.test.ts (007), bench.test.ts (008/009), checks.test.ts (006) and express-adapter.test.ts (017). A compliance case removes all SP-ACC-003 mentions and expects the new refusal. The common `npm run verify` command still verifies the named tests; whether each bar needs a separately named command remains a documentation decision. Test count 554.
+
+**Review finding B5, a checked command must reach the tests (2026-12-23):**
+
+- documents.statuses resolves each checked `npm run` script recursively and requires the script graph to reach `node --test`; a merely existing script such as `npm run clean` is refused. It still requires the bar id to occur in tests/**/*.ts. SP-ACC-002 now names `npm run verify (includes npm run compliance:check)`. New compliance case covers the clean-script refusal. B5 is complete; test count 555.
 
 ## Next Up
 
