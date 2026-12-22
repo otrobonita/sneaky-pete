@@ -503,5 +503,10 @@ describe('the clock value', () => {
     assert.equal(normalizeNow('yesterday'), null);
     assert.equal(normalizeNow(''), null);
     assert.equal(normalizeNow('2026-13-45T10:00:00Z'), null);
+    assert.equal(normalizeNow('2026-02-30T10:00:00Z'), null);
+    assert.equal(normalizeNow('2026-02-29T10:00:00Z'), null);
+    assert.equal(normalizeNow('2024-02-29T10:00:00Z'), '2024-02-29T10:00:00.000Z');
+    assert.equal(normalizeNow('2026-01-01T24:00:00Z'), null);
+    assert.equal(normalizeNow('2026-01-01T10:60:00Z'), null);
   });
 });
