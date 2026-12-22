@@ -69,7 +69,7 @@ export class DirectoryRepositoryView implements RepositoryReader {
     if (gitDirectory !== null) {
       const head = readHeadCommit(root);
       if (head !== null) {
-        const opened = GitHistoryReader.open(gitCommonDirectoryOf(gitDirectory), head);
+        const opened = GitHistoryReader.open(gitCommonDirectoryOf(gitDirectory, root), head);
         historyReader = opened.reader;
         historyOpenNote = opened.note;
       }

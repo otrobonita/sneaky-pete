@@ -33,6 +33,9 @@ const TYPE_BY_NUMBER = new Map<number, GitObjectType>([
 
 const OBJECT_ID = /^[0-9a-f]{40}$/;
 
+/** A git object the reader will inflate. Larger objects are refused before they fill memory. */
+export const MAX_GIT_OBJECT_BYTES = 2 * 1024 * 1024;
+
 interface PackPlace {
   pack: string;
   offset: number;
@@ -93,7 +96,7 @@ export class GitObjectStore {
     }
     let raw: Buffer;
     try {
-      raw = inflateSync(compressed);
+      raw = inflateSync(compressed, { maxOutputLength: MAX_GIT_OBJECT_BYTES + 1024 });
     } catch {
       throw new GitObjectError(`The loose object ${oid} is not a valid compressed object.`);
     }
@@ -109,6 +112,7 @@ export class GitObjectStore {
     }
     const data = raw.subarray(nul + 1);
     if (data.length !== size) throw new GitObjectError(`The loose object ${oid} has the wrong size.`);
+    if (size > MAX_GIT_OBJECT_BYTES) throw new GitObjectError(`The loose object ${oid} is too large.`);
     return { type, data };
   }
 
@@ -192,9 +196,10 @@ export class GitObjectStore {
 }
 
 function inflateAt(buffer: Buffer, start: number, expected: number): Buffer {
+  if (expected > MAX_GIT_OBJECT_BYTES) throw new GitObjectError('A pack object is too large.');
   let data: Buffer;
   try {
-    data = inflateSync(buffer.subarray(start));
+    data = inflateSync(buffer.subarray(start), { maxOutputLength: Math.max(1, expected) });
   } catch {
     throw new GitObjectError('A pack object is not a valid compressed stream.');
   }

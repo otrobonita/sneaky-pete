@@ -95,8 +95,8 @@ export const PATTERNS: readonly LinePattern[] = [
   { detector: TLS_FLAG, pattern: /\bapt(?:-get)?\b[^\n|;&]*?\s--allow-unauthenticate[d](?![\w-])/ },
   // Permission changes that let every user write. A text that explains modes goes on with a
   // parenthesis, as in "chmod 777 (a=rwx)". A command cannot go on that way.
-  { detector: WORLD_WRITABLE, pattern: new RegExp(String.raw`\bchmod\b(?:\s+-{1,2}[A-Za-z-]+)*\s+${MODE}(?![\w.])(?!\s*\()`) },
-  { detector: WORLD_WRITABLE, pattern: /\bchmod\b(?:\s+-{1,2}[A-Za-z-]+)*\s+(?:[ugo]*o[ugo]*|a)\+[rxXst]*w[rwxXst]*(?![\w.])/ },
+  { detector: WORLD_WRITABLE, pattern: new RegExp(String.raw`\bchmod\b(?:\s+--?[A-Za-z][A-Za-z0-9-]*)*\s+${MODE}(?![\w.])(?!\s*\()`) },
+  { detector: WORLD_WRITABLE, pattern: /\bchmod\b(?:\s+--?[A-Za-z][A-Za-z0-9-]*)*\s+(?:[ugo]*o[ugo]*|a)\+[rxXst]*w[rwxXst]*(?![\w.])/ },
   {
     detector: WORLD_WRITABLE,
     pattern: new RegExp(

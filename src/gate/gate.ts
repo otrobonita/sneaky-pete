@@ -49,8 +49,11 @@ export type GateRefusalCode =
   | 'self-scheduled-not-granted'
   | 'outside-window'
   | 'invalid-scope-file'
+  | 'malformed-request'
+  | 'lane-one-needs-repository'
   | 'no-jurisdiction-pack'
   | 'invalid-jurisdiction-pack'
+  | 'jurisdiction-country-mismatch'
   | 'lane-not-allowed-by-pack'
   | 'token-not-authorized-by-pack'
   | 'validity-exceeds-pack'
@@ -219,13 +222,71 @@ export function validateIdentities(value: unknown): string[] {
   return problems;
 }
 
+const ENVIRONMENT_CLASSES: readonly string[] = ['local', 'ephemeral', 'staging', 'production'];
+const IMPACT_VALUES: readonly Impact[] = ['read-only', 'canary-write', 'intrusive'];
+const TRIGGER_VALUES: readonly string[] = [
+  'manual',
+  'commit',
+  'dependency-change',
+  'deploy',
+  'new-environment',
+  'promotion',
+  'identity-change',
+  'agent-change',
+  'schedule',
+  'retest',
+  'teardown',
+];
+
 export function validateScopeFile(value: unknown): string[] {
   if (!isRecord(value)) return ['The scope file is not an object.'];
   const problems: string[] = [];
   if (value['version'] !== 'sneaky-pete.scope.v1') problems.push('version must be sneaky-pete.scope.v1.');
   if (!nonEmptyString(value['service'])) problems.push('service must be a non-empty string.');
-  if (!Array.isArray(value['environments'])) problems.push('environments must be an array.');
-  if (!Array.isArray(value['excludedPaths'])) problems.push('excludedPaths must be an array.');
+  if (!Array.isArray(value['environments'])) {
+    problems.push('environments must be an array.');
+  } else {
+    value['environments'].forEach((environment, index) => {
+      const where = `environments[${String(index)}]`;
+      if (!isRecord(environment)) {
+        problems.push(`${where} must be an object.`);
+        return;
+      }
+      if (!nonEmptyString(environment['name'])) problems.push(`${where}.name must be a non-empty string.`);
+      if (!ENVIRONMENT_CLASSES.includes(environment['class'] as string)) {
+        problems.push(`${where}.class must be local, ephemeral, staging or production.`);
+      }
+      if (!Array.isArray(environment['hosts'])) {
+        problems.push(`${where}.hosts must be an array.`);
+      } else {
+        environment['hosts'].forEach((host, hostIndex) => {
+          if (
+            !isRecord(host) ||
+            (host['scheme'] !== 'https' && host['scheme'] !== 'http') ||
+            !nonEmptyString(host['hostname']) ||
+            !isWholeNumberAtLeast(host['port'], 1)
+          ) {
+            problems.push(`${where}.hosts[${String(hostIndex)}] must be a scheme, hostname and port.`);
+          }
+        });
+      }
+      if (!Array.isArray(environment['tags']) || !environment['tags'].every(nonEmptyString)) {
+        problems.push(`${where}.tags must be an array of strings.`);
+      }
+      if (
+        !Array.isArray(environment['lanes']) ||
+        !environment['lanes'].every((lane) => lane === 0 || lane === 1 || lane === 2)
+      ) {
+        problems.push(`${where}.lanes must hold lane numbers.`);
+      }
+      if (!IMPACT_VALUES.includes(environment['maxImpact'] as Impact)) {
+        problems.push(`${where}.maxImpact must be read-only, canary-write or intrusive.`);
+      }
+    });
+  }
+  if (!Array.isArray(value['excludedPaths']) || !value['excludedPaths'].every((path) => typeof path === 'string')) {
+    problems.push('excludedPaths must be an array of strings.');
+  }
   const budget = value['budget'];
   if (
     !isRecord(budget) ||
@@ -235,9 +296,36 @@ export function validateScopeFile(value: unknown): string[] {
   ) {
     problems.push('budget must be { total, perSecond, burst }.');
   }
-  if (!Array.isArray(value['windows'])) problems.push('windows must be an array.');
-  if (!Array.isArray(value['triggers'])) problems.push('triggers must be an array.');
-  if (!Array.isArray(value['contacts'])) problems.push('contacts must be an array.');
+  if (!Array.isArray(value['windows'])) {
+    problems.push('windows must be an array.');
+  } else {
+    value['windows'].forEach((window, index) => {
+      if (
+        !isRecord(window) ||
+        !Array.isArray(window['days']) ||
+        !window['days'].every((day) => typeof day === 'string') ||
+        typeof window['from'] !== 'string' ||
+        minutesOf(window['from']) === null ||
+        typeof window['to'] !== 'string' ||
+        minutesOf(window['to']) === null ||
+        !nonEmptyString(window['timeZone'])
+      ) {
+        problems.push(`windows[${String(index)}] must be { days, from, to, timeZone }.`);
+      }
+    });
+  }
+  if (!Array.isArray(value['triggers']) || !value['triggers'].every((trigger) => TRIGGER_VALUES.includes(trigger as string))) {
+    problems.push('triggers must hold trigger kinds.');
+  }
+  if (!Array.isArray(value['contacts'])) {
+    problems.push('contacts must be an array.');
+  } else {
+    value['contacts'].forEach((contact, index) => {
+      if (!isRecord(contact) || !nonEmptyString(contact['role']) || !nonEmptyString(contact['address'])) {
+        problems.push(`contacts[${String(index)}] must be { role, address }.`);
+      }
+    });
+  }
   if (!nonEmptyString(value['stopFile'])) problems.push('stopFile must be a non-empty string.');
   return problems;
 }
@@ -306,6 +394,46 @@ function isNonEmptyField(value: unknown): boolean {
   return true;
 }
 
+/** Problems of the gate request itself; an empty request is not a small request. */
+function gateRequestProblem(request: GateRequest): string | null {
+  const raw = request as unknown as Record<string, unknown>;
+  const lanes = raw['lanes'];
+  const families = raw['families'];
+  const targets = raw['targets'];
+  const impacts = raw['impacts'];
+  if (!Array.isArray(lanes) || !Array.isArray(families) || !Array.isArray(targets) || !Array.isArray(impacts)) {
+    return 'The request must hold arrays of lanes, families, targets and impacts.';
+  }
+  if (lanes.length === 0) return 'The request names no lane.';
+  if (families.length === 0) return 'The request names no family.';
+  if (targets.length === 0) return 'The request names no target.';
+  if (impacts.length === 0) return 'The request names no impact.';
+  if (!lanes.every((lane) => lane === 0 || lane === 1 || lane === 2)) return 'The request has an unknown lane.';
+  if (!families.every((family) => (FAMILY_IDS as readonly unknown[]).includes(family))) {
+    return 'The request has an unknown family.';
+  }
+  for (const target of targets) {
+    if (!isRecord(target)) return 'A requested target is not an object.';
+    if (target['kind'] === 'repository') {
+      if (!nonEmptyString(target['commit'])) return 'A repository target needs a commit.';
+    } else if (target['kind'] === 'host') {
+      if (
+        (target['scheme'] !== 'https' && target['scheme'] !== 'http') ||
+        !nonEmptyString(target['hostname']) ||
+        !isWholeNumberAtLeast(target['port'], 1)
+      ) {
+        return 'A host target needs scheme, hostname and port.';
+      }
+    } else {
+      return 'A requested target kind must be repository or host.';
+    }
+  }
+  if (!impacts.every((impact) => IMPACT_VALUES.includes(impact as Impact))) {
+    return 'The request has an unknown impact.';
+  }
+  return null;
+}
+
 /**
  * Section 5.2, steps 1 to 11. Returns the first refusal, or allowed with the steps that ran.
  */
@@ -356,6 +484,18 @@ export function verifyGate(input: GateInput): GateResult {
   if (nowMs > notAfter) return fail('time', 'expired', 'The token has expired.');
   steps.push('time');
 
+  const requestProblem = gateRequestProblem(input.request);
+  if (requestProblem !== null) return fail('lanes-and-families', 'malformed-request', requestProblem);
+  if (
+    input.request.lanes.includes(1) &&
+    !input.request.targets.some((target) => target?.kind === 'repository')
+  ) {
+    return fail(
+      'lanes-and-families',
+      'lane-one-needs-repository',
+      'Lane 1 needs a repository target with a commit.',
+    );
+  }
   for (const lane of input.request.lanes) {
     if (!token.lanes.includes(lane)) return fail('lanes-and-families', 'lane-not-in-token', `The token does not grant lane ${String(lane)}.`);
   }
@@ -402,7 +542,7 @@ export function verifyGate(input: GateInput): GateResult {
         return fail('targets', 'lane-not-allowed-by-environment', `The environment does not allow lane ${String(lane)}.`);
       }
     }
-    const allowedRank = IMPACT_RANK[environment.maxImpact];
+    const allowedRank = IMPACT_RANK[environment.maxImpact] ?? 0;
     for (const impact of input.request.impacts) {
       if (IMPACT_RANK[impact] > allowedRank) {
         return fail('targets', 'impact-exceeds-environment', 'A requested impact exceeds the environment maxImpact.');
@@ -431,6 +571,13 @@ export function verifyGate(input: GateInput): GateResult {
       return fail('jurisdiction', 'invalid-jurisdiction-pack', `The jurisdiction pack is malformed: ${packProblems[0] ?? ''}`);
     }
     pack = input.jurisdiction as JurisdictionPack;
+  }
+  if (pack !== null && pack.country !== token.country) {
+    return fail(
+      'jurisdiction',
+      'jurisdiction-country-mismatch',
+      `The token names country ${token.country}, and the jurisdiction pack is for ${pack.country}.`,
+    );
   }
   steps.push('jurisdiction');
 

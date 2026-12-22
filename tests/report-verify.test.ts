@@ -74,6 +74,15 @@ describe('SP-ACC-013: the signed report and report verify', () => {
     const tampered = { ...signed, summary: { ...signed.summary, probable: signed.summary.probable + 1 } };
     assert.ok(verifyReport(tampered, { publicKey: signingPublic }).length > 0);
     assert.deepEqual(verifyReport(unsigned), []);
+
+    // Stripping the signature must not turn a signed report into a "valid" unsigned one
+    // when the caller gave the signer's public key (review finding 1).
+    const stripped = { ...signed, signature: null };
+    assert.deepEqual(verifyReport(stripped), []);
+    assert.deepEqual(verifyReport(stripped, { publicKey: signingPublic }), [
+      'The report is unsigned. A public key was given, so a signature was expected.',
+    ]);
+    assert.ok(verifyReport(stripped, { publicKey: otherPublic }).length > 0);
   });
 
   it('report verify accepts a valid signed report and reports the first failing event', () => {
@@ -101,6 +110,13 @@ describe('SP-ACC-013: the signed report and report verify', () => {
       assert.equal(wrongKey.code, 1);
       assert.equal(wrongKey.stdout, '');
       assert.match(wrongKey.stderr, /signature does not match/);
+
+      const unsignedFile = join(folder, 'unsigned.json');
+      writeFileSync(unsignedFile, canonicalize(report), 'utf8');
+      const unsignedWithKey = cli(['report', 'verify', unsignedFile, '--key', signingPublic], ROOT);
+      assert.equal(unsignedWithKey.code, 1);
+      assert.equal(unsignedWithKey.stdout, '');
+      assert.match(unsignedWithKey.stderr, /unsigned/);
 
       const eventIndex = signed.evidence.findIndex((event) => event.kind === 'check-ran');
       const event = signed.evidence[eventIndex];

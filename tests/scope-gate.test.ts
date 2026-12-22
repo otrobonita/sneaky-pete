@@ -248,7 +248,7 @@ describe('SP-ACC-012: the scope gate', () => {
           class: 'staging',
           hosts: [host],
           tags: ['test-ok'],
-          lanes: [1],
+          lanes: [1, 2],
           maxImpact: 'canary-write',
         },
       ],
@@ -262,26 +262,43 @@ describe('SP-ACC-012: the scope gate', () => {
     const hostTarget: ScopeTarget = { kind: 'host', ...host };
     const hostRequest: GateRequest = {
       ...request,
+      lanes: [2],
       targets: [hostTarget],
       impacts: ['canary-write'],
     };
+    const reviewedPack: JurisdictionPack = { ...sePack, reviewedBy: 'A reviewer', lanesAllowed: [0, 1, 2] };
+    const controlProof = { kind: 'dns-txt' as const, record: '_sneaky-pete-challenge.app.example.invalid', value: 'x' };
     const scoped = signToken({
       targets: [],
+      lanes: [0, 1, 2],
+      controlProof,
       scopeFile: { digest: sha256OfCanonical(scope), environmentTags: ['test-ok'] },
     });
-    const allowed = verifyGate(gateInput({ token: scoped, scopeFile: scope, request: hostRequest }));
+    const allowed = verifyGate(
+      gateInput({ token: scoped, scopeFile: scope, request: hostRequest, jurisdiction: reviewedPack, controlProofVerified: true }),
+    );
     assert.equal(allowed.allowed, true, allowed.allowed ? '' : allowed.message);
 
     const noDigest = verifyGate(gateInput({ token: scoped, scopeFile: null, request: hostRequest }));
     assert.equal(noDigest.allowed, false);
     if (!noDigest.allowed) assert.equal(noDigest.code, 'scope-file-mismatch');
 
-    const wrongDigest = signToken({ targets: [], scopeFile: { digest: '0'.repeat(64), environmentTags: ['test-ok'] } });
+    const wrongDigest = signToken({
+      targets: [],
+      lanes: [0, 1, 2],
+      controlProof,
+      scopeFile: { digest: '0'.repeat(64), environmentTags: ['test-ok'] },
+    });
     const digest = verifyGate(gateInput({ token: wrongDigest, scopeFile: scope, request: hostRequest }));
     assert.equal(digest.allowed, false);
     if (!digest.allowed) assert.equal(digest.code, 'scope-file-mismatch');
 
-    const wrongTag = signToken({ targets: [], scopeFile: { digest: sha256OfCanonical(scope), environmentTags: ['prod-ok'] } });
+    const wrongTag = signToken({
+      targets: [],
+      lanes: [0, 1, 2],
+      controlProof,
+      scopeFile: { digest: sha256OfCanonical(scope), environmentTags: ['prod-ok'] },
+    });
     const tagResult = verifyGate(gateInput({ token: wrongTag, scopeFile: scope, request: hostRequest }));
     assert.equal(tagResult.allowed, false);
     if (!tagResult.allowed) assert.equal(tagResult.code, 'environment-not-covered');
@@ -309,7 +326,7 @@ describe('SP-ACC-012: the scope gate', () => {
       selfScheduled: true,
       scopeFile: { digest: sha256OfCanonical(scope), environmentTags: [] },
     });
-    const allowed = verifyGate(gateInput({ token, scopeFile: scope, request: { ...request, selfScheduled: true, impacts: [] } }));
+    const allowed = verifyGate(gateInput({ token, scopeFile: scope, request: { ...request, selfScheduled: true, impacts: ['canary-write'] } }));
     assert.equal(allowed.allowed, true, allowed.allowed ? '' : allowed.message);
 
     const noFlag = verifyGate(gateInput({ token: signToken({ selfScheduled: false }), request: { ...request, selfScheduled: true } }));
@@ -319,9 +336,9 @@ describe('SP-ACC-012: the scope gate', () => {
     const noWindows: ScopeFile = { ...scope, environments: [{ name: 'local', class: 'local', hosts: [], tags: [], lanes: [1], maxImpact: 'canary-write' }], windows: [], stopFile: 'stop' };
     const empty = verifyGate(
       gateInput({
-        token: signToken({ selfScheduled: true, scopeFile: { digest: sha256OfCanonical(noWindows), environmentTags: [] }, targets: [] }),
+        token: signToken({ selfScheduled: true, scopeFile: { digest: sha256OfCanonical(noWindows), environmentTags: [] } }),
         scopeFile: noWindows,
-        request: { ...request, selfScheduled: true, targets: [], impacts: [] },
+        request: { ...request, selfScheduled: true },
       }),
     );
     assert.equal(empty.allowed, false);
@@ -393,5 +410,101 @@ describe('SP-ACC-012: the scope gate', () => {
     };
     assert.deepEqual(validateScopeFile(scope), []);
     assert.ok(validateScopeFile({ ...scope, budget: { total: -1, perSecond: 0, burst: 0 } }).length > 0);
+  });
+
+  it('refuses a scope file with a missing or misspelled maxImpact instead of allowing every impact', () => {
+    const host: ScopeHost = { scheme: 'https', hostname: 'app.example.invalid', port: 443 };
+    const environment = {
+      name: 'staging',
+      class: 'staging' as const,
+      hosts: [host],
+      tags: ['test-ok'],
+      lanes: [1 as const, 2 as const],
+      maxImpact: 'canary-write' as const,
+    };
+    const valid: ScopeFile = {
+      version: 'sneaky-pete.scope.v1',
+      service: 'shop',
+      environments: [environment],
+      excludedPaths: [],
+      budget: { total: 100, perSecond: 10, burst: 20 },
+      windows: [],
+      triggers: ['manual'],
+      contacts: [],
+      stopFile: 'stop',
+    };
+    const hostRequest: GateRequest = { ...request, lanes: [2], targets: [{ kind: 'host', ...host }] };
+    const reviewedPack: JurisdictionPack = { ...sePack, reviewedBy: 'A reviewer', lanesAllowed: [0, 1, 2] };
+    const controlProof = { kind: 'dns-txt' as const, record: '_sneaky-pete-challenge.app.example.invalid', value: 'x' };
+    const okToken = signToken({
+      targets: [],
+      lanes: [0, 1, 2],
+      controlProof,
+      scopeFile: { digest: sha256OfCanonical(valid), environmentTags: ['test-ok'] },
+    });
+    const okResult = verifyGate(
+      gateInput({ token: okToken, scopeFile: valid, request: hostRequest, jurisdiction: reviewedPack, controlProofVerified: true }),
+    );
+    assert.equal(okResult.allowed, true, okResult.allowed ? '' : okResult.message);
+
+    const missing = { ...environment } as Record<string, unknown>;
+    delete missing['maxImpact'];
+    const withoutImpact = { ...valid, environments: [missing] } as unknown as ScopeFile;
+    assert.ok(validateScopeFile(withoutImpact).length > 0);
+    const missingToken = signToken({
+      targets: [],
+      lanes: [0, 1, 2],
+      controlProof,
+      scopeFile: { digest: sha256OfCanonical(withoutImpact), environmentTags: ['test-ok'] },
+    });
+    const missingResult = verifyGate(
+      gateInput({ token: missingToken, scopeFile: withoutImpact, request: { ...hostRequest, impacts: ['intrusive'] } }),
+    );
+    assert.equal(missingResult.allowed, false);
+    if (!missingResult.allowed) assert.equal(missingResult.code, 'invalid-scope-file');
+
+    const misspelled = { ...valid, environments: [{ ...environment, maxImpact: 'canary-write ' }] } as unknown as ScopeFile;
+    assert.ok(validateScopeFile(misspelled).length > 0);
+    const misspelledToken = signToken({
+      targets: [],
+      lanes: [0, 1, 2],
+      controlProof,
+      scopeFile: { digest: sha256OfCanonical(misspelled), environmentTags: ['test-ok'] },
+    });
+    const misspelledResult = verifyGate(
+      gateInput({ token: misspelledToken, scopeFile: misspelled, request: { ...hostRequest, impacts: ['intrusive'] } }),
+    );
+    assert.equal(misspelledResult.allowed, false);
+    if (!misspelledResult.allowed) assert.equal(misspelledResult.code, 'invalid-scope-file');
+  });
+
+  it('refuses a jurisdiction pack for another country and a request that names no lane, family, target or impact', () => {
+    const wrongCountry = { ...sePack, country: 'DK' };
+    const country = verifyGate(gateInput({ jurisdiction: wrongCountry }));
+    assert.equal(country.allowed, false);
+    if (!country.allowed) assert.equal(country.code, 'jurisdiction-country-mismatch');
+
+    const emptyCases: Partial<GateRequest>[] = [
+      { lanes: [] },
+      { families: [] },
+      { targets: [] },
+      { impacts: [] },
+    ];
+    for (const change of emptyCases) {
+      const result = verifyGate(gateInput({ request: { ...request, ...change } }));
+      assert.equal(result.allowed, false);
+      if (!result.allowed) assert.equal(result.code, 'malformed-request');
+    }
+
+    const hostOnly = verifyGate(
+      gateInput({
+        request: {
+          ...request,
+          targets: [{ kind: 'host', scheme: 'https', hostname: 'app.example.invalid', port: 443 }],
+        },
+      }),
+    );
+    assert.equal(hostOnly.allowed, false);
+    if (!hostOnly.allowed) assert.equal(hostOnly.code, 'lane-one-needs-repository');
   });
 });
