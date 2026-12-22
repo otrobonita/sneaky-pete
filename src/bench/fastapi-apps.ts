@@ -60,9 +60,22 @@ const GUARDS = [
   { symbol: 'requireTenant', kind: 'tenant' as const },
 ] as const;
 
-export function generateFastApiApp(seed: number): FastApiApp {
+export interface FastApiAppOptions {
+  requireAuth?: boolean;
+  requireOwnership?: boolean;
+  tenantPolicy?: boolean;
+  edgeGuard?: boolean;
+  noHandlerGuards?: boolean;
+  requireAuthAll?: boolean;
+}
+
+export function generateFastApiApp(seed: number, options: FastApiAppOptions = {}): FastApiApp {
   const prng = new Prng(`sneaky-pete.fastapi-app.v1:${String(seed)}`);
-  const lines = ['from fastapi import FastAPI, Depends', 'app = FastAPI()', ''];
+  const edge = options.edgeGuard === true ? 'app = FastAPI(dependencies=[Depends(requireUser)])' : 'app = FastAPI()';
+  const lines = ['from fastapi import FastAPI, Depends', edge, ''];
+  const tenantPolicy = options.tenantPolicy !== false;
+  const migration = tenantPolicy ? MIGRATION : MIGRATION.replace(/\ncreate policy items_tenant_all[\s\S]*?;\n/, '\n');
+  const dataPolicies = tenantPolicy ? DATA_POLICIES : DATA_POLICIES.filter((policy) => policy.name !== 'items_tenant_all');
   const routeCount = 2 + prng.int(3);
   const routes: FastApiRoute[] = [];
   const guards: FastApiGuard[] = [];
@@ -87,7 +100,11 @@ export function generateFastApiApp(seed: number): FastApiApp {
     used.add(id);
     const line = lines.length + 1;
     lines.push(`@app.${method}("${path}")`);
-    const guard = prng.int(2) === 0 ? prng.pick(GUARDS) : null;
+    let guard = prng.int(2) === 0 ? prng.pick(GUARDS) : null;
+    if (options.noHandlerGuards === true) guard = null;
+    if (options.requireAuth === true && method !== 'get' && guard?.symbol !== 'requireUser') guard = GUARDS[0];
+    if (options.requireAuthAll === true && guard?.symbol !== 'requireUser') guard = GUARDS[0];
+    if (options.requireOwnership === true && path.includes('{id}') && guard?.symbol !== 'requireOwner') guard = GUARDS[1];
     if (guard === null) {
       lines.push(`async def handler_${String(index)}(request: Request):`);
     } else {
@@ -127,8 +144,8 @@ export function generateFastApiApp(seed: number): FastApiApp {
   const files = new Map<string, string>([
     ['requirements.txt', 'fastapi==0.115.0\n'],
     [FASTAPI_APP_FILE, `${lines.join('\n')}\n`],
-    ['db/migrations/0001_init.sql', `${MIGRATION}\n`],
+    ['db/migrations/0001_init.sql', `${migration}\n`],
     ['README.md', `# FastAPI app ${String(seed)}\n`],
   ]);
-  return { files, manifest: { version: FASTAPI_APP_VERSION, seed, routes, guards, sinks, dataPolicies: DATA_POLICIES, tables: TABLES } };
+  return { files, manifest: { version: FASTAPI_APP_VERSION, seed, routes, guards, sinks, dataPolicies, tables: TABLES } };
 }
