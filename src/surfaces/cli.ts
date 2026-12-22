@@ -351,6 +351,10 @@ function benchRun(io: CliIo, flags: Flags, rest: readonly string[]): number {
   const matrix = countRecallMatrix(catalog);
   if (flags.out !== undefined) {
     const target = resolve(io.cwd, flags.out);
+    const stat = statSync(target, { throwIfNoEntry: false });
+    if (stat !== undefined && stat.isDirectory()) {
+      throw new UsageError(`--out must name a file, not a directory: ${target}`);
+    }
     mkdirSync(dirname(target), { recursive: true });
     writeFileSync(target, toPrettyJson(matrix), 'utf8');
   }
