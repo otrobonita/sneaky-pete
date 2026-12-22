@@ -60,12 +60,30 @@ export function canonicalize(value: unknown): string {
   }
 }
 
+function prettyValue(value: unknown, depth: number): string {
+  const indent = '  '.repeat(depth);
+  const inner = '  '.repeat(depth + 1);
+  if (Array.isArray(value)) {
+    if (value.length === 0) return '[]';
+    return `[\n${value.map((item) => `${inner}${prettyValue(item, depth + 1)}`).join(',\n')}\n${indent}]`;
+  }
+  if (value !== null && typeof value === 'object') {
+    const record = value as Record<string, unknown>;
+    const keys = Object.keys(record).sort();
+    if (keys.length === 0) return '{}';
+    const parts = keys.map((key) => `${inner}${JSON.stringify(key)}: ${prettyValue(record[key], depth + 1)}`);
+    return `{\n${parts.join(',\n')}\n${indent}}`;
+  }
+  return canonicalize(value);
+}
+
 /**
  * The same value as canonical JSON, laid out over lines for a file that people read and compare:
  * keys in canonical order, two spaces of indentation and a final line break.
  */
 export function toPrettyJson(value: unknown): string {
-  return `${JSON.stringify(JSON.parse(canonicalize(value)), null, 2)}\n`;
+  canonicalize(value); // same validation and same errors as canonical JSON
+  return `${prettyValue(value, 0)}\n`;
 }
 
 /** Probabilities, recall values and intervals are rounded to six decimals before serialization. */

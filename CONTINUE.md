@@ -349,6 +349,10 @@ extjsSupabase today; the four new adapters will be registered there. 	ests/graph
 
 - `src/gate/clock.ts` checks the calendar fields before `Date.parse`: month, day for the month (with leap years), hour, minute and second. `2026-02-30` and `2026-02-29` are refused; `2024-02-29` is accepted. `tests/core.test.ts` covers the bounds.
 
+**Review findings E, toPrettyJson key order (2026-12-22):**
+
+- `toPrettyJson` no longer passes through JSON.stringify (which reorders integer-like keys). It lays out the value itself in canonical code-unit order, with the same two-space indentation and trailing newline. `tests/core.test.ts` adds an object with keys 10, 2 and a and checks the pretty output.
+
 ## Next Up
 
 1. **Scan applications, and let someone else read the findings.** The first scan read libraries, and the hand that wrote the patterns read its findings. The catalog is about applications that coding agents write. A few of the owner's own repositories are the next step: read every finding, and write down each flaw that is known to be there and was not found. Lane 0 reads and nothing else.
