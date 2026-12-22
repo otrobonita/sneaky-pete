@@ -10,6 +10,7 @@ import { describe, it } from 'node:test';
 import { deflateSync } from 'node:zlib';
 import { findKeyExposures } from '../src/checks/key-usage.js';
 import { sp01 } from '../src/checks/sp01.js';
+import { sp26 } from '../src/checks/sp26.js';
 import { PATTERNS } from '../src/checks/sp41.js';
 import { checkCompliance } from '../src/compliance/rules.js';
 import { isIgnored, parseIgnoreFile } from '../src/core/ignore.js';
@@ -339,5 +340,16 @@ describe('review D5: route.js files and route groups', () => {
     const graph = extractNextjsSupabase(new MemoryRepositoryView(files));
     assert.ok(graph.nodes.some((node) => node.id === 'entry:GET /api/orders'));
     assert.ok(graph.nodes.some((node) => node.kind === 'sink' && node.operation === 'select'));
+  });
+});
+
+describe('review D9: SP-26 allow-list context', () => {
+  it('does not let an allow-list in an unrelated block or a comment silence a tainted request', () => {
+    const files = new Map([
+      ['src/unrelated.ts', "const allowlist = 'internal';\nexport async function proxy(url: string) {\n  return httpGet(url);\n}\n"],
+      ['src/commented.ts', 'export async function proxy(url: string) {\n  // allowlist: new URL(url).hostname\n  return httpGet(url);\n}\n'],
+    ]);
+    const outcome = sp26.run(new MemoryRepositoryView(files));
+    assert.deepEqual(outcome.detections.map((detection) => detection.file), ['src/commented.ts', 'src/unrelated.ts']);
   });
 });

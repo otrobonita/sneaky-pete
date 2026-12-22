@@ -303,7 +303,7 @@ extjsSupabase today; the four new adapters will be registered there. 	ests/graph
 
 - Milestone 4 is closed: steps 4.1 to 4.7 are `checked`, and `SP-ACC-015`, `SP-ACC-016` and `SP-ACC-017` are `checked`. Of the 23 bars, 13 are `checked`, 4 `not run` and 6 `not built`.
 - The review findings outside the four withdrawn bars (B1 to B5, C, D2 to D12 and E) remain open and are recorded as such; the close does not claim they were fixed.
-- `npm run verify` passes with 547 tests in 37 test files. No tag or release was made.
+- `npm run verify` passes with 548 tests in 37 test files. No tag or release was made.
 
 **Milestone 2/3 evidence, SP-ACC-014 (2026-12-22):**
 
@@ -483,6 +483,10 @@ extjsSupabase today; the four new adapters will be registered there. 	ests/graph
 **Review finding D11, missing gate words (2026-12-22):**
 
 - GATE_WORDS now includes check, coverage, unit and biome, with test commands for each and a check-named pipeline command. "checks" stays out because ./run-checks.sh is deliberately not a gate by its name. The manifest digest is refreshed; D11 is complete.
+
+**Review finding D9, SP-26 file-wide allow-list (2026-12-22):**
+
+- SP-26 now strips comments and looks for the allow-list only in the enclosing brace block (or a short window at top level), not anywhere in the file. An unrelated allow-list variable or a comment no longer silences the tainted request. `tests/review-fixes.test.ts` adds both cases. The rest of D9 (comments in the other SP-11..SP-50 checks and exported/tested pattern lists) is still open.
 
 ## Next Up
 
