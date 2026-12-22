@@ -303,7 +303,7 @@ extjsSupabase today; the four new adapters will be registered there. 	ests/graph
 
 - Milestone 4 is closed: steps 4.1 to 4.7 are `checked`, and `SP-ACC-015`, `SP-ACC-016` and `SP-ACC-017` are `checked`. Of the 23 bars, 13 are `checked`, 4 `not run` and 6 `not built`.
 - The review findings outside the four withdrawn bars (B1 to B5, C, D2 to D12 and E) remain open and are recorded as such; the close does not claim they were fixed.
-- `npm run verify` passes with 524 tests in 37 test files. No tag or release was made.
+- `npm run verify` passes with 526 tests in 37 test files. No tag or release was made.
 
 **Milestone 2/3 evidence, SP-ACC-014 (2026-12-22):**
 
@@ -403,6 +403,10 @@ extjsSupabase today; the four new adapters will be registered there. 	ests/graph
 **Review finding D3, the standard Supabase auth check (2026-12-22):**
 
 - `guardCallsIn` in `src/graph/nextjs-supabase.ts` now recognizes `<client>.auth.getUser()` as an authn guard, in addition to the imported `requireUser` style helpers. `tests/review-fixes.test.ts` adds a POST route whose guard is `supabase.auth.getUser()` and expects no SP-01 finding.
+
+**Review findings E, strict gate timestamps (2026-12-22):**
+
+- `validateScopeToken` now validates `notBefore` and `notAfter` with `normalizeNow` instead of lenient `Date.parse`, and `verifyGate` requires the same full zoned timestamp for `now`. A token time without a zone or a rolled-over date is refused; an invalid now is refused rather than read as local time. `tests/scope-gate.test.ts` covers both.
 
 ## Next Up
 
