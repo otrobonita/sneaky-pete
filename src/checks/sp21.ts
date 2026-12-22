@@ -12,7 +12,7 @@ import {
 } from './check.js';
 
 const DETECTOR = 'xss-html-sink';
-const PATTERNS: readonly RegExp[] = [/\.(?:innerHTML|outerHTML)\s*=/, /dangerouslySetInnerHTML/];
+export const PATTERNS: readonly RegExp[] = [/\.(?:innerHTML|outerHTML)\s*=/, /dangerouslySetInnerHTML/];
 const WHAT = 'Tainted data reaches an HTML sink without encoding.';
 const FIX = 'Render the value as text, or encode it before it reaches the HTML sink.';
 

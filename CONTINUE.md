@@ -303,7 +303,7 @@ extjsSupabase today; the four new adapters will be registered there. 	ests/graph
 
 - Milestone 4 is closed: steps 4.1 to 4.7 are `checked`, and `SP-ACC-015`, `SP-ACC-016` and `SP-ACC-017` are `checked`. Of the 23 bars, 13 are `checked`, 4 `not run` and 6 `not built`.
 - The review findings outside the four withdrawn bars (B1 to B5, C, D2 to D12 and E) remain open and are recorded as such; the close does not claim they were fixed.
-- `npm run verify` passes with 551 tests in 37 test files. No tag or release was made.
+- `npm run verify` passes with 552 tests in 37 test files. No tag or release was made.
 
 **Milestone 2/3 evidence, SP-ACC-014 (2026-12-22):**
 
@@ -503,6 +503,10 @@ extjsSupabase today; the four new adapters will be registered there. 	ests/graph
 **Review findings E, Math.log2 header remark (2026-12-22):**
 
 - Clarified the `src/core/formulas.ts` header: its no-transcendental statement is about this module. Section 7.2 requires Math.log2 for sibling surprise in `src/graph/siblings.ts`, so that use is intentional and stays. No behaviour changed. This leaves all E bullets either fixed or clarified.
+
+**Review finding D9, exported and per-entry tested pattern lists (2026-12-22):**
+
+- The three PATTERNS arrays (SP-11 JWT decoding, SP-13 predictable reset tokens, SP-21 HTML sinks) are exported. tests/review-fixes.test.ts asserts a firing line for every entry and that SP-13/SP-21 detect both lines. The other pattern lists (SP-16 secrets, SP-41/42 lists) were already exported and covered. D9 is complete: comments stripped across line checks, guard context limited to the enclosing block, and pattern lists exported with per-entry cases.
 
 ## Next Up
 
