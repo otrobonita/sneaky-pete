@@ -264,3 +264,14 @@ describe('review D3: the standard Supabase auth check is a guard', () => {
     assert.equal(sp01.run(new MemoryRepositoryView(files)).detections.length, 0);
   });
 });
+
+describe('review E: graph line numbers use every Unicode line break', () => {
+  it('counts a U+2028 line separator before a table asset', () => {
+    const file = 'supabase/migrations/0003.sql';
+    const sql = '-- header\u2028create table public.unusual (id uuid);\n';
+    const view = new MemoryRepositoryView(new Map([[file, sql]]));
+    const nodes = new Map();
+    addTableAssets(view, new Set([file]), nodes);
+    assert.equal(nodes.get('asset:table:public.unusual')?.location?.startLine, 2);
+  });
+});
