@@ -3,7 +3,7 @@
 // migrations. Checks never read source text directly; they read the graph it emits.
 
 import type { GuardKind, RepositoryView, SourceLocation } from '../core/types.js';
-import { commentStyleOf, compareCodeUnits, stripComment } from '../core/text.js';
+import { commentStyleOf, compareCodeUnits, lineOfIndex, stripComment } from '../core/text.js';
 import { assetId, entryId, guardId, handlerId, sinkId } from './ids.js';
 import type { Graph, GraphEdge, GraphNode, GuardPlacement, SinkKind, StackAdapter } from './types.js';
 
@@ -42,12 +42,7 @@ interface FunctionBlock {
 }
 
 function lineAt(source: string, index: number): number {
-  let line = 1;
-  const limit = Math.min(index, source.length);
-  for (let i = 0; i < limit; i += 1) {
-    if (source.charAt(i) === '\n') line += 1;
-  }
-  return line;
+  return lineOfIndex(source, index);
 }
 
 function skipString(source: string, start: number): number {
