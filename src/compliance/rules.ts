@@ -523,7 +523,19 @@ function documentTables(files: Files, context: ComplianceContext, report: Report
   }
 
   const manifest = parseJson(files.read('package.json'));
-  const scripts = isRecord(manifest) && isRecord(manifest['scripts']) ? Object.keys(manifest['scripts']) : [];
+  const scriptMap = isRecord(manifest) && isRecord(manifest['scripts']) ? manifest['scripts'] : {};
+  const scripts = Object.keys(scriptMap);
+  const runsTests = (name: string, seen: Set<string> = new Set()): boolean => {
+    if (seen.has(name)) return false;
+    seen.add(name);
+    const value = scriptMap[name];
+    if (typeof value !== 'string') return false;
+    if (/\bnode\s+--test\b/.test(value)) return true;
+    for (const match of value.matchAll(/\bnpm\s+run\s+([A-Za-z0-9:_-]+)/g)) {
+      if (match[1] !== undefined && runsTests(match[1], seen)) return true;
+    }
+    return false;
+  };
   const testText = files
     .list('tests/**/*.ts')
     .map((file) => files.read(file) ?? '')
@@ -545,6 +557,8 @@ function documentTables(files: Files, context: ComplianceContext, report: Report
       (cliCommand !== undefined && context.commands.some((known) => cliCommand === known || cliCommand.startsWith(`${known} `)));
     if (!exists || /planned/i.test(command)) {
       report('documents.statuses', 'VERIFICATION.md', `${id} is "checked", and its command does not exist: ${command}`);
+    } else if (script !== undefined && !runsTests(script)) {
+      report('documents.statuses', 'VERIFICATION.md', `${id} is "checked", and its command does not run the tests: ${command}`);
     } else if (!testText.includes(id)) {
       report('documents.statuses', 'VERIFICATION.md', `${id} is "checked", but no test names it: ${command}`);
     }

@@ -659,6 +659,13 @@ const CASES: readonly Case[] = [
     files: () => changed({ 'VERIFICATION.md': bar('`npm run verify-all`', '`checked`') }),
   },
   {
+    name: 'a bar is "checked" by an existing script that runs no tests',
+    rule: 'documents.statuses',
+    file: 'VERIFICATION.md',
+    says: 'SP-ACC-003 is "checked", and its command does not run the tests: `npm run clean`',
+    files: () => changed({ 'VERIFICATION.md': bar('`npm run clean`', '`checked`') }),
+  },
+  {
     name: 'a bar is "checked" by a script that works but no test names the bar',
     rule: 'documents.statuses',
     file: 'VERIFICATION.md',
