@@ -11,6 +11,7 @@ import { deflateSync } from 'node:zlib';
 import { PATTERNS } from '../src/checks/sp41.js';
 import { checkCompliance } from '../src/compliance/rules.js';
 import { isIgnored, parseIgnoreFile } from '../src/core/ignore.js';
+import { validateSchema, type SchemaNode } from '../src/gate/schema.js';
 import { DirectoryRepositoryView } from '../src/repo/directory-view.js';
 import { gitCommonDirectoryOf, gitDirectoryOf } from '../src/repo/git.js';
 import { GitObjectError, GitObjectStore, MAX_GIT_OBJECT_BYTES } from '../src/repo/git-objects.js';
@@ -102,5 +103,19 @@ describe('the Milestone 3 review: a clean report must not claim tests that read 
     } finally {
       removeFolder(folder);
     }
+  });
+
+  it('does not read inherited properties as required or known schema fields', () => {
+    const schema: SchemaNode = {
+      type: 'object',
+      required: ['name'],
+      properties: { name: { type: 'string' } },
+      additionalProperties: false,
+    };
+    assert.ok(validateSchema(schema, Object.create({ name: 'x' })).some((problem) => problem.includes('missing name')));
+    assert.ok(
+      validateSchema(schema, { name: 'x', constructor: 'x' }).some((problem) => problem.includes('unknown field constructor')),
+    );
+    assert.deepEqual(validateSchema(schema, { name: 'x' }), []);
   });
 });

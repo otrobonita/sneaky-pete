@@ -504,7 +504,7 @@ describe('the plain-language report', () => {
     const verdict = lines.slice(lines.indexOf('1. Verdict') + 2, lines.indexOf('2. What was tested, and what was not')).join('\n');
     assert.ok(
       verdict.startsWith(
-        `0 proven findings and 1 probable finding. ${String(BUILT)} of the 50 catalog entries were tested, and ${String(NOT_TESTED)} were not.`,
+        `0 proven findings and 1 probable finding. ${String(BUILT)} of the 50 catalog entries were tested, and ${String(NOT_TESTED)} ${NOT_TESTED === 1 ? 'was' : 'were'} not.`,
       ),
     );
     assert.ok(verdict.includes(`Fix first: SP-16 at ${TWIN.manifest.location.file}:${String(TWIN.manifest.location.startLine)}.`));
@@ -599,7 +599,7 @@ describe('the plain-language report', () => {
     const clean = renderPlain(scanTree(TWIN.fixed, { seed: 1 }), CATALOG);
     assert.ok(
       clean.includes(
-        `No proven or probable finding. ${String(BUILT)} of the 50 catalog entries were tested, and ${String(NOT_TESTED)} were not.`,
+        `No proven or probable finding. ${String(BUILT)} of the 50 catalog entries were tested, and ${String(NOT_TESTED)} ${NOT_TESTED === 1 ? 'was' : 'were'} not.`,
       ),
     );
     assert.ok(clean.includes('This is not a clean bill of health'));

@@ -84,10 +84,10 @@ export function validateSchema(schema: SchemaNode, value: unknown, path = '$'): 
   if (typeof value === 'object' && value !== null && !Array.isArray(value)) {
     const record = value as Record<string, unknown>;
     for (const key of schema.required ?? []) {
-      if (!(key in record)) problems.push(`${path}: missing ${key}.`);
+      if (!Object.hasOwn(record, key)) problems.push(`${path}: missing ${key}.`);
     }
     for (const [key, child] of Object.entries(record)) {
-      const node = schema.properties?.[key];
+      const node = schema.properties !== undefined && Object.hasOwn(schema.properties, key) ? schema.properties[key] : undefined;
       if (node === undefined) {
         if (schema.additionalProperties === false) problems.push(`${path}: unknown field ${key}.`);
         continue;
