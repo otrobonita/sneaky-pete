@@ -12,14 +12,17 @@ export const DJANGO = 'django';
 
 const URL_PATTERN = /path\(\s*"([^"]+)"\s*,\s*views\.(\w+)\s*\)/;
 const API_VIEW = /^@api_view\(\["([A-Z]+)"\]\)$/;
-const GUARD_DECORATOR = /^@(requireUser|requireOwner|requireTenant)$/;
+const GUARD_DECORATOR = /^@(requireUser|requireOwner|requireTenant|requireRole)$/;
 const DEF = /^def\s+(\w+)\s*\(/;
 const DB_CALL = /db\.table\("([^"]+)"\)\.(select|insert|update|delete)\(/;
 const GUARD_KINDS: Record<string, GuardKind> = {
   requireUser: 'authn',
   requireOwner: 'ownership',
   requireTenant: 'tenant',
+  requireRole: 'role',
 };
+
+const EDGE_MIDDLEWARE = /MIDDLEWARE\s*=\s*\[[^\]]*RequireUserMiddleware/;
 
 function detectDjango(repo: RepositoryView): boolean {
   try {
@@ -59,6 +62,27 @@ export function extractDjango(repo: RepositoryView): Graph {
     });
   }
 
+  let edgeGuardId: string | null = null;
+  for (const file of allFiles) {
+    if (!file.endsWith('.py')) continue;
+    let settings: string;
+    try {
+      settings = repo.read(file);
+    } catch {
+      continue;
+    }
+    if (!EDGE_MIDDLEWARE.test(settings)) continue;
+    edgeGuardId = guardId(file, 'use:requireUser');
+    guards.set(edgeGuardId, {
+      id: edgeGuardId,
+      kind: 'guard',
+      guardKind: 'authn',
+      guardPlacement: 'edge',
+      location: { file, startLine: 1, endLine: 1 },
+    });
+    break;
+  }
+
   for (const file of allFiles) {
     if (!file.endsWith('.py')) continue;
     let content: string;
@@ -75,7 +99,7 @@ export function extractDjango(repo: RepositoryView): Graph {
       const def = DEF.exec(line);
       if (def !== null) {
         entry = null;
-        routeGuards = [];
+        routeGuards = edgeGuardId === null ? [] : [edgeGuardId];
         const route = routesByName.get(def[1] as string);
         if (route === undefined) continue;
         let method: string | null = null;

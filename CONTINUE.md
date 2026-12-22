@@ -289,7 +289,9 @@ extjsSupabase today; the four new adapters will be registered there. 	ests/graph
 
 - `src/bench/django-apps.ts` generates 20 seeded Django (DRF `api_view`) apps: `requirements.txt`, `api/urls.py` (urlpatterns), `api/views.py` (method and guard decorators and `db.table(...)` sinks) and the shared SQL migration.
 - `src/graph/django.ts` detects Django from `requirements.txt` or an import, reads urlpatterns as entries (location in `api/urls.py`), the `@api_view` method and guard decorators from `api/views.py`, and sinks with flows-to edges. It uses the shared table and policy helpers, sink-to-asset edges and `markClientRoleChecks`, and is registered after FastAPI.
-- `tests/django-adapter.test.ts` recovers all routes, guards, sinks, tables and data policies of all 20 manifests. The Django family A/B twins and Rails are still missing; SP-ACC-017 and step 4.6 remain not built.
+- `tests/django-adapter.test.ts` recovers all routes, guards, sinks, tables and data policies of all 20 manifests.
+- The Django family A/B twins are in (`tests/django-twins.test.ts`): SP-01 to SP-10 on all 20 seeds, the planted flaw is found and the fixed twin has no finding. The generator gained `requireAuth`, `requireOwnership`, `tenantPolicy`, `edgeGuard`, `noHandlerGuards` and `requireAuthAll`; the adapter reads the `MIDDLEWARE` setting as an edge guard and `@requireRole` as a role guard, and reuses `markClientRoleChecks`.
+- Django passes the recall half on its own apps. Still needed for SP-ACC-017: Rails with its own seeded apps and twins. SP-ACC-017 and step 4.6 remain not built.
 
 ## Next Up
 
