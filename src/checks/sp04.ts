@@ -3,7 +3,7 @@
 
 import type { RepositoryView } from '../core/types.js';
 import { defenseDepths } from '../graph/depth.js';
-import { nextjsSupabase } from '../graph/nextjs-supabase.js';
+import { stackAdapterFor } from '../graph/adapters.js';
 import { type CheckOutcome, type Detection, type LaneZeroCheck } from './check.js';
 import { entryInfo, sinksFrom } from './graph-support.js';
 
@@ -11,10 +11,11 @@ const WHAT = 'A role condition is checked only in client code, and the server ro
 const FIX = 'Check the role on the server, before the handler reads or changes the data.';
 
 function run(view: RepositoryView): CheckOutcome {
-  if (!nextjsSupabase.detect(view)) {
+  const adapter = stackAdapterFor(view);
+  if (adapter === null) {
     return { detections: [], filesChecked: 0, skippedSynthetic: [], skippedOutOfScope: 0 };
   }
-  const graph = nextjsSupabase.extract(view);
+  const graph = adapter.extract(view);
   const depths = defenseDepths(graph, 'role');
   const entries = graph.nodes.filter((node) => node.kind === 'entry');
   const detections: Detection[] = [];

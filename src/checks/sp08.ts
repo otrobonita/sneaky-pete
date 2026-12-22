@@ -2,7 +2,7 @@
 // environment prefix (specification, section 3).
 
 import type { RepositoryView } from '../core/types.js';
-import { nextjsSupabase } from '../graph/nextjs-supabase.js';
+import { stackAdapterFor } from '../graph/adapters.js';
 import { type CheckOutcome, type Detection, type LaneZeroCheck } from './check.js';
 import { findKeyExposures } from './key-usage.js';
 
@@ -10,7 +10,7 @@ const WHAT = 'A privileged database key is reachable from client code, or is exp
 const FIX = 'Keep the privileged key on the server and read it from a server-only environment name.';
 
 function run(view: RepositoryView): CheckOutcome {
-  if (!nextjsSupabase.detect(view)) {
+  if (stackAdapterFor(view) === null) {
     return { detections: [], filesChecked: 0, skippedSynthetic: [], skippedOutOfScope: 0 };
   }
   const exposures = findKeyExposures(view);

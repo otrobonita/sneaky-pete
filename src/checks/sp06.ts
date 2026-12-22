@@ -1,17 +1,18 @@
 // SP-06: a table that holds user data has no row-level security (specification, section 3).
 
 import type { RepositoryView } from '../core/types.js';
-import { nextjsSupabase } from '../graph/nextjs-supabase.js';
+import { stackAdapterFor } from '../graph/adapters.js';
 import { type CheckOutcome, type Detection, type LaneZeroCheck } from './check.js';
 
 const WHAT = 'A table with a user column has no row-level security enabled.';
 const FIX = 'Enable row-level security on the table and add a policy for the caller.';
 
 function run(view: RepositoryView): CheckOutcome {
-  if (!nextjsSupabase.detect(view)) {
+  const adapter = stackAdapterFor(view);
+  if (adapter === null) {
     return { detections: [], filesChecked: 0, skippedSynthetic: [], skippedOutOfScope: 0 };
   }
-  const graph = nextjsSupabase.extract(view);
+  const graph = adapter.extract(view);
   const assets = graph.nodes.filter((node) => node.kind === 'asset');
   const detections: Detection[] = [];
   for (const node of assets) {

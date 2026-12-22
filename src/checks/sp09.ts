@@ -2,7 +2,7 @@
 // (specification, section 3).
 
 import type { RepositoryView } from '../core/types.js';
-import { nextjsSupabase } from '../graph/nextjs-supabase.js';
+import { stackAdapterFor } from '../graph/adapters.js';
 import { type CheckOutcome, type Detection, type LaneZeroCheck } from './check.js';
 import { findOpenStorage } from './storage-rules.js';
 
@@ -10,7 +10,7 @@ const WHAT = 'A storage bucket or policy allows listing or writing without an id
 const FIX = 'Make the bucket private and write the policy for an authenticated identity.';
 
 function run(view: RepositoryView): CheckOutcome {
-  if (!nextjsSupabase.detect(view)) {
+  if (stackAdapterFor(view) === null) {
     return { detections: [], filesChecked: 0, skippedSynthetic: [], skippedOutOfScope: 0 };
   }
   const exposures = findOpenStorage(view);
