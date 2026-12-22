@@ -9,7 +9,9 @@ import { performance } from 'node:perf_hooks';
 import { describe, it } from 'node:test';
 import { deflateSync } from 'node:zlib';
 import { PATTERNS } from '../src/checks/sp41.js';
+import { checkCompliance } from '../src/compliance/rules.js';
 import { isIgnored, parseIgnoreFile } from '../src/core/ignore.js';
+import { DirectoryRepositoryView } from '../src/repo/directory-view.js';
 import { gitCommonDirectoryOf, gitDirectoryOf } from '../src/repo/git.js';
 import { GitObjectError, GitObjectStore, MAX_GIT_OBJECT_BYTES } from '../src/repo/git-objects.js';
 import { NO_FILES_CHECKED_REASON } from '../src/report/scan.js';
@@ -89,5 +91,16 @@ describe('the Milestone 3 review: a clean report must not claim tests that read 
     assert.ok(noFiles.every((row) => row.state === 'not tested'));
     assert.equal(report.coverage.find((row) => row.catalogId === 'SP-35')?.state, 'cannot test');
     assert.equal(report.summary.notTested, 50);
+  });
+
+  it('says when the reader skipped a file over 2 MiB instead of silently passing compliance', () => {
+    const folder = temporaryFolder();
+    try {
+      writeFileSync(join(folder, 'big.ts'), `${'a'.repeat(2 * 1024 * 1024 + 1)}\n`, 'utf8');
+      const result = checkCompliance(new DirectoryRepositoryView(folder), { builtCatalogIds: [], commands: [] });
+      assert.ok(result.notes.some((note) => note.includes('over 2 MiB')), result.notes.join(' | '));
+    } finally {
+      removeFolder(folder);
+    }
   });
 });
