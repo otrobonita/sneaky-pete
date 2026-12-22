@@ -144,6 +144,22 @@ describe('SP-16: secrets in source', () => {
     }
   });
 
+  it('reads typed assignments, environment fallbacks and the Supabase service-role name', () => {
+    const secret = fixtureSecret(prng, 40);
+    const lines = [
+      `export const apiKey: string = "${secret}";`,
+      `export const apiKey = process.env.API_KEY || "${secret}";`,
+      `export const apiKey = process.env.API_KEY ?? "${secret}";`,
+      `export const SUPABASE_SERVICE_ROLE_KEY = "${secret}";`,
+    ];
+    for (const line of lines) {
+      const hits = findSecrets('src/config.ts', text(line));
+      assert.equal(hits.length, 1, line);
+      assert.equal(hits[0]?.value, secret, line);
+      assert.equal(hits[0]?.detector, 'high-entropy-assignment', line);
+    }
+  });
+
   it('tells secret-like names from names that only mention a secret', () => {
     for (const name of ['jwtSecret', 'API_KEY', 'db.password', 'signingKey', 'accessToken', 'CLIENT_SECRET', 'privateKey', 'bearer']) {
       assert.ok(isSecretLikeName(name), name);

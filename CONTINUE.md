@@ -303,7 +303,7 @@ extjsSupabase today; the four new adapters will be registered there. 	ests/graph
 
 - Milestone 4 is closed: steps 4.1 to 4.7 are `checked`, and `SP-ACC-015`, `SP-ACC-016` and `SP-ACC-017` are `checked`. Of the 23 bars, 13 are `checked`, 4 `not run` and 6 `not built`.
 - The review findings outside the four withdrawn bars (B1 to B5, C, D2 to D12 and E) remain open and are recorded as such; the close does not claim they were fixed.
-- `npm run verify` passes with 545 tests in 37 test files. No tag or release was made.
+- `npm run verify` passes with 546 tests in 37 test files. No tag or release was made.
 
 **Milestone 2/3 evidence, SP-ACC-014 (2026-12-22):**
 
@@ -463,6 +463,10 @@ extjsSupabase today; the four new adapters will be registered there. 	ests/graph
 **Review finding D5, remaining handler parsing (2026-12-22):**
 
 - `functionBlocks` now finds the function body after a return type containing object braces or generics and also reads `export const GET = async (...) => { ... }` arrow handlers (including single-parameter arrows). `findMatching` skips regex literals, so a quote inside `/["']/` does not end the scan. `tests/review-fixes.test.ts` adds the three regressions; D5 is complete with the route.js/route-group fix in #103.
+
+**Review finding D8, SP-16 typed and fallback assignments (2026-12-22):**
+
+- `findSecrets` now also reads typed quoted assignments (`apiKey: string = "..."`) and quoted fallbacks after `process.env.X ||` / `??`. `SECRET_PAIRS` gains `role key`, so SUPABASE_SERVICE_ROLE_KEY is secret-like. The SP-16 test covers all four. Manifest digest refreshed. Still open from D8: signed web tokens and connection strings with passwords.
 
 ## Next Up
 
