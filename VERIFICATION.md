@@ -2,7 +2,7 @@
 
 This register tracks every objective verification bar in Sneaky Pete, its acceptance identifier from [specs/sneaky-pete-spec.md](./specs/sneaky-pete-spec.md), the command that verifies it, and its honest current status: `checked`, `not built` or `not run`.
 
-**As of 2026-12-22, the foundation (`v0.1`) is built and its steps F.1 (index) and F.2 (history) are `checked`; steps 1.1 (graph-app generator), 1.2 (graph and `nextjs-supabase` adapter), 1.3 (defense depth), 1.4 (the family A rules), 1.5 (the family B rules) and 1.6 (sibling surprise) are `checked`; Milestone 2 step 2.1 (twin pairs for the remaining 37 entries), step 2.2 (the family C rules), step 2.3 (the family D rules), step 2.4 (the family E rules), step 2.5 (the family F rules), step 2.6 (the family G rules), step 2.7 (the family H rules), step 2.8 (the family I rules) and step 2.9 (the family J rules), step 2.10 (the mapping confirmation), step 2.11 (evidence fusion), step 2.12 (the reference tools), Milestone 3 step 3.1 (the scope gate), step 3.2 (signed reports), step 3.3 (the request budget and stopping rule), step 3.4 (the lane 1 canary proofs) and step 3.5 (the mutation score) are `not run`. `SP-ACC-001` through `SP-ACC-007`, `SP-ACC-010`, `SP-ACC-012` and `SP-ACC-013` are `checked`; `SP-ACC-008`, `SP-ACC-009`, `SP-ACC-011` and `SP-ACC-014` are `not run`; the other 5 bars are `not built`.** A command marked planned does not exist yet, or does not cover its bar yet. A bar moves to `checked` only when its command exists, has been run, and passed.
+**As of 2026-12-22, the foundation (`v0.1`) is built and its steps F.1 (index) and F.2 (history) are `checked`; steps 1.1 (graph-app generator), 1.2 (graph and `nextjs-supabase` adapter), 1.3 (defense depth), 1.4 (the family A rules), 1.5 (the family B rules) and 1.6 (sibling surprise) are `checked`; Milestone 2 step 2.1 (twin pairs for the remaining 37 entries), step 2.2 (the family C rules), step 2.3 (the family D rules), step 2.4 (the family E rules), step 2.5 (the family F rules), step 2.6 (the family G rules), step 2.7 (the family H rules), step 2.8 (the family I rules) and step 2.9 (the family J rules), step 2.10 (the mapping confirmation), step 2.11 (evidence fusion), step 2.12 (the reference tools), Milestone 3 step 3.1 (the scope gate), step 3.2 (signed reports), step 3.3 (the request budget and stopping rule), step 3.4 (the lane 1 canary proofs) and step 3.5 (the mutation score) are `not run`; Milestone 4 step 4.1 (the minimum fix set) is `checked`. `SP-ACC-001` through `SP-ACC-007`, `SP-ACC-010`, `SP-ACC-012`, `SP-ACC-013` and `SP-ACC-015` are `checked`; `SP-ACC-008`, `SP-ACC-009`, `SP-ACC-011` and `SP-ACC-014` are `not run`; the other 4 bars are `not built`.** A command marked planned does not exist yet, or does not cover its bar yet. A bar moves to `checked` only when its command exists, has been run, and passed.
 
 **Review decision, 2026-12-22.** The review of the foundation and Milestones 1 to 3 found that four checked bars could pass by construction. `SP-ACC-008`, `SP-ACC-009`, `SP-ACC-011` and `SP-ACC-014` are now `not run`: the code exists, but their evidence does not show the bar. Older sections of this register that call these four bars `checked` are withdrawn where they do so. The review is in [docs/reviews/2026-12-22-foundation-and-milestones-1-3.md](./docs/reviews/2026-12-22-foundation-and-milestones-1-3.md).
 
@@ -27,7 +27,7 @@ This register tracks every objective verification bar in Sneaky Pete, its accept
 | `SP-ACC-012` | The gate refuses every one of 1,000 seeded bad tokens with the expected refusal code and accepts every one of 100 valid tokens; `jurisdictions/se.json` validates against the pack schema | Milestone 3 | `npm run verify` | `checked` |
 | `SP-ACC-013` | For 100 seeded reports, changing any single byte of any evidence event makes verification fail at that event | Milestone 3 | `npm run verify` | `checked` |
 | `SP-ACC-014` | With the stopping rule on: at most 200 probes per check per route, total requests inside the token's budget, and recall within 0.02 of recall with the rule off; with a stop file present no run starts, and a running run sends nothing after its next gate check | Milestone 3 | `npm run verify` | `not run` |
-| `SP-ACC-015` | The minimum fix set matches exhaustive search in size on 200 seeded attack-path graphs, and the greedy choice closes at least `(1 − 1/e)` of the best weight for every budget | Milestone 4 | Planned fix set suite | `not built` |
+| `SP-ACC-015` | The minimum fix set matches exhaustive search in size on 200 seeded attack-path graphs, and the greedy choice closes at least `(1 − 1/e)` of the best weight for every budget | Milestone 4 | `npm run verify` | `checked` |
 | `SP-ACC-016` | The estimated-miss interval contains the true seeded count in at least 90% of 200 runs; SARIF validates against the 2.1.0 schema; every report has full coverage rows; exploitation probability reproduces reference values for 50 vulnerabilities; stale content fails closed unless an unexpired, reasoned override is given, and every report states its content age | Milestone 4 | Planned reporting suite | `not built` |
 | `SP-ACC-017` | Each new adapter (Express, FastAPI, Django, one older stack) passes `SP-ACC-003` and `SP-ACC-006` on its own seeded apps | Milestone 4 | `sneaky-pete bench run` (planned) | `not built` |
 | `SP-ACC-018` | The CLI, the HTTP gateway and the MCP adapter return byte-identical output for every command; `verify-hypothesis` answers `proven` on every vulnerable twin and `refuted` on every fixed twin | Milestone 5 | Planned surface parity suite | `not built` |
@@ -46,7 +46,7 @@ This register tracks every objective verification bar in Sneaky Pete, its accept
 | Step | Result |
 | :--- | :--- |
 | Type check and build, with strict TypeScript | No error |
-| Tests | 439 of 439 passed, in twenty-four test files |
+| Tests | 443 of 443 passed, in twenty-five test files |
 | Compliance check | 15 rules, no violation |
 | README example | 25,732 bytes, same digest |
 
@@ -286,6 +286,11 @@ Trivy flagged 60 of 1,000 vulnerable twins and 60 of 1,000 fixed twins, all of t
 
 `src/bench/mutation-score.ts` has `seededMutationSuite(seed)` and `securityMutationScore`: killed compiled guard mutants divided by all compiled guard mutants, with the non-compiling ones counted apart. On the 50 seeded suites seeds 1 to 50 the score is reproduced exactly: 221 killed of 326 valid mutants, with 33 discarded.
 
+### The minimum fix set (4.1)
+
+`src/report/fix-set.ts` builds the vertex-split flow network of section 7.9 from the findings and the attack paths: a capacity-1 edge for every finding, unlimited edges for everything else, breadth-first augmenting paths visited in identifier order. The saturated split edges on the source side are the minimum fix set, sorted by id. `greedyFixSet(graph, k)` takes at each step the finding whose fix closes the largest weight of still-open paths, ties by finding id; a path weight is its largest finding probability.
+
+`tests/fix-set.test.ts` compares the flow result with an exhaustive branch search on 200 seeded layered attack-path graphs of at most 20 findings (8 to 20 findings, with decoy findings), and checks that greedy closes at least (1 - 1/e) of the best weight for every budget against an exhaustive best-weight table. It also pins a small known graph and determinism.
 ### Review corrections (2026-12-22)
 
 The Milestone 3 review found fail-open edges in the trust core and the readers. Fixed here:
