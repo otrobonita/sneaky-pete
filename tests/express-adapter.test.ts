@@ -4,6 +4,7 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 import { EXPRESS_SEEDS, generateExpressApp } from '../src/bench/express-apps.js';
+import { sp01 } from '../src/checks/sp01.js';
 import { stackAdapterFor } from '../src/graph/adapters.js';
 import { express } from '../src/graph/express.js';
 import { MemoryRepositoryView } from '../src/repo/memory-view.js';
@@ -35,7 +36,7 @@ describe('the Express adapter', () => {
         assert.equal(node.location?.file, sink.file);
         assert.equal(node.location?.startLine, sink.line);
         const from = graph.edges.find((edge) => edge.to === node.id && edge.kind === 'flows-to')?.from;
-        assert.ok(from !== undefined && from.startsWith('entry:'));
+        assert.ok(from !== undefined && (from.startsWith('entry:') || from.startsWith('guard:')));
       }
       const handlers = graph.nodes.filter((node) => node.kind === 'guard' && node.guardPlacement === 'handler');
       assert.deepEqual(handlers.map((node) => node.id), app.manifest.guards.map((guard) => guard.id), `seed ${String(seed)}`);
@@ -96,5 +97,34 @@ describe('the Express adapter', () => {
       ['src/app/api/x/route.js', 'export async function GET() {}\n'],
     ]);
     assert.equal(express.detect(new MemoryRepositoryView(next)), false);
+  });
+});
+
+describe('the Express SP-01 twin', () => {
+  it('finds every state-changing route without an authn guard, and none on the hardened twin', () => {
+    const stateChanging = new Set(['POST', 'PUT', 'PATCH', 'DELETE']);
+    let planted = 0;
+    let foundCount = 0;
+    for (let seed = EXPRESS_SEEDS.from; seed <= EXPRESS_SEEDS.to; seed += 1) {
+      const vulnerable = generateExpressApp(seed);
+      const found = sp01.run(new MemoryRepositoryView(vulnerable.files)).detections;
+      const expected = vulnerable.manifest.routes
+        .filter((route) => stateChanging.has(route.method) && route.guardSymbol !== 'requireUser')
+        .map((route) => `entry:${route.method} ${route.path}`)
+        .sort();
+      assert.deepEqual(found.map((detection) => `entry:${detection.detail}`).sort(), expected, `seed ${String(seed)}`);
+      planted += expected.length;
+      foundCount += found.length;
+
+      const fixed = generateExpressApp(seed, { requireAuth: true });
+      assert.equal(
+        fixed.manifest.routes.filter((route) => stateChanging.has(route.method) && route.guardSymbol !== 'requireUser').length,
+        0,
+        `seed ${String(seed)} fixed twin still has an unguarded state-changing route`,
+      );
+      assert.deepEqual(sp01.run(new MemoryRepositoryView(fixed.files)).detections, [], `seed ${String(seed)} fixed twin`);
+    }
+    assert.ok(planted > 0);
+    assert.equal(foundCount, planted);
   });
 });

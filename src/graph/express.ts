@@ -43,6 +43,7 @@ export function extractExpress(repo: RepositoryView): Graph {
       continue;
     }
     let entry: string | null = null;
+    let routeGuard: string | null = null;
     splitLines(content).forEach((line, index) => {
       const match = ROUTE.exec(line);
       if (match !== null) {
@@ -57,8 +58,10 @@ export function extractExpress(repo: RepositoryView): Graph {
         });
         const guard = GUARD_ARG.exec(line.slice(match[0].length));
         const symbol = guard?.[1];
+        routeGuard = null;
         if (symbol !== undefined) {
           const id = guardId(file, symbol);
+          routeGuard = id;
           if (!guards.has(id)) {
             guards.set(id, {
               id,
@@ -83,7 +86,12 @@ export function extractExpress(repo: RepositoryView): Graph {
         taintedIdentifier: line.includes('req.params.id'),
         location: { file, startLine: index + 1, endLine: index + 1 },
       });
-      edges.set(`${entry}\u0000flows-to\u0000${sinkNodeId}`, { from: entry, to: sinkNodeId, kind: 'flows-to' });
+      if (routeGuard === null) {
+        edges.set(`${entry}\u0000flows-to\u0000${sinkNodeId}`, { from: entry, to: sinkNodeId, kind: 'flows-to' });
+      } else {
+        edges.set(`${entry}\u0000flows-to\u0000${routeGuard}`, { from: entry, to: routeGuard, kind: 'flows-to' });
+        edges.set(`${routeGuard}\u0000flows-to\u0000${sinkNodeId}`, { from: routeGuard, to: sinkNodeId, kind: 'flows-to' });
+      }
     });
   }
   const nodeMap = new Map<string, GraphNode>();

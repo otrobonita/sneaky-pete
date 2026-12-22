@@ -16,6 +16,7 @@ export interface ExpressRoute {
   path: string;
   file: string;
   line: number;
+  guardSymbol: string | null;
 }
 
 export interface ExpressGuard {
@@ -77,6 +78,11 @@ const GUARDS = [
   { symbol: 'requireOwner', kind: 'ownership' as const },
   { symbol: 'requireTenant', kind: 'tenant' as const },
 ] as const;
+export interface ExpressAppOptions {
+  /** Put an authentication guard on every state-changing route (the fixed SP-01 twin). */
+  requireAuth?: boolean;
+}
+
 const GUARD_FILE = EXPRESS_APP_FILE;
 const POLICY_FILE = 'db/migrations/0001_init.sql';
 const MIGRATION = [
@@ -125,7 +131,7 @@ const TABLES: ExpressTable[] = [
   { name: 'public.items', rowLevelSecurity: true, hasTenantColumn: true, hasUserColumn: true },
 ];
 
-export function generateExpressApp(seed: number): ExpressApp {
+export function generateExpressApp(seed: number, options: ExpressAppOptions = {}): ExpressApp {
   const prng = new Prng(`sneaky-pete.express-app.v1:${String(seed)}`);
   const req = 'require';
   const lines = ["'use strict';", `const express = ${req}('express');`, 'const app = express();', ''];
@@ -152,7 +158,8 @@ export function generateExpressApp(seed: number): ExpressApp {
     }
     used.add(id);
     const line = lines.length + 1;
-    const guard = prng.int(2) === 0 ? prng.pick(GUARDS) : null;
+    let guard = prng.int(2) === 0 ? prng.pick(GUARDS) : null;
+    if (options.requireAuth === true && method !== 'get' && guard?.symbol !== 'requireUser') guard = GUARDS[0];
     if (guard === null) {
       lines.push(`app.${method}('${path}', (req, res) => {`);
     } else {
@@ -184,7 +191,7 @@ export function generateExpressApp(seed: number): ExpressApp {
     lines.push('  res.json(result);');
     lines.push('});');
     lines.push('');
-    routes.push({ id, method: method.toUpperCase(), path, file: EXPRESS_APP_FILE, line });
+    routes.push({ id, method: method.toUpperCase(), path, file: EXPRESS_APP_FILE, line, guardSymbol: guard?.symbol ?? null });
   }
   lines.push('module.exports = app;');
   lines.push('');
