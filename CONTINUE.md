@@ -303,7 +303,7 @@ extjsSupabase today; the four new adapters will be registered there. 	ests/graph
 
 - Milestone 4 is closed: steps 4.1 to 4.7 are `checked`, and `SP-ACC-015`, `SP-ACC-016` and `SP-ACC-017` are `checked`. Of the 23 bars, 13 are `checked`, 4 `not run` and 6 `not built`.
 - The review findings outside the four withdrawn bars (B1 to B5, C, D2 to D12 and E) remain open and are recorded as such; the close does not claim they were fixed.
-- `npm run verify` passes with 546 tests in 37 test files. No tag or release was made.
+- `npm run verify` passes with 547 tests in 37 test files. No tag or release was made.
 
 **Milestone 2/3 evidence, SP-ACC-014 (2026-12-22):**
 
@@ -471,6 +471,10 @@ extjsSupabase today; the four new adapters will be registered there. 	ests/graph
 **Review finding D8, signed web tokens and connection strings (2026-12-22):**
 
 - Two provider formats are added: signed-web-token (three eyJ base64url segments) and connection-string-password (postgres/postgresql, mysql, mariadb, mongodb+srv, redis, amqp and variants with user:password@host). The existing provider-format loop now exercises both through fixtureKey. Template interpolation (${...}) is not a match. Manifest digest refreshed. D8 is complete.
+
+**Review finding D10, SP-41 evasions (2026-12-22):**
+
+- SP-41: the chmod argument pattern allows a nested call, compact `ssh/scp -oStrictHostKeyChecking=no` and `-oUserKnownHostsFile=/dev/null` are detected, stripComment keeps code after a closed one-line block comment, and run joins shell backslash continuations before scanning (reporting the first line). Tests cover each and D10 is complete. Manifest digest refreshed.
 
 ## Next Up
 

@@ -440,13 +440,16 @@ describe('SP-41: verification switched off', () => {
     ['deploy.sh', 'chmod u+w /srv/app/data', []],
     ['deploy.sh', 'chmod +x ./run.sh', []],
     ['src/files.ts', 'fs.chmodSync(target, 0o666);', [WRITABLE]],
+    ['src/files.ts', 'fs.chmodSync(join(target, "sub"), 0o666);', [WRITABLE]],
     ['src/files.ts', 'fs.chmodSync(target, 0o644);', []],
     ['deploy.sh', 'umask 000', [WRITABLE]],
     ['deploy.sh', 'umask 022', []],
     // Host-key checking off.
     ['deploy.sh', 'ssh -o StrictHostKeyChecking=no deploy@build.invalid ./run.sh', [HOST_KEY]],
+    ['deploy.sh', 'ssh -oStrictHostKeyChecking=no deploy@build.invalid ./run.sh', [HOST_KEY]],
+    ['deploy.sh', 'ssh -oStrictHostKeyChecking=yes deploy@build.invalid ./run.sh', []],
     ['deploy.sh', 'scp -o UserKnownHostsFile=/dev/null out.tgz deploy@build.invalid:/srv/', [HOST_KEY]],
-    ['deploy.sh', 'ssh -o StrictHostKeyChecking=yes deploy@build.invalid ./run.sh', []],
+    ['deploy.sh', 'scp -oUserKnownHostsFile=/dev/null out.tgz deploy@build.invalid:/srv/', [HOST_KEY]],
     ['ansible.cfg', 'host_key_checking = False', [HOST_KEY]],
     ['tools/remote.py', 'client.set_missing_host_key_policy(paramiko.AutoAddPolicy())', [HOST_KEY]],
     ['tools/remote.py', 'client.set_missing_host_key_policy(paramiko.RejectPolicy())', []],
@@ -497,6 +500,8 @@ describe('SP-41: verification switched off', () => {
     ['scripts/install.sh', '# curl -k https://packages.invalid/install.sh', []],
     ['src/http.ts', '// rejectUnauthorized: false would switch the check off', []],
     ['src/http.ts', 'connect(); // not rejectUnauthorized: false', []],
+    // A closed one-line block comment does not hide code after it.
+    ['scripts/install.sh', '/* setup */ curl -k https://packages.invalid/install.sh', [FLAG]],
     // A key may be quoted, as every key of a JSON file is, and may stand in brackets.
     ['config/app.json', '  "rejectUnauthorized": false,', [CODE]],
     ['config/app.json', '  "strictSSL": false,', [CODE]],
@@ -600,6 +605,19 @@ describe('SP-41: verification switched off', () => {
     assert.equal(outcome.skippedOutOfScope, 3);
     assert.deepEqual(outcome.skippedSynthetic, ['src/marked.ts']);
     assert.equal(subjectOf(outcome.detections[0] ?? assert.fail()), 'src/http.ts#tls-verification-off.code');
+  });
+
+  it('reads a shell command continued with a trailing backslash', () => {
+    const view = new MemoryRepositoryView(
+      tree({
+        'scripts/install.sh': text('curl \\', '  -k https://packages.invalid/list'),
+        'scripts/deploy.sh': text('chmod 755 \\', '  /srv/app/bin/run'),
+      }),
+    );
+    assert.deepEqual(
+      sp41.run(view).detections.map((detection) => [detection.file, detection.line, detection.detector]),
+      [['scripts/install.sh', 1, 'tls-verification-off.flag']],
+    );
   });
 
   it('does not let an unusual line break hide a line behind the comment before it', () => {
