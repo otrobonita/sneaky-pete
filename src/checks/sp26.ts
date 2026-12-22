@@ -1,7 +1,7 @@
 // SP-26: the address of an outbound request is tainted, with no allow-list on the path
 // (specification, section 3).
 
-import { splitLines } from '../core/text.js';
+import { commentStyleOf, splitLines, stripComment } from '../core/text.js';
 import type { RepositoryView } from '../core/types.js';
 import {
   type CheckOutcome,
@@ -18,6 +18,24 @@ const ALLOWLIST = /startsWith\s*\(|allow(?:list|List)|ALLOW(?:ED|_LIST)|hostname
 const WHAT = 'The address of an outbound request is tainted, with no allow-list on the path.';
 const FIX = 'Resolve the address against an allow-list of hosts before the request.';
 
+/** The nearest enclosing brace block, or a short window for top-level code. */
+function blockBefore(lines: readonly string[], index: number): readonly string[] {
+  let depth = 0;
+  let start = Math.max(0, index - 3);
+  for (let j = index; j >= 0; j -= 1) {
+    const code = lines[j] ?? '';
+    for (let i = code.length - 1; i >= 0; i -= 1) {
+      const ch = code.charAt(i);
+      if (ch === '}') depth += 1;
+      else if (ch === '{') {
+        if (depth === 0) return lines.slice(j, index + 1);
+        depth -= 1;
+      }
+    }
+  }
+  return lines.slice(start, index + 1);
+}
+
 function run(view: RepositoryView): CheckOutcome {
   const selection = selectFiles(
     view,
@@ -25,10 +43,11 @@ function run(view: RepositoryView): CheckOutcome {
   );
   const detections: Detection[] = [];
   for (const { file, content } of selection.files) {
-    const lines = splitLines(content);
-    if (lines.some((line) => ALLOWLIST.test(line))) continue;
+    const style = commentStyleOf(file);
+    const lines = splitLines(content).map((line) => stripComment(line, style));
     lines.forEach((line, index) => {
       if (!OUTBOUND.test(line)) return;
+      if (blockBefore(lines, index).some((candidate) => ALLOWLIST.test(candidate))) return;
       detections.push({
         detector: DETECTOR,
         file,
