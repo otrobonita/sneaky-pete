@@ -5,11 +5,12 @@
 import type { RepositoryView } from '../core/types.js';
 import { django } from './django.js';
 import { express } from './express.js';
+import { rails } from './rails.js';
 import { fastapi } from './fastapi.js';
 import { nextjsSupabase } from './nextjs-supabase.js';
 import type { StackAdapter } from './types.js';
 
-export const STACK_ADAPTERS: readonly StackAdapter[] = [nextjsSupabase, express, fastapi, django];
+export const STACK_ADAPTERS: readonly StackAdapter[] = [nextjsSupabase, express, fastapi, django, rails];
 
 /** The first adapter that detects this repository, or null when no stack is known. */
 export function stackAdapterFor(view: RepositoryView): StackAdapter | null {
