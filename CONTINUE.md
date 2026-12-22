@@ -223,6 +223,12 @@
 - After the review of 2026-12-22, `SP-ACC-008`, `SP-ACC-009`, `SP-ACC-011` and `SP-ACC-014` are `not run` instead of `checked`; the sections that called them checked are withdrawn. Ten bars remain `checked` and nine are `not built`. The Milestone 2 and Milestone 3 roadmap rows say what is built and which bars are withdrawn.
 - **Next:** make the missing tests real (independent twin seeds, real lane 1 twins and guard mutation, and a stopping-rule suite that can miss), then cut and build Milestone 4. The review file is `docs/reviews/2026-12-22-foundation-and-milestones-1-3.md`.
 
+**Milestone 4, plan (2026-12-22):**
+
+- Milestone 4 is cut into steps 4.1 to 4.7 in the README roadmap table: 4.1 the minimum fix set (`SP-ACC-015`), 4.2 the estimated-miss interval, 4.3 SARIF 2.1.0 and full coverage rows, 4.4 exploitation probability from a dated snapshot, 4.5 the content manifest and content currency, 4.6 the four new adapters (`SP-ACC-017`), and 4.7 the close.
+- The two open questions for this milestone are still open: the snapshot format and the LEV equation from NIST CSWP 41 (spec section 13, item 9 and section 7.8). Resolve them before step 4.4.
+- The review findings B1 to B5 (vacuous acceptance bars) remain withdrawn; fixing them is still part of the goal.
+
 ## Next Up
 
 1. **Scan applications, and let someone else read the findings.** The first scan read libraries, and the hand that wrote the patterns read its findings. The catalog is about applications that coding agents write. A few of the owner's own repositories are the next step: read every finding, and write down each flaw that is known to be there and was not found. Lane 0 reads and nothing else.
