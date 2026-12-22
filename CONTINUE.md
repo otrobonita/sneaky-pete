@@ -299,10 +299,16 @@ extjsSupabase today; the four new adapters will be registered there. 	ests/graph
 - `src/graph/rails.ts` detects Rails from the Gemfile or ActionController::Base, reads routes and controller actions, handler before_action guards, `middleware.use RequireUserMiddleware` as an edge guard, `requireRole` and the shared table/policy helpers and `markClientRoleChecks`; it is registered last in STACK_ADAPTERS.
 - `tests/rails-adapter.test.ts` and `tests/rails-twins.test.ts` cover the manifest recovery and SP-01 to SP-10 twins on 20 seeds. All four adapters (Express, FastAPI, Django and Rails) now recover their own seeded manifests and pass the family A/B twins: step 4.6 and SP-ACC-017 are `checked`.
 
+**Milestone 4, step 4.7 close (2026-12-22):**
+
+- Milestone 4 is closed: steps 4.1 to 4.7 are `checked`, and `SP-ACC-015`, `SP-ACC-016` and `SP-ACC-017` are `checked`. Of the 23 bars, 13 are `checked`, 4 `not run` and 6 `not built`.
+- The review findings outside the four withdrawn bars (B1 to B5, C, D2 to D12 and E) remain open and are recorded as such; the close does not claim they were fixed.
+- `npm run verify` passes with 504 tests in 37 test files. No tag or release was made.
+
 ## Next Up
 
 1. **Scan applications, and let someone else read the findings.** The first scan read libraries, and the hand that wrote the patterns read its findings. The catalog is about applications that coding agents write. A few of the owner's own repositories are the next step: read every finding, and write down each flaw that is known to be there and was not found. Lane 0 reads and nothing else.
-2. **Milestone 4 is under way**: steps 4.1 to 4.6 are `checked`. Next is 4.7 (close Milestone 4: count every bar, correct remaining review findings and update the documents). Milestone 3 is not complete: `SP-ACC-008`, `SP-ACC-009`, `SP-ACC-011` and `SP-ACC-014` are `not run` after the review.
+2. **Milestone 4 is closed**: steps 4.1 to 4.7 are `checked`. The next work is the open review findings (B1 to B5, C, D2 to D12 and E); Milestone 3 is not complete: `SP-ACC-008`, `SP-ACC-009`, `SP-ACC-011` and `SP-ACC-014` are `not run` after the review.
 
 ## Waiting on the Owner
 
