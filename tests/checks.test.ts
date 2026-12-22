@@ -728,6 +728,8 @@ describe('SP-42: quality gates that cannot fail', () => {
       ],
     ],
     ['a make recipe', 'Makefile', text('lint:', '\t-npm run lint || true'), [[FORCED, 2]]],
+    ['a make recipe with the ignore-error prefix', 'Makefile', text('lint:', '\t-npm run lint'), [[FORCED, 2]]],
+    ['a shell command followed by a command that always succeeds', 'scripts/check.sh', text('#!/bin/sh', 'npm test; true'), [[FORCED, 2]]],
     ['a container build step', 'Dockerfile', text('FROM base', 'RUN npm audit || true'), [[FORCED, 2]]],
     [
       'a skipped test in a file about security',
@@ -738,6 +740,7 @@ describe('SP-42: quality gates that cannot fail', () => {
     ['a skipped test that is not about security', 'tests/cart.test.ts', text("  it.skip('adds an item to the cart', () => {});"), []],
     ['a skipped test about security, by its title', 'tests/cart.test.ts', text("  xit('rejects a forged signature', () => {});"), [[SKIPPED, 1]]],
     ['a skipped group about security', 'tests/cart.test.ts', text("  describe.skip('permissions', () => {"), [[SKIPPED, 1]]],
+    ['a nested skipped group about security', 'tests/cart.test.ts', text("  test.describe.skip('permissions', () => {"), [[SKIPPED, 1]]],
     ['a skipped test in a comment', 'tests/cart.test.ts', text("  // it.skip('rejects an expired token', () => {});"), []],
     ['a test that runs', 'tests/auth.test.ts', text("  it('rejects an expired token', () => {});"), []],
     [

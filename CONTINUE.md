@@ -476,6 +476,10 @@ extjsSupabase today; the four new adapters will be registered there. 	ests/graph
 
 - SP-41: the chmod argument pattern allows a nested call, compact `ssh/scp -oStrictHostKeyChecking=no` and `-oUserKnownHostsFile=/dev/null` are detected, stripComment keeps code after a closed one-line block comment, and run joins shell backslash continuations before scanning (reporting the first line). Tests cover each and D10 is complete. Manifest digest refreshed.
 
+**Review finding D11, SP-42 evasions (2026-12-22):**
+
+- A make recipe line with the ignore-error `-` prefix and a gate command is reported as forced to succeed without needing || true. A gate followed by `; true` (or `:`, `exit 0`, `echo`) is reported too. The skip-call pattern accepts `test.describe.skip` / nested group skips. Tests cover all three and the manifest digest is refreshed. Missing gate words are still to investigate.
+
 ## Next Up
 
 1. **Scan applications, and let someone else read the findings.** The first scan read libraries, and the hand that wrote the patterns read its findings. The catalog is about applications that coding agents write. A few of the owner's own repositories are the next step: read every finding, and write down each flaw that is known to be there and was not found. Lane 0 reads and nothing else.
