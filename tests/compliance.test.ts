@@ -411,6 +411,16 @@ const CASES: readonly Case[] = [
     files: () => changed({ 'src/extra.ts': text(importBare(PACKAGE)) }),
   },
   {
+    name: 'a source file imports a package after a comment containing a quote',
+    rule: 'code.dependencies',
+    file: 'src/extra.ts',
+    says: `Line 1 imports "${PACKAGE}".`,
+    files: () =>
+      changed({
+        'src/extra.ts': text('import {', "  // it's a quote", '  value,', `} from '${PACKAGE}';`, 'export const out = value;'),
+      }),
+  },
+  {
     name: 'a source file exports from a package',
     rule: 'code.dependencies',
     file: 'src/extra.ts',
@@ -502,6 +512,13 @@ const CASES: readonly Case[] = [
     files: () => changed({ 'src/extra.ts': text(call('import', 'node:http')) }),
   },
   {
+    name: 'a source file loads a network module through process.getBuiltinModule',
+    rule: 'code.network',
+    file: 'src/extra.ts',
+    says: 'Line 1 imports the network module "node:http".',
+    files: () => changed({ 'src/extra.ts': text("export const loaded = process.getBuiltinModule('node:http');") }),
+  },
+  {
     name: 'a source file uses unseeded randomness',
     rule: 'code.determinism',
     file: 'src/extra.ts',
@@ -535,6 +552,20 @@ const CASES: readonly Case[] = [
     file: 'src/report/extra.ts',
     says: 'Line 1 reads the clock outside src/gate/clock.ts.',
     files: () => changed({ 'src/report/extra.ts': text('export const started = new Date().toISOString();') }),
+  },
+  {
+    name: 'a source file makes a date without parentheses',
+    rule: 'code.determinism',
+    file: 'src/report/extra.ts',
+    says: 'Line 1 reads the clock outside src/gate/clock.ts.',
+    files: () => changed({ 'src/report/extra.ts': text('export const started = new Date;') }),
+  },
+  {
+    name: 'a source file reaches Date.now through a bracketed name',
+    rule: 'code.determinism',
+    file: 'src/extra.ts',
+    says: 'Line 1 reads the clock outside src/gate/clock.ts.',
+    files: () => changed({ 'src/extra.ts': text("export const started = Date['now']();") }),
   },
   {
     name: 'a check imports the file system',
