@@ -26,11 +26,32 @@ export interface ExpressGuard {
   symbol: string;
 }
 
+export interface ExpressDataPolicy {
+  id: string;
+  file: string;
+  table: string;
+  name: string;
+  command: 'select' | 'insert' | 'update' | 'delete' | 'all';
+  roles: string[];
+  using: string | null;
+  withCheck: string | null;
+  enforces: string[];
+}
+
+export interface ExpressTable {
+  name: string;
+  rowLevelSecurity: boolean;
+  hasTenantColumn: boolean;
+  hasUserColumn: boolean;
+}
+
 export interface ExpressAppManifest {
   version: typeof EXPRESS_APP_VERSION;
   seed: number;
   routes: ExpressRoute[];
   guards: ExpressGuard[];
+  dataPolicies: ExpressDataPolicy[];
+  tables: ExpressTable[];
 }
 
 export interface ExpressApp {
@@ -46,6 +67,52 @@ const GUARDS = [
   { symbol: 'requireTenant', kind: 'tenant' as const },
 ] as const;
 const GUARD_FILE = EXPRESS_APP_FILE;
+const POLICY_FILE = 'db/migrations/0001_init.sql';
+const MIGRATION = [
+  'create table public.items (',
+  '  id uuid primary key,',
+  '  user_id uuid not null,',
+  '  tenant_id uuid not null',
+  ');',
+  '',
+  'alter table public.items enable row level security;',
+  '',
+  'create policy items_select_own on public.items',
+  '  for select to authenticated',
+  '  using (user_id = auth.uid());',
+  '',
+  'create policy items_tenant_all on public.items',
+  '  for all to authenticated',
+  "  using (tenant_id = auth.jwt() ->> 'tenant_id');",
+  '',
+].join('\n');
+const DATA_POLICIES: ExpressDataPolicy[] = [
+  {
+    id: guardId(POLICY_FILE, 'items_select_own'),
+    file: POLICY_FILE,
+    table: 'public.items',
+    name: 'items_select_own',
+    command: 'select',
+    roles: ['authenticated'],
+    using: '(user_id = auth.uid())',
+    withCheck: null,
+    enforces: ['ownership'],
+  },
+  {
+    id: guardId(POLICY_FILE, 'items_tenant_all'),
+    file: POLICY_FILE,
+    table: 'public.items',
+    name: 'items_tenant_all',
+    command: 'all',
+    roles: ['authenticated'],
+    using: "(tenant_id = auth.jwt() ->> 'tenant_id')",
+    withCheck: null,
+    enforces: ['tenant'],
+  },
+];
+const TABLES: ExpressTable[] = [
+  { name: 'public.items', rowLevelSecurity: true, hasTenantColumn: true, hasUserColumn: true },
+];
 
 export function generateExpressApp(seed: number): ExpressApp {
   const prng = new Prng(`sneaky-pete.express-app.v1:${String(seed)}`);
@@ -96,10 +163,11 @@ export function generateExpressApp(seed: number): ExpressApp {
   const files = new Map<string, string>([
     ['package.json', `${JSON.stringify({ name: `express-app-${String(seed)}`, private: true, dependencies: { express: '^5.0.0' } }, null, 2)}\n`],
     [EXPRESS_APP_FILE, `${lines.join('\n')}\n`],
+    [POLICY_FILE, `${MIGRATION}\n`],
     ['README.md', `# Express app ${String(seed)}\n`],
   ]);
   return {
     files,
-    manifest: { version: EXPRESS_APP_VERSION, seed, routes, guards },
+    manifest: { version: EXPRESS_APP_VERSION, seed, routes, guards, dataPolicies: DATA_POLICIES, tables: TABLES },
   };
 }

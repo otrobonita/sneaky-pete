@@ -6,7 +6,8 @@
 import { compareCodeUnits, splitLines } from '../core/text.js';
 import type { GuardKind, RepositoryView } from '../core/types.js';
 import { entryId, guardId } from './ids.js';
-import type { Graph, GraphNode, StackAdapter } from './types.js';
+import { addPolicies, addTableAssets } from './nextjs-supabase.js';
+import type { Graph, GraphEdge, GraphNode, StackAdapter } from './types.js';
 
 export const EXPRESS = 'express';
 
@@ -66,9 +67,17 @@ export function extractExpress(repo: RepositoryView): Graph {
       }
     });
   }
-  const all = [...nodes, ...guards.values()];
-  all.sort((a, b) => compareCodeUnits(a.id, b.id));
-  return { nodes: all, edges: [] };
+  const nodeMap = new Map<string, GraphNode>();
+  for (const node of [...nodes, ...guards.values()]) nodeMap.set(node.id, node);
+  const edges = new Map<string, GraphEdge>();
+  const files = new Set(repo.list('**'));
+  addTableAssets(repo, files, nodeMap);
+  addPolicies(repo, files, nodeMap, edges);
+  const all = [...nodeMap.values()].sort((a, b) => compareCodeUnits(a.id, b.id));
+  const allEdges = [...edges.values()].sort((a, b) =>
+    compareCodeUnits(`${a.from}\u0000${a.kind}\u0000${a.to}`, `${b.from}\u0000${b.kind}\u0000${b.to}`),
+  );
+  return { nodes: all, edges: allEdges };
 }
 
 export const express: StackAdapter = {

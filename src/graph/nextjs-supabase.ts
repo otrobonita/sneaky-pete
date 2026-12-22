@@ -236,7 +236,7 @@ function enforcementKinds(expressions: string): GuardKind[] {
   return kinds;
 }
 
-function addTableAssets(repo: RepositoryView, files: ReadonlySet<string>, nodes: Map<string, GraphNode>): void {
+export function addTableAssets(repo: RepositoryView, files: ReadonlySet<string>, nodes: Map<string, GraphNode>): void {
   for (const file of [...files].sort(compareCodeUnits)) {
     if (!file.endsWith('.sql')) continue;
     const source = repo.read(file);
@@ -266,7 +266,7 @@ function addTableAssets(repo: RepositoryView, files: ReadonlySet<string>, nodes:
   }
 }
 
-function addPolicies(
+export function addPolicies(
   repo: RepositoryView,
   files: ReadonlySet<string>,
   nodes: Map<string, GraphNode>,
