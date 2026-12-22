@@ -88,6 +88,8 @@ export class GitHistoryReader {
   private readonly texts = new Map<string, string | null>();
   private broken = false;
   private problem: string | null;
+  private binaryVersions = 0;
+  private oversizedVersions = 0;
 
   private constructor(store: GitObjectStore, commits: readonly GitCommit[], problem: string | null) {
     this.store = store;
@@ -148,7 +150,13 @@ export class GitHistoryReader {
 
   /** Why the history is incomplete or unreadable, or null when it was read whole. */
   get note(): string | null {
-    return this.problem;
+    const skipped: string[] = [];
+    if (this.binaryVersions > 0) skipped.push(`${String(this.binaryVersions)} binary`);
+    if (this.oversizedVersions > 0) skipped.push(`${String(this.oversizedVersions)} oversized`);
+    if (skipped.length === 0) return this.problem;
+    const count = this.binaryVersions + this.oversizedVersions;
+    const why = `The git history skipped ${skipped.join(' and ')} version${count === 1 ? '' : 's'} that could not be read as text.`;
+    return this.problem === null ? why : `${this.problem} ${why}`;
   }
 
   /** Distinct earlier contents of `file`, newest first. */
@@ -200,12 +208,27 @@ export class GitHistoryReader {
   private textOf(oid: string): string | null {
     const cached = this.texts.get(oid);
     if (cached !== undefined) return cached;
-    const object = this.store.read(oid);
+    let object;
+    try {
+      object = this.store.read(oid);
+    } catch (error) {
+      if (error instanceof GitObjectError && /too large/i.test(error.message)) {
+        this.oversizedVersions += 1;
+        this.texts.set(oid, null);
+        return null;
+      }
+      throw error;
+    }
     if (object === null) throw new GitObjectError(`The blob object ${oid} is missing.`);
     if (object.type !== 'blob') throw new GitObjectError(`The object ${oid} is not a blob.`);
     let text: string | null;
-    if (object.data.length > MAX_FILE_BYTES || isBinaryBytes(object.data)) text = null;
-    else text = object.data.toString('utf8');
+    if (object.data.length > MAX_FILE_BYTES) {
+      this.oversizedVersions += 1;
+      text = null;
+    } else if (isBinaryBytes(object.data)) {
+      this.binaryVersions += 1;
+      text = null;
+    } else text = object.data.toString('utf8');
     this.texts.set(oid, text);
     return text;
   }

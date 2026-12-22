@@ -12,7 +12,7 @@ import { fixtureKey } from '../src/bench/secrets.js';
 import { Prng } from '../src/core/prng.js';
 import { compareCodeUnits } from '../src/core/text.js';
 import type { RunReport } from '../src/core/types.js';
-import { DirectoryRepositoryView } from '../src/repo/directory-view.js';
+import { DirectoryRepositoryView, MAX_FILE_BYTES } from '../src/repo/directory-view.js';
 import { renderPlain } from '../src/report/plain.js';
 import { scanLaneZero } from '../src/report/scan.js';
 import { CATALOG, NOW, RECALL, TRIGGER, removeFolder, temporaryFolder } from './helpers.js';
@@ -173,6 +173,22 @@ describe('the git history reader', () => {
     assert.deepEqual(view.history('notes.txt'), ['two\n', 'one\n']);
     assert.deepEqual(view.history('same.txt'), []);
     assert.deepEqual(view.history('nowhere.txt'), []);
+  });
+
+  it('counts binary and oversized historical versions in its history note', () => {
+    const huge = 'a'.repeat(MAX_FILE_BYTES + 1);
+    const root = makeRepo([
+      { files: { 'notes.txt': 'old\n' } },
+      { files: { 'notes.txt': 'binary\0here\n' } },
+      { files: { 'notes.txt': huge } },
+      { files: { 'notes.txt': 'new\n' } },
+    ]);
+    const view = new DirectoryRepositoryView(root);
+    assert.equal(view.historyAvailable, true);
+    assert.deepEqual(view.history('notes.txt'), ['old\n']);
+    assert.match(view.historyNote ?? '', /skipped 1 binary and 1 oversized version/);
+    const report = scan(root);
+    assert.equal(filesOf(report)['historyNote'], view.historyNote);
   });
 
   it('finds with SP-16 a seeded secret that an earlier commit held and a later commit removed', () => {
