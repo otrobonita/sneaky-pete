@@ -599,3 +599,28 @@ describe('the gate: whole-day and overnight windows', () => {
     if (!denied.allowed) assert.equal(denied.code, 'outside-window');
   });
 });
+
+describe('the gate: identities with an ambiguous key', () => {
+  it('rejects the same public key listed as both person and bot instead of using file order', () => {
+    const ambiguous = {
+      ...identities,
+      identities: [
+        ...identities.identities,
+        { id: 'bot-with-person-key', kind: 'bot' as const, displayName: 'Second owner', publicKey: personPublic },
+      ],
+    };
+    const problems = validateIdentities(ambiguous);
+    assert.ok(problems.some((problem) => problem.includes('public key')));
+    const result = verifyGate(gateInput({ identities: ambiguous }));
+    assert.equal(result.allowed, false);
+    if (!result.allowed) assert.equal(result.code, 'invalid-identities');
+  });
+
+  it('rejects a duplicate identity id', () => {
+    const duplicate = {
+      ...identities,
+      identities: [...identities.identities, { ...identities.identities[1], publicKey: publicKeyOf(strangerKey) }],
+    };
+    assert.ok(validateIdentities(duplicate).some((problem) => problem.includes('appears more than once')));
+  });
+});
