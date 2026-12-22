@@ -26,6 +26,8 @@ export interface ComplianceContext {
 export interface ComplianceResult {
   rules: string[];
   violations: Violation[];
+  /** Things the check could not inspect for a stated reason. */
+  notes: string[];
 }
 
 export const SPEC = 'specs/sneaky-pete-spec.md';
@@ -701,5 +703,12 @@ export function checkCompliance(view: RepositoryView, context: ComplianceContext
       compareCodeUnits(a.file, b.file) ||
       compareCodeUnits(a.message, b.message),
   );
-  return { rules: [...RULES], violations };
+  const notes: string[] = [];
+  const skipped = view.skipped;
+  if (skipped !== undefined && skipped.tooLarge > 0) {
+    notes.push(
+      `${String(skipped.tooLarge)} ${skipped.tooLarge === 1 ? 'file was' : 'files were'} over 2 MiB and skipped by the reader; compliance did not inspect ${skipped.tooLarge === 1 ? 'it' : 'them'}.`,
+    );
+  }
+  return { rules: [...RULES], violations, notes };
 }

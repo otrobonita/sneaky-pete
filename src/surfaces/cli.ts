@@ -398,11 +398,13 @@ function compliance(io: CliIo, flags: Flags, rest: readonly string[]): number {
   });
   const passed = result.violations.length === 0;
   if (flags.json === true) {
-    io.stdout(canonicalize({ passed, rules: result.rules, violations: result.violations }));
+    io.stdout(canonicalize({ passed, rules: result.rules, violations: result.violations, notes: result.notes }));
     return passed ? EXIT.ok : EXIT.findings;
   }
   if (passed) {
-    io.stdout(`Compliance check passed: ${String(result.rules.length)} rules, no violation.\n`);
+    let output = `Compliance check passed: ${String(result.rules.length)} rules, no violation.\n`;
+    if (result.notes.length > 0) output += `${result.notes.map((note) => `  Note: ${note}`).join('\n')}\n`;
+    io.stdout(output);
     return EXIT.ok;
   }
   const lines = [
@@ -412,6 +414,7 @@ function compliance(io: CliIo, flags: Flags, rest: readonly string[]): number {
   for (const violation of result.violations) {
     lines.push(`  ${violation.rule}  ${violation.file}`, `    ${violation.message}`);
   }
+  if (result.notes.length > 0) lines.push('', ...result.notes.map((note) => `  Note: ${note}`));
   io.stdout(`${lines.join('\n')}\n`);
   return EXIT.findings;
 }
