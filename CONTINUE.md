@@ -281,7 +281,7 @@ extjsSupabase today; the four new adapters will be registered there. 	ests/graph
 
 - `src/bench/fastapi-apps.ts` generates 20 seeded FastAPI apps (`requirements.txt`, `main.py`, a manifest of routes, guards and sinks).
 - `src/graph/fastapi.ts` detects FastAPI from `requirements.txt` or the import, reads `@app.<method>("/path")` decorators as entries, `Depends(...)` on the next signature line as handler guards, and `db.table(...).<operation>(...)` lines as sinks with their flows-to edges. It is registered after Express.
-- `tests/fastapi-adapter.test.ts` recovers every route, guard and sink of all 20 manifests. Data policies, tables, the family A/B twins and the other two stacks are still missing; SP-ACC-017 and step 4.6 remain not built.
+- The FastAPI apps share the SQL migration fixture; the adapter calls the shared table and policy helpers and adds reads/writes edges to the table asset. `tests/fastapi-adapter.test.ts` also checks tables and data policies. The family A/B twins and the other two stacks are still missing; SP-ACC-017 and step 4.6 remain not built.
 
 ## Next Up
 

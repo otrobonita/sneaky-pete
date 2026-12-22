@@ -3,6 +3,7 @@
 import { Prng } from '../core/prng.js';
 import { compareCodeUnits } from '../core/text.js';
 import { entryId, guardId, sinkId } from '../graph/ids.js';
+import { DATA_POLICIES, MIGRATION, TABLES, type ExpressDataPolicy, type ExpressTable } from './express-apps.js';
 
 export const FASTAPI_APP_VERSION = 'sneaky-pete.fastapi-app.v1';
 export const FASTAPI_SEEDS = { from: 1, to: 20 } as const;
@@ -42,6 +43,8 @@ export interface FastApiAppManifest {
   routes: FastApiRoute[];
   guards: FastApiGuard[];
   sinks: FastApiSink[];
+  dataPolicies: ExpressDataPolicy[];
+  tables: ExpressTable[];
 }
 
 export interface FastApiApp {
@@ -124,7 +127,8 @@ export function generateFastApiApp(seed: number): FastApiApp {
   const files = new Map<string, string>([
     ['requirements.txt', 'fastapi==0.115.0\n'],
     [FASTAPI_APP_FILE, `${lines.join('\n')}\n`],
+    ['db/migrations/0001_init.sql', `${MIGRATION}\n`],
     ['README.md', `# FastAPI app ${String(seed)}\n`],
   ]);
-  return { files, manifest: { version: FASTAPI_APP_VERSION, seed, routes, guards, sinks } };
+  return { files, manifest: { version: FASTAPI_APP_VERSION, seed, routes, guards, sinks, dataPolicies: DATA_POLICIES, tables: TABLES } };
 }
