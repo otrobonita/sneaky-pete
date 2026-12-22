@@ -293,10 +293,16 @@ extjsSupabase today; the four new adapters will be registered there. 	ests/graph
 - The Django family A/B twins are in (`tests/django-twins.test.ts`): SP-01 to SP-10 on all 20 seeds, the planted flaw is found and the fixed twin has no finding. The generator gained `requireAuth`, `requireOwnership`, `tenantPolicy`, `edgeGuard`, `noHandlerGuards` and `requireAuthAll`; the adapter reads the `MIDDLEWARE` setting as an edge guard and `@requireRole` as a role guard, and reuses `markClientRoleChecks`.
 - Django passes the recall half on its own apps. Still needed for SP-ACC-017: Rails with its own seeded apps and twins. SP-ACC-017 and step 4.6 remain not built.
 
+**Milestone 4, step 4.6, Rails adapter and twins (2026-12-22):**
+
+- `src/bench/rails-apps.ts` generates 20 seeded Rails apps (`Gemfile`, `config/routes.rb`, `app/controllers/api_controller.rb`, the shared SQL migration). Routes map verb and controller#action to entries, `before_action :guard, only: [:action]` to handler guards and `db.table(...)` to sinks.
+- `src/graph/rails.ts` detects Rails from the Gemfile or ActionController::Base, reads routes and controller actions, handler before_action guards, `middleware.use RequireUserMiddleware` as an edge guard, `requireRole` and the shared table/policy helpers and `markClientRoleChecks`; it is registered last in STACK_ADAPTERS.
+- `tests/rails-adapter.test.ts` and `tests/rails-twins.test.ts` cover the manifest recovery and SP-01 to SP-10 twins on 20 seeds. All four adapters (Express, FastAPI, Django and Rails) now recover their own seeded manifests and pass the family A/B twins: step 4.6 and SP-ACC-017 are `checked`.
+
 ## Next Up
 
 1. **Scan applications, and let someone else read the findings.** The first scan read libraries, and the hand that wrote the patterns read its findings. The catalog is about applications that coding agents write. A few of the owner's own repositories are the next step: read every finding, and write down each flaw that is known to be there and was not found. Lane 0 reads and nothing else.
-2. **Milestone 4 is under way**: steps 4.1 to 4.5 are `checked`. Next is 4.6 (the four new adapters and SP-ACC-017). Milestone 3 is not complete: `SP-ACC-008`, `SP-ACC-009`, `SP-ACC-011` and `SP-ACC-014` are `not run` after the review.
+2. **Milestone 4 is under way**: steps 4.1 to 4.6 are `checked`. Next is 4.7 (close Milestone 4: count every bar, correct remaining review findings and update the documents). Milestone 3 is not complete: `SP-ACC-008`, `SP-ACC-009`, `SP-ACC-011` and `SP-ACC-014` are `not run` after the review.
 
 ## Waiting on the Owner
 
