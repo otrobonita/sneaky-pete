@@ -24,6 +24,22 @@ type IgnoreToken =
   | { kind: 'globstar-all' } // a trailing `/**`: everything inside
   | { kind: 'class'; matcher: RegExp };
 
+/** Git matches non-ASCII class members byte-wise, so keep only their ASCII companions. */
+function asciiClassBody(body: string): string {
+  let cleaned = '';
+  for (let i = 0; i < body.length; i++) {
+    const character = body.charAt(i);
+    if (character.charCodeAt(0) > 0x7f) continue;
+    if (character === '-') {
+      const before = body.charAt(i - 1);
+      const after = body.charAt(i + 1);
+      if (before === '' || after === '' || before.charCodeAt(0) > 0x7f || after.charCodeAt(0) > 0x7f) continue;
+    }
+    cleaned += character;
+  }
+  return cleaned;
+}
+
 function tokenize(pattern: string): IgnoreToken[] {
   const tokens: IgnoreToken[] = [];
   for (let i = 0; i < pattern.length; i++) {
@@ -53,7 +69,16 @@ function tokenize(pattern: string): IgnoreToken[] {
     } else if (character === '[') {
       const translated = translateClass(pattern, i);
       if (translated === null) {
-        tokens.push({ kind: 'literal', char: '[' });
+        // Git's wildmatch treats an unclosed bracket as a class that matches nothing.
+        tokens.push({ kind: 'class', matcher: /(?!)/ });
+      } else if (/[^\x00-\x7f]/.test(pattern.slice(i, translated.close + 1))) {
+        let first = i + 1;
+        const negated = pattern.charAt(first) === '!' || pattern.charAt(first) === '^';
+        if (negated) first++;
+        const cleaned = asciiClassBody(pattern.slice(first, translated.close));
+        const ascii = cleaned === '' ? null : translateClass(`[${negated ? '!' : ''}${cleaned}]`, 0);
+        tokens.push({ kind: 'class', matcher: ascii === null ? /(?!)/ : new RegExp(`^(?:${ascii.text})$`) });
+        i = translated.close;
       } else {
         tokens.push({ kind: 'class', matcher: new RegExp(`^(?:${translated.text})$`) });
         i = translated.close;
@@ -109,7 +134,7 @@ export function parseIgnoreFile(content: string, base: string): IgnoreRule[] {
   const rules: IgnoreRule[] = [];
   for (const raw of content.split('\n')) {
     let line = raw.endsWith('\r') ? raw.slice(0, -1) : raw;
-    line = line.replace(/(?<!\\)\s+$/, '');
+    line = line.replace(/(?<!\\) +$/, '');
     if (line === '' || line.startsWith('#')) continue;
     let negated = false;
     if (line.startsWith('!')) {
