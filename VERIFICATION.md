@@ -2,7 +2,7 @@
 
 This register tracks every objective verification bar in Sneaky Pete, its acceptance identifier from [specs/sneaky-pete-spec.md](./specs/sneaky-pete-spec.md), the command that verifies it, and its honest current status: `checked`, `not built` or `not run`.
 
-**As of 2026-12-22, the foundation (`v0.1`) is built and its steps F.1 (index) and F.2 (history) are `checked`; steps 1.1 (graph-app generator), 1.2 (graph and `nextjs-supabase` adapter), 1.3 (defense depth), 1.4 (the family A rules), 1.5 (the family B rules) and 1.6 (sibling surprise) are `checked`; Milestone 2 step 2.1 (twin pairs for the remaining 37 entries), step 2.2 (the family C rules), step 2.3 (the family D rules), step 2.4 (the family E rules), step 2.5 (the family F rules), step 2.6 (the family G rules), step 2.7 (the family H rules), step 2.8 (the family I rules) and step 2.9 (the family J rules), step 2.10 (the mapping confirmation), step 2.11 (evidence fusion), step 2.12 (the reference tools), Milestone 3 step 3.1 (the scope gate) and step 3.2 (signed reports) are `checked`. `SP-ACC-001` through `SP-ACC-010`, `SP-ACC-012` and `SP-ACC-013` are `checked`, and the other 11 bars are `not built`.** A command marked planned does not exist yet, or does not cover its bar yet. A bar moves to `checked` only when its command exists, has been run, and passed.
+**As of 2026-12-22, the foundation (`v0.1`) is built and its steps F.1 (index) and F.2 (history) are `checked`; steps 1.1 (graph-app generator), 1.2 (graph and `nextjs-supabase` adapter), 1.3 (defense depth), 1.4 (the family A rules), 1.5 (the family B rules) and 1.6 (sibling surprise) are `checked`; Milestone 2 step 2.1 (twin pairs for the remaining 37 entries), step 2.2 (the family C rules), step 2.3 (the family D rules), step 2.4 (the family E rules), step 2.5 (the family F rules), step 2.6 (the family G rules), step 2.7 (the family H rules), step 2.8 (the family I rules) and step 2.9 (the family J rules), step 2.10 (the mapping confirmation), step 2.11 (evidence fusion), step 2.12 (the reference tools), Milestone 3 step 3.1 (the scope gate), step 3.2 (signed reports) and step 3.3 (the request budget and stopping rule) are `checked`. `SP-ACC-001` through `SP-ACC-010`, `SP-ACC-012`, `SP-ACC-013` and `SP-ACC-014` are `checked`, and the other 10 bars are `not built`.** A command marked planned does not exist yet, or does not cover its bar yet. A bar moves to `checked` only when its command exists, has been run, and passed.
 
 ---
 
@@ -23,7 +23,7 @@ This register tracks every objective verification bar in Sneaky Pete, its accept
 | `SP-ACC-011` | For every entry with a lane 1 proof: zero proofs on fixed twins and recall of at least 0.90 on vulnerable twins; the security mutation score is reproduced exactly on 50 seeded test suites | Milestone 3 | `sneaky-pete bench run` (planned) | `not built` |
 | `SP-ACC-012` | The gate refuses every one of 1,000 seeded bad tokens with the expected refusal code and accepts every one of 100 valid tokens; `jurisdictions/se.json` validates against the pack schema | Milestone 3 | `npm run verify` | `checked` |
 | `SP-ACC-013` | For 100 seeded reports, changing any single byte of any evidence event makes verification fail at that event | Milestone 3 | `npm run verify` | `checked` |
-| `SP-ACC-014` | With the stopping rule on: at most 200 probes per check per route, total requests inside the token's budget, and recall within 0.02 of recall with the rule off; with a stop file present no run starts, and a running run sends nothing after its next gate check | Milestone 3 | Planned request budget suite | `not built` |
+| `SP-ACC-014` | With the stopping rule on: at most 200 probes per check per route, total requests inside the token's budget, and recall within 0.02 of recall with the rule off; with a stop file present no run starts, and a running run sends nothing after its next gate check | Milestone 3 | `npm run verify` | `checked` |
 | `SP-ACC-015` | The minimum fix set matches exhaustive search in size on 200 seeded attack-path graphs, and the greedy choice closes at least `(1 − 1/e)` of the best weight for every budget | Milestone 4 | Planned fix set suite | `not built` |
 | `SP-ACC-016` | The estimated-miss interval contains the true seeded count in at least 90% of 200 runs; SARIF validates against the 2.1.0 schema; every report has full coverage rows; exploitation probability reproduces reference values for 50 vulnerabilities; stale content fails closed unless an unexpired, reasoned override is given, and every report states its content age | Milestone 4 | Planned reporting suite | `not built` |
 | `SP-ACC-017` | Each new adapter (Express, FastAPI, Django, one older stack) passes `SP-ACC-003` and `SP-ACC-006` on its own seeded apps | Milestone 4 | `sneaky-pete bench run` (planned) | `not built` |
@@ -43,7 +43,7 @@ This register tracks every objective verification bar in Sneaky Pete, its accept
 | Step | Result |
 | :--- | :--- |
 | Type check and build, with strict TypeScript | No error |
-| Tests | 417 of 417 passed, in twenty test files |
+| Tests | 425 of 425 passed, in twenty-one test files |
 | Compliance check | 15 rules, no violation |
 | README example | 25,732 bytes, same digest |
 
@@ -270,6 +270,12 @@ Trivy flagged 60 of 1,000 vulnerable twins and 60 of 1,000 fixed twins, all of t
 `src/report/signing.ts` signs the canonical JSON of the report with `signature` set to null; `src/gate/ed25519.ts` signs and verifies it with Ed25519. `verifyReport(report, { publicKey })` now checks the signature as well as the chain and the parts of the report. `sneaky-pete report verify <file> [--key <base64url>] [--json]` runs it: a valid report prints `Valid.` and exits 0; the first problem goes to standard error and exits 1. `scan --signing-key <file>` signs the report it writes; the file holds a 32-byte Ed25519 seed in hex or base64url.
 
 `tests/report-verify.test.ts` signs a report and checks it with the right and a wrong key, and checks the CLI. On 100 seeded reports it changes one byte in each of the 8,350 evidence events and requires the first problem to name that event; on one report it does the same for every byte of every event that a single-byte change can make while leaving valid JSON (more than 10,000 changes).
+
+### The request budget, stopping rule and kill-switch recheck (3.3)
+
+`src/gate/budget.ts` has `combinedBudget`, the smaller of the token's and the scope file's numbers for each field, and `RequestMeter`, a deterministic token bucket with a hard total. `src/gate/outbound.ts` is the single outbound request function: before every request it reads the stop callback, enforces at most 200 probes per check per route, and spends one unit of the combined budget. `src/gate/stopping.ts` implements P(new) = f1/n and `shouldStopProbing`: stop when it is below 0.05 after at least 10 probes, or at 200. `src/gate/killswitch.ts` now reads both stop-file places (`.sneaky-pete/STOP` and the scope file's `stopFile`) and gives a fresh reading for every request.
+
+`tests/request-budget.test.ts` covers the bucket (burst, refill, hard total), the probe cap, the stop-file recheck and the threshold. Its seeded probe suite has 200 routes: with the rule on it sends 3,100 requests with at most 21 probes on a route; with the rule off it sends 40,000 requests with at most 200. Recall is 100 of 100 both ways, so the difference is 0, and both runs stay inside the 40,000 budget.
 
 ---
 
