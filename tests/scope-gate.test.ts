@@ -508,3 +508,21 @@ describe('SP-ACC-012: the scope gate', () => {
     if (!hostOnly.allowed) assert.equal(hostOnly.code, 'lane-one-needs-repository');
   });
 });
+
+describe('the gate: controlProof and unreviewed pack edges', () => {
+  it('refuses an empty controlProof object instead of counting it as present', () => {
+    const token = signToken({ controlProof: {} as unknown as ScopeToken['controlProof'] });
+    const problems = validateScopeToken(token);
+    assert.ok(problems.some((problem) => problem.includes('controlProof')), problems.join(' | '));
+    const result = verifyGate(gateInput({ token }));
+    assert.equal(result.allowed, false);
+  });
+
+  it('treats unreviewed with different case or surrounding whitespace as unreviewed for lane 2', () => {
+    const token = signToken({ lanes: [0, 1, 2] });
+    const pack: JurisdictionPack = { ...sePack, reviewedBy: '  Unreviewed  ', lanesAllowed: [0, 1, 2] };
+    const result = verifyGate(gateInput({ token, jurisdiction: pack, request: { ...request, lanes: [2] } }));
+    assert.equal(result.allowed, false);
+    if (!result.allowed) assert.equal(result.code, 'pack-not-reviewed');
+  });
+});
