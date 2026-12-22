@@ -4,18 +4,20 @@
 import { compareCodeUnits, splitLines } from '../core/text.js';
 import type { GuardKind, RepositoryView } from '../core/types.js';
 import { assetId, entryId, guardId, sinkId } from './ids.js';
-import { addPolicies, addTableAssets } from './nextjs-supabase.js';
+import { addPolicies, addTableAssets, markClientRoleChecks } from './nextjs-supabase.js';
 import type { Graph, GraphEdge, GraphNode, SinkKind, StackAdapter } from './types.js';
 
 export const FASTAPI = 'fastapi';
 
 const DECORATOR = /^\s*@app\.(get|post|put|patch|delete)\(\s*["']([^"']+)["']\s*\)/;
-const DEPENDS = /Depends\((requireUser|requireOwner|requireTenant)\)/;
+const DEPENDS = /Depends\((requireUser|requireOwner|requireTenant|requireRole)\)/;
+const GLOBAL_EDGE = /FastAPI\([^)]*dependencies\s*=\s*\[Depends\((requireUser|requireOwner|requireTenant|requireRole)\)/;
 const DB_CALL = /db\.table\("([^"]+)"\)\.(select|insert|update|delete)\(/;
 const GUARD_KINDS: Record<string, GuardKind> = {
   requireUser: 'authn',
   requireOwner: 'ownership',
   requireTenant: 'tenant',
+  requireRole: 'role',
 };
 
 function detectFastApi(repo: RepositoryView): boolean {
@@ -42,6 +44,21 @@ export function extractFastApi(repo: RepositoryView): Graph {
       continue;
     }
     const lines = splitLines(content);
+    const edge = GLOBAL_EDGE.exec(content);
+    let edgeGuardId: string | null = null;
+    if (edge !== null) {
+      const symbol = edge[1] as string;
+      edgeGuardId = guardId(file, `use:${symbol}`);
+      if (!guards.has(edgeGuardId)) {
+        guards.set(edgeGuardId, {
+          id: edgeGuardId,
+          kind: 'guard',
+          guardKind: GUARD_KINDS[symbol] as GuardKind,
+          guardPlacement: 'edge',
+          location: { file, startLine: 1, endLine: 1 },
+        });
+      }
+    }
     let entry: string | null = null;
     let routeGuard: string | null = null;
     for (let index = 0; index < lines.length; index += 1) {
@@ -90,7 +107,10 @@ export function extractFastApi(repo: RepositoryView): Graph {
         location: { file, startLine: index + 1, endLine: index + 1 },
       });
       let previous = entry;
-      const chain = routeGuard === null ? [] : [routeGuard];
+      const chain = [
+        ...(edgeGuardId === null ? [] : [edgeGuardId]),
+        ...(routeGuard === null ? [] : [routeGuard]),
+      ];
       for (const target of chain) {
         edges.set(`${previous}\u0000flows-to\u0000${target}`, { from: previous, to: target, kind: 'flows-to' });
         previous = target;
@@ -103,6 +123,7 @@ export function extractFastApi(repo: RepositoryView): Graph {
   const files = new Set(repo.list('**'));
   addTableAssets(repo, files, nodeMap);
   addPolicies(repo, files, nodeMap, edges);
+  markClientRoleChecks(repo, files, nodeMap);
   for (const [sinkNodeId, table] of sinkTables) {
     const target = assetId('table', `public.${table}`);
     if (!nodeMap.has(target)) continue;
