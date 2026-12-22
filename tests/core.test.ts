@@ -78,6 +78,10 @@ describe('canonical JSON', () => {
   it('lays out the same value over lines for files people read', () => {
     assert.equal(toPrettyJson({ b: [1], a: 'x' }), '{\n  "a": "x",\n  "b": [\n    1\n  ]\n}\n');
     assert.equal(canonicalize(JSON.parse(toPrettyJson({ b: [1], a: 'x' }))), '{"a":"x","b":[1]}');
+    assert.equal(
+      toPrettyJson({ '2': 'two', '10': 'ten', a: 'a' }),
+      '{\n  "10": "ten",\n  "2": "two",\n  "a": "a"\n}\n',
+    );
   });
 
   it('rounds to six decimals', () => {
