@@ -303,7 +303,7 @@ extjsSupabase today; the four new adapters will be registered there. 	ests/graph
 
 - Milestone 4 is closed: steps 4.1 to 4.7 are `checked`, and `SP-ACC-015`, `SP-ACC-016` and `SP-ACC-017` are `checked`. Of the 23 bars, 13 are `checked`, 4 `not run` and 6 `not built`.
 - The review findings outside the four withdrawn bars (B1 to B5, C, D2 to D12 and E) remain open and are recorded as such; the close does not claim they were fixed.
-- `npm run verify` passes with 522 tests in 37 test files. No tag or release was made.
+- `npm run verify` passes with 523 tests in 37 test files. No tag or release was made.
 
 **Milestone 2/3 evidence, SP-ACC-014 (2026-12-22):**
 
@@ -393,7 +393,12 @@ extjsSupabase today; the four new adapters will be registered there. 	ests/graph
 
 **Review finding D2, guard names in comments (2026-12-22):**
 
-- `src/graph/nextjs-supabase.ts` blanks comments (keeping every source index) before scanning handler guards and sinks. A commented-out `// await requireUser(request);` no longer silences SP-01. `tests/review-fixes.test.ts` covers that route. The other half of D2, a guard call after the write, is still open.
+- `src/graph/nextjs-supabase.ts` blanks comments (keeping every source index) before scanning handler guards and sinks. A commented-out `// await requireUser(request);` no longer silences SP-01. `tests/review-fixes.test.ts` covers that route. The late-guard half was fixed in the next step: handler guards now count only when they occur before the first sink.
+
+**Review finding D2, guard call after the write (2026-12-22):**
+
+- The nextjs adapter now filters handler guard calls to positions before the first sink (`call.at < firstSinkAt`). A `requireUser` call placed after the write no longer counts as authentication. The regression uses a POST that writes before it calls requireUser and still reports SP-01.
+- D2 is now complete. Test count 523 in 37 files; `npm run verify` passes.
 
 ## Next Up
 

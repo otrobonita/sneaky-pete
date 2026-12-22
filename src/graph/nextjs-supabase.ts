@@ -499,7 +499,9 @@ export function extractNextjsSupabase(repo: RepositoryView): Graph {
       nodes.set(handler, { id: handler, kind: 'handler', location });
 
       const code = withoutComments(file, source);
-      const guards = guardCallsIn(files, file, code, block, bindings);
+      const sinks = sinkCallsIn(code, block);
+      const firstSinkAt = sinks.length === 0 ? Number.POSITIVE_INFINITY : Math.min(...sinks.map((sink) => sink.at));
+      const guards = guardCallsIn(files, file, code, block, bindings).filter((call) => call.at < firstSinkAt);
       for (const call of guards) {
         if (!nodes.has(call.id)) {
           const placement: GuardPlacement = 'handler';
@@ -533,7 +535,7 @@ export function extractNextjsSupabase(repo: RepositoryView): Graph {
       const entryNode = nodes.get(entry);
       if (entryNode !== undefined) entryNode.guardKinds = [...entryKinds].sort(compareCodeUnits);
 
-      for (const sink of sinkCallsIn(code, block)) {
+      for (const sink of sinks) {
         const line = lineAt(source, sink.at);
         const id = sinkId(file, line);
         if (!nodes.has(id)) {
