@@ -291,4 +291,53 @@ describe('review D5: route.js files and route groups', () => {
     assert.ok(graph.nodes.some((node) => node.id === 'entry:GET /orders'));
     assert.ok(graph.nodes.some((node) => node.id === 'handler:app/(shop)/orders/route.js#GET'));
   });
+
+  it('finds the handler body after a return type that contains braces', () => {
+    const route = [
+      'export async function GET(): Promise<{ ok: boolean }> {',
+      "  const rows = await db.from('orders').select('*');",
+      '  return Response.json({ ok: true });',
+      '}',
+    ].join('\n');
+    const files = new Map([
+      ['package.json', '{"dependencies":{"next":"15.0.0"}}\n'],
+      ['app/api/orders/route.ts', route],
+    ]);
+    const graph = extractNextjsSupabase(new MemoryRepositoryView(files));
+    assert.ok(graph.nodes.some((node) => node.id === 'entry:GET /api/orders'));
+    assert.ok(graph.nodes.some((node) => node.kind === 'sink' && node.operation === 'select'));
+  });
+
+  it('finds an arrow-function exported handler', () => {
+    const route = [
+      'export const GET = async (): Promise<{ ok: boolean }> => {',
+      "  const rows = await db.from('orders').select('*');",
+      '  return Response.json({ ok: true, rows });',
+      '};',
+    ].join('\n');
+    const files = new Map([
+      ['package.json', '{"dependencies":{"next":"15.0.0"}}\n'],
+      ['app/api/orders/route.ts', route],
+    ]);
+    const graph = extractNextjsSupabase(new MemoryRepositoryView(files));
+    assert.ok(graph.nodes.some((node) => node.id === 'entry:GET /api/orders'));
+    assert.ok(graph.nodes.some((node) => node.kind === 'sink' && node.operation === 'select'));
+  });
+
+  it('does not take a quote inside a regex literal for the start of a string', () => {
+    const route = [
+      'export async function GET() {',
+      '  if (/["\']/.test(\'x\')) return Response.json({ ok: false });',
+      "  const rows = await db.from('orders').select('*');",
+      '  return Response.json(rows);',
+      '}',
+    ].join('\n');
+    const files = new Map([
+      ['package.json', '{"dependencies":{"next":"15.0.0"}}\n'],
+      ['app/api/orders/route.ts', route],
+    ]);
+    const graph = extractNextjsSupabase(new MemoryRepositoryView(files));
+    assert.ok(graph.nodes.some((node) => node.id === 'entry:GET /api/orders'));
+    assert.ok(graph.nodes.some((node) => node.kind === 'sink' && node.operation === 'select'));
+  });
 });
