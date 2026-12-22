@@ -303,7 +303,7 @@ extjsSupabase today; the four new adapters will be registered there. 	ests/graph
 
 - Milestone 4 is closed: steps 4.1 to 4.7 are `checked`, and `SP-ACC-015`, `SP-ACC-016` and `SP-ACC-017` are `checked`. Of the 23 bars, 13 are `checked`, 4 `not run` and 6 `not built`.
 - The review findings outside the four withdrawn bars (B1 to B5, C, D2 to D12 and E) remain open and are recorded as such; the close does not claim they were fixed.
-- `npm run verify` passes with 528 tests in 37 test files. No tag or release was made.
+- `npm run verify` passes with 530 tests in 37 test files. No tag or release was made.
 
 **Milestone 2/3 evidence, SP-ACC-014 (2026-12-22):**
 
@@ -419,6 +419,10 @@ extjsSupabase today; the four new adapters will be registered there. 	ests/graph
 **Review finding C2, ignored files are not counted (2026-12-22):**
 
 - `DirectoryRepositoryView` now counts ordinary files hidden by ignore rules or always-skipped folders (excluding .git itself) and exposes the count as `skipped.ignored`. `scanLaneZero` puts it in the run-finished `files.ignored` payload when it is non-zero, and the plain report prints "Left out by ignore rules or a skipped folder: N files." Existing report fixtures were updated with their ignored counts.
+
+**Review findings E, whole-day and overnight windows (2026-12-22):**
+
+- `minutesOf` accepts `24:00` (only with minutes 00). `inWindow` treats equal from/to as a whole day, supports 00:00 to 24:00, and for overnight windows checks the previous day when the time falls after midnight. `tests/scope-gate.test.ts` adds whole-day (both spellings) and overnight cases plus the wrong-start-day denial.
 
 ## Next Up
 
