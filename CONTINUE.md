@@ -468,6 +468,10 @@ extjsSupabase today; the four new adapters will be registered there. 	ests/graph
 
 - `findSecrets` now also reads typed quoted assignments (`apiKey: string = "..."`) and quoted fallbacks after `process.env.X ||` / `??`. `SECRET_PAIRS` gains `role key`, so SUPABASE_SERVICE_ROLE_KEY is secret-like. The SP-16 test covers all four. Manifest digest refreshed. Still open from D8: signed web tokens and connection strings with passwords.
 
+**Review finding D8, signed web tokens and connection strings (2026-12-22):**
+
+- Two provider formats are added: signed-web-token (three eyJ base64url segments) and connection-string-password (postgres/postgresql, mysql, mariadb, mongodb+srv, redis, amqp and variants with user:password@host). The existing provider-format loop now exercises both through fixtureKey. Template interpolation (${...}) is not a match. Manifest digest refreshed. D8 is complete.
+
 ## Next Up
 
 1. **Scan applications, and let someone else read the findings.** The first scan read libraries, and the hand that wrote the patterns read its findings. The catalog is about applications that coding agents write. A few of the owner's own repositories are the next step: read every finding, and write down each flaw that is known to be there and was not found. Lane 0 reads and nothing else.

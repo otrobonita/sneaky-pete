@@ -35,6 +35,15 @@ export const PROVIDER_FORMATS: readonly ProviderFormat[] = [
   { id: 'mail-api-key', label: 'a mail service API key', pattern: new RegExp(`${BEFORE}SG\\.[A-Za-z0-9_-]{22}\\.[A-Za-z0-9_-]{43}${AFTER}`, 'g') },
   { id: 'registry-token', label: 'a package registry token', pattern: new RegExp(`${BEFORE}npm_[A-Za-z0-9]{36}${AFTER}`, 'g') },
   { id: 'model-provider-key', label: 'a model provider API key', pattern: new RegExp(`${BEFORE}sk-(?:ant|proj)-[A-Za-z0-9_-]{20,}`, 'g') },
+  { id: 'signed-web-token', label: 'a signed web token', pattern: new RegExp(`${BEFORE}eyJ[A-Za-z0-9_-]{8,}\\.[A-Za-z0-9_-]{8,}\\.[A-Za-z0-9_-]{8,}${AFTER}`, 'g') },
+  {
+    id: 'connection-string-password',
+    label: 'a connection string with a password',
+    pattern: new RegExp(
+      `${BEFORE}(?:postgres(?:ql)?|mysql|mariadb|mongodb(?:\\+srv)?|redis|rediss|amqp|amqps)://[^\\s:@/'\"{}]+:[^\\s@/'\"{}]+@[^\\s'\"]+${AFTER}`,
+      'g',
+    ),
+  },
 ];
 
 // A private key block counts only with key material after its first line. The value that is
@@ -43,7 +52,7 @@ const PRIVATE_KEY_BLOCK =
   /-----BEGIN (?:[A-Z0-9]+ )*PRIVATE KEY-----(?:\\r|\\n|[\s"'`+,])*([A-Za-z0-9+/=]{40,})/g;
 
 const PLACEHOLDER =
-  /example|sample|dummy|placeholder|changeme|change[-_]me|replace|your|todo|fixme|xxxx|redacted|insert|fake|mock|not[-_]?real|test|demo|default|foobar|lorem|0000000|1234567|abcdef/i;
+  /example|sample|dummy|placeholder|changeme|change[-_]me|replace|your|todo|fixme|xxxx|redacted|insert|fake|mock|not[-_]?real|test|demo|default|foobar|lorem|0000000|1234567|abcdef|\$\{/i;
 
 /**
  * The example tokens that the OAuth 2.0 specification prints (RFC 6749). They are copied into
