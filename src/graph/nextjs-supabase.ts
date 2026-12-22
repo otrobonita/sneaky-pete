@@ -416,7 +416,7 @@ function entryPathOf(id: string): string | null {
 }
 
 /** Marks the entries that client code with a role condition calls (rule SP-04). */
-function markClientRoleChecks(repo: RepositoryView, files: ReadonlySet<string>, nodes: Map<string, GraphNode>): void {
+export function markClientRoleChecks(repo: RepositoryView, files: ReadonlySet<string>, nodes: Map<string, GraphNode>): void {
   const entries = [...nodes.values()].filter((node) => node.kind === 'entry');
   if (entries.length === 0) return;
   for (const file of [...files].sort(compareCodeUnits)) {

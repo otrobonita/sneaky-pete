@@ -86,6 +86,12 @@ export interface ExpressAppOptions {
   requireOwnership?: boolean;
   /** Keep the tenant-enforcing policy (true by default; false is the vulnerable SP-10 twin). */
   tenantPolicy?: boolean;
+  /** Add an `app.use('/api', requireUser)` edge guard (the SP-05 twin). */
+  edgeGuard?: boolean;
+  /** Do not put any handler guard on a route (the vulnerable SP-05 edge-only twin). */
+  noHandlerGuards?: boolean;
+  /** Put an authentication guard on every route, whatever the method (the fixed SP-05 twin). */
+  requireAuthAll?: boolean;
 }
 
 const GUARD_FILE = EXPRESS_APP_FILE;
@@ -140,6 +146,7 @@ export function generateExpressApp(seed: number, options: ExpressAppOptions = {}
   const prng = new Prng(`sneaky-pete.express-app.v1:${String(seed)}`);
   const req = 'require';
   const lines = ["'use strict';", `const express = ${req}('express');`, 'const app = express();', ''];
+  if (options.edgeGuard === true) lines.push("app.use('/api', requireUser);", '');
   const routeCount = 2 + prng.int(3);
   const tenantPolicy = options.tenantPolicy !== false;
   const migration = tenantPolicy ? MIGRATION : MIGRATION.replace(/\ncreate policy items_tenant_all[\s\S]*?;\n/, '\n');
@@ -167,7 +174,9 @@ export function generateExpressApp(seed: number, options: ExpressAppOptions = {}
     used.add(id);
     const line = lines.length + 1;
     let guard = prng.int(2) === 0 ? prng.pick(GUARDS) : null;
+    if (options.noHandlerGuards === true) guard = null;
     if (options.requireAuth === true && method !== 'get' && guard?.symbol !== 'requireUser') guard = GUARDS[0];
+    if (options.requireAuthAll === true && guard?.symbol !== 'requireUser') guard = GUARDS[0];
     if (options.requireOwnership === true && path.includes(':id') && guard?.symbol !== 'requireOwner') guard = GUARDS[1];
     if (guard === null) {
       lines.push(`app.${method}('${path}', (req, res) => {`);

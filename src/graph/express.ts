@@ -6,19 +6,27 @@
 import { compareCodeUnits, splitLines } from '../core/text.js';
 import type { GuardKind, RepositoryView } from '../core/types.js';
 import { assetId, entryId, guardId, sinkId } from './ids.js';
-import { addPolicies, addTableAssets } from './nextjs-supabase.js';
+import { addPolicies, addTableAssets, markClientRoleChecks } from './nextjs-supabase.js';
 import type { Graph, GraphEdge, GraphNode, SinkKind, StackAdapter } from './types.js';
 
 export const EXPRESS = 'express';
 
 const ROUTE = /^\s*app\.(get|post|put|patch|delete)\(\s*['"]([^'"]+)['"]\s*,/;
-const GUARD_ARG = /^\s*(requireUser|requireOwner|requireTenant)\s*,/;
+const GUARD_ARG = /^\s*(requireUser|requireOwner|requireTenant|requireRole)\s*,/;
 const DB_CALL = /db\.from\('([^']+)'\)\.(select|insert|update|delete)\(/;
+const MIDDLEWARE = /^\s*app\.use\(\s*['"]([^'"]+)['"]\s*,\s*(requireUser|requireOwner|requireTenant|requireRole)\s*\);/;
 const GUARD_KINDS: Record<string, GuardKind> = {
   requireUser: 'authn',
   requireOwner: 'ownership',
   requireTenant: 'tenant',
+  requireRole: 'role',
 };
+
+function coversPrefix(prefix: string, path: string): boolean {
+  if (prefix === '/') return true;
+  const normalized = prefix.endsWith('/') ? prefix.slice(0, -1) : prefix;
+  return path === normalized || path.startsWith(`${normalized}/`);
+}
 
 function detectExpress(repo: RepositoryView): boolean {
   try {
@@ -45,6 +53,8 @@ export function extractExpress(repo: RepositoryView): Graph {
     }
     let entry: string | null = null;
     let routeGuard: string | null = null;
+    let routeEdges: string[] = [];
+    const edgeGuards: { prefix: string; id: string }[] = [];
     splitLines(content).forEach((line, index) => {
       const match = ROUTE.exec(line);
       if (match !== null) {
@@ -57,6 +67,7 @@ export function extractExpress(repo: RepositoryView): Graph {
           untrusted: true,
           location: { file, startLine: index + 1, endLine: index + 1 },
         });
+        routeEdges = edgeGuards.filter((edge) => coversPrefix(edge.prefix, path)).map((edge) => edge.id);
         const guard = GUARD_ARG.exec(line.slice(match[0].length));
         const symbol = guard?.[1];
         routeGuard = null;
@@ -75,6 +86,23 @@ export function extractExpress(repo: RepositoryView): Graph {
         }
         return;
       }
+      const middleware = MIDDLEWARE.exec(line);
+      if (middleware !== null) {
+        const prefix = middleware[1] as string;
+        const symbol = middleware[2] as string;
+        const id = guardId(file, `use:${symbol}`);
+        if (!guards.has(id)) {
+          guards.set(id, {
+            id,
+            kind: 'guard',
+            guardKind: GUARD_KINDS[symbol] as GuardKind,
+            guardPlacement: 'edge',
+            location: { file, startLine: index + 1, endLine: index + 1 },
+          });
+        }
+        edgeGuards.push({ prefix, id });
+        return;
+      }
       const call = DB_CALL.exec(line);
       if (call === null || entry === null) return;
       const operation = call[2] as 'select' | 'insert' | 'update' | 'delete';
@@ -88,12 +116,12 @@ export function extractExpress(repo: RepositoryView): Graph {
         taintedIdentifier: line.includes('req.params.id'),
         location: { file, startLine: index + 1, endLine: index + 1 },
       });
-      if (routeGuard === null) {
-        edges.set(`${entry}\u0000flows-to\u0000${sinkNodeId}`, { from: entry, to: sinkNodeId, kind: 'flows-to' });
-      } else {
-        edges.set(`${entry}\u0000flows-to\u0000${routeGuard}`, { from: entry, to: routeGuard, kind: 'flows-to' });
-        edges.set(`${routeGuard}\u0000flows-to\u0000${sinkNodeId}`, { from: routeGuard, to: sinkNodeId, kind: 'flows-to' });
+      let previous = entry;
+      for (const guardNodeId of [...routeEdges, ...(routeGuard === null ? [] : [routeGuard])]) {
+        edges.set(`${previous}\u0000flows-to\u0000${guardNodeId}`, { from: previous, to: guardNodeId, kind: 'flows-to' });
+        previous = guardNodeId;
       }
+      edges.set(`${previous}\u0000flows-to\u0000${sinkNodeId}`, { from: previous, to: sinkNodeId, kind: 'flows-to' });
     });
   }
   const nodeMap = new Map<string, GraphNode>();
@@ -101,6 +129,7 @@ export function extractExpress(repo: RepositoryView): Graph {
   const files = new Set(repo.list('**'));
   addTableAssets(repo, files, nodeMap);
   addPolicies(repo, files, nodeMap, edges);
+  markClientRoleChecks(repo, files, nodeMap);
   for (const [sinkNodeId, table] of sinkTables) {
     const target = assetId('table', `public.${table}`);
     if (!nodeMap.has(target)) continue;

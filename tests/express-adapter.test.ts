@@ -5,6 +5,10 @@ import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 import { EXPRESS_SEEDS, generateExpressApp } from '../src/bench/express-apps.js';
 import { sp01 } from '../src/checks/sp01.js';
+import { sp02 } from '../src/checks/sp02.js';
+import { sp03 } from '../src/checks/sp03.js';
+import { sp04 } from '../src/checks/sp04.js';
+import { sp05 } from '../src/checks/sp05.js';
 import { sp06 } from '../src/checks/sp06.js';
 import { sp07 } from '../src/checks/sp07.js';
 import { sp08 } from '../src/checks/sp08.js';
@@ -208,6 +212,89 @@ describe('the Express configuration twins, SP-06 to SP-09', () => {
       assert.equal(found.length, 1, `seed ${String(seed)}`);
       assert.equal(found[0]?.detail, 'public read');
       assert.deepEqual(sp09.run(new MemoryRepositoryView(base.files)).detections, [], `seed ${String(seed)}`);
+    }
+  });
+});
+
+describe('the Express SP-02 and SP-03 twins', () => {
+  const resources = ['orders', 'notes', 'tasks', 'projects'];
+  function addFlaw(seed: number, method: 'GET' | 'PATCH'): { files: Map<string, string>; detail: string } {
+    const base = generateExpressApp(seed, { requireOwnership: true });
+    const resource =
+      resources.find((name) => !base.manifest.routes.some((route) => route.id === `entry:${method} /api/${name}/:id`)) ??
+      ('archive' as string);
+    const path = `/api/${resource}/:id`;
+    const handler =
+      method === 'GET'
+        ? `app.get('${path}', async (req, res) => {\n  const result = await db.from('${resource}').select('*').eq('id', req.params.id);\n  res.json(result);\n});\n`
+        : `app.patch('${path}', async (req, res) => {\n  const result = await db.from('${resource}').update(req.body).eq('id', req.params.id);\n  res.json(result);\n});\n`;
+    const source = base.files.get('src/app.js') as string;
+    const files = new Map(base.files);
+    files.set('src/app.js', source.replace('module.exports = app;', `${handler}\nmodule.exports = app;`));
+    return { files, detail: `${method} ${path}` };
+  }
+
+  it('SP-02 finds the seeded read by a tainted identifier without an ownership guard, and none when ownership is on', () => {
+    for (let seed = EXPRESS_SEEDS.from; seed <= EXPRESS_SEEDS.to; seed += 1) {
+      const safe = generateExpressApp(seed, { requireOwnership: true });
+      assert.deepEqual(sp02.run(new MemoryRepositoryView(safe.files)).detections, [], `seed ${String(seed)} safe`);
+      const flaw = addFlaw(seed, 'GET');
+      const found = sp02.run(new MemoryRepositoryView(flaw.files)).detections;
+      assert.equal(found.length, 1, `seed ${String(seed)}`);
+      assert.equal(found[0]?.detail, flaw.detail);
+    }
+  });
+
+  it('SP-03 finds the seeded update by a tainted identifier without an ownership guard, and none when ownership is on', () => {
+    for (let seed = EXPRESS_SEEDS.from; seed <= EXPRESS_SEEDS.to; seed += 1) {
+      const safe = generateExpressApp(seed, { requireOwnership: true });
+      assert.deepEqual(sp03.run(new MemoryRepositoryView(safe.files)).detections, [], `seed ${String(seed)} safe`);
+      const flaw = addFlaw(seed, 'PATCH');
+      const found = sp03.run(new MemoryRepositoryView(flaw.files)).detections;
+      assert.equal(found.length, 1, `seed ${String(seed)}`);
+      assert.equal(found[0]?.detail, flaw.detail);
+    }
+  });
+});
+
+describe('the Express SP-04 twin', () => {
+  const resources = ['orders', 'notes', 'tasks', 'projects'];
+
+  function withRoleFlaw(seed: number, guarded: boolean): { files: Map<string, string>; detail: string } {
+    const base = generateExpressApp(seed);
+    const resource =
+      resources.find((name) => !base.manifest.routes.some((route) => route.path === `/api/${name}/:id`)) ?? 'archive';
+    const path = `/api/${resource}/:id`;
+    const guard = guarded ? 'requireRole, ' : '';
+    const handler = `app.get('${path}', ${guard}(req, res) => {\n  const result = await db.from('${resource}').select('*').eq('id', req.params.id);\n  res.json(result);\n});\n`;
+    const source = base.files.get('src/app.js') as string;
+    const files = new Map(base.files);
+    files.set('src/app.js', source.replace('module.exports = app;', `${handler}\nmodule.exports = app;`));
+    files.set('src/client/check-role.js', `'use client';\nif (user.role === 'admin') {\n  fetch('${path}');\n}\n`);
+    return { files, detail: `GET ${path}` };
+  }
+
+  it('SP-04 finds a client-only role check whose server route has no role guard, and none when requireRole guards it', () => {
+    for (let seed = EXPRESS_SEEDS.from; seed <= EXPRESS_SEEDS.to; seed += 1) {
+      const vulnerable = withRoleFlaw(seed, false);
+      const found = sp04.run(new MemoryRepositoryView(vulnerable.files)).detections;
+      assert.equal(found.length, 1, `seed ${String(seed)}`);
+      assert.equal(found[0]?.detail, vulnerable.detail);
+      const fixed = withRoleFlaw(seed, true);
+      assert.deepEqual(sp04.run(new MemoryRepositoryView(fixed.files)).detections, [], `seed ${String(seed)} fixed`);
+    }
+  });
+});
+
+describe('the Express SP-05 twin', () => {
+  it('SP-05 finds every route guarded only at the edge, and none when the handler repeats the guard', () => {
+    for (let seed = EXPRESS_SEEDS.from; seed <= EXPRESS_SEEDS.to; seed += 1) {
+      const vulnerable = generateExpressApp(seed, { edgeGuard: true, noHandlerGuards: true });
+      const found = sp05.run(new MemoryRepositoryView(vulnerable.files)).detections;
+      const expected = vulnerable.manifest.routes.map((route) => route.id).sort();
+      assert.deepEqual(found.map((detection) => `entry:${detection.detail}`).sort(), expected, `seed ${String(seed)}`);
+      const fixed = generateExpressApp(seed, { edgeGuard: true, requireAuthAll: true });
+      assert.deepEqual(sp05.run(new MemoryRepositoryView(fixed.files)).detections, [], `seed ${String(seed)} fixed`);
     }
   });
 });
