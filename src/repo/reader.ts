@@ -13,6 +13,8 @@ export interface SkippedFiles {
   binary: number;
   tooLarge: number;
   links: number;
+  /** Ordinary files hidden by an ignore rule or an always-skipped folder. */
+  ignored?: number;
 }
 
 /** What the reader learned from the git index, or null when the folder has no git directory. */

@@ -416,6 +416,10 @@ extjsSupabase today; the four new adapters will be registered there. 	ests/graph
 
 - `GitHistoryReader.history` no longer latches a global broken flag after a per-file read error. The error goes into `note`, the reader stays queryable (`ok` true), and history for the next file is still read. `tests/git-history.test.ts` corrupts the old blob of bad.txt and then reads good.txt from the same history.
 
+**Review finding C2, ignored files are not counted (2026-12-22):**
+
+- `DirectoryRepositoryView` now counts ordinary files hidden by ignore rules or always-skipped folders (excluding .git itself) and exposes the count as `skipped.ignored`. `scanLaneZero` puts it in the run-finished `files.ignored` payload when it is non-zero, and the plain report prints "Left out by ignore rules or a skipped folder: N files." Existing report fixtures were updated with their ignored counts.
+
 ## Next Up
 
 1. **Scan applications, and let someone else read the findings.** The first scan read libraries, and the hand that wrote the patterns read its findings. The catalog is about applications that coding agents write. A few of the owner's own repositories are the next step: read every finding, and write down each flaw that is known to be there and was not found. Lane 0 reads and nothing else.

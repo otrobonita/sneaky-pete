@@ -15,6 +15,17 @@ export { MAX_FILE_BYTES } from './file-bytes.js';
 // Never part of the first-party source: git's own data, installed packages, Sneaky Pete's state.
 const ALWAYS_SKIPPED = new Set(['.git', 'node_modules', '.sneaky-pete']);
 
+/** Count the ordinary files in a folder that the read will skip whole. */
+function countFiles(directory: string): number {
+  let count = 0;
+  for (const entry of readdirSync(directory, { withFileTypes: true })) {
+    if (entry.isSymbolicLink()) continue;
+    if (entry.isDirectory()) count += countFiles(join(directory, entry.name));
+    else if (entry.isFile()) count += 1;
+  }
+  return count;
+}
+
 /** Every directory that has a path underneath it. */
 function ancestorDirectories(paths: Iterable<string>): Set<string> {
   const directories = new Set<string>();
@@ -43,6 +54,7 @@ export class DirectoryRepositoryView implements RepositoryReader {
   private readonly historyReader: GitHistoryReader | null;
   private readonly historyOpenNote: string | null;
   private trackedIgnored = 0;
+  private ignored = 0;
 
   constructor(root: string) {
     const gitDirectory = gitDirectoryOf(root);
@@ -78,7 +90,7 @@ export class DirectoryRepositoryView implements RepositoryReader {
     this.historyOpenNote = historyOpenNote;
     this.trackedDirectories = ancestorDirectories(this.tracked);
     this.walk(root, '', [], false, false);
-    this.skipped = { ...this.counts };
+    this.skipped = this.ignored > 0 ? { ...this.counts, ignored: this.ignored } : { ...this.counts };
     this.gitIndex = hasIndex ? { trackedIgnored: this.trackedIgnored, note } : null;
   }
 
@@ -117,7 +129,10 @@ export class DirectoryRepositoryView implements RepositoryReader {
       if (entry.isDirectory()) {
         const byRule = ignoredByRule || isIgnored(rules, path, true);
         const always = alwaysSkipped || ALWAYS_SKIPPED.has(entry.name);
-        if ((byRule || always) && !this.trackedDirectories.has(path)) continue;
+        if ((byRule || always) && !this.trackedDirectories.has(path)) {
+          if (entry.name !== '.git') this.ignored += countFiles(join(directory, entry.name));
+          continue;
+        }
         this.walk(join(directory, entry.name), path, rules, byRule, always);
         continue;
       }
@@ -125,7 +140,10 @@ export class DirectoryRepositoryView implements RepositoryReader {
       const itself = isIgnored(rules, path, false);
       const skipped = ignoredByRule || alwaysSkipped || itself;
       const isTracked = this.tracked.has(path);
-      if (skipped && !isTracked) continue;
+      if (skipped && !isTracked) {
+        this.ignored += 1;
+        continue;
+      }
       const full = join(directory, entry.name);
       if (statSync(full).size > MAX_FILE_BYTES) {
         this.counts.tooLarge++;

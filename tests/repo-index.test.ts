@@ -233,7 +233,7 @@ describe('a tracked file in the directory reader', () => {
     const found = report.findings.filter((finding) => finding.catalogId === 'SP-16');
     assert.equal(found.length, 1);
     assert.equal(found[0]?.primaryLocation?.file, 'secrets/tracked.ts');
-    assert.deepEqual(filesOf(report), { read: 2, binary: 0, tooLarge: 0, links: 0, trackedIgnored: 1 });
+    assert.deepEqual(filesOf(report), { read: 2, binary: 0, tooLarge: 0, links: 0, ignored: 1, trackedIgnored: 1 });
     assert.ok(!JSON.stringify(report).includes('secrets/untracked.ts'));
     assert.ok(
       renderPlain(report, CATALOG).includes('Read despite an ignore rule, because the git index tracks 1 file.'),
@@ -291,6 +291,7 @@ describe('a tracked file in the directory reader', () => {
     assert.equal(view.gitIndex, null);
     assert.deepEqual(view.list('**'), ['.gitignore', 'a.txt']);
     const report = scan(root);
-    assert.deepEqual(Object.keys(filesOf(report)).sort(), ['binary', 'links', 'read', 'tooLarge']);
+    assert.equal(filesOf(report)['ignored'], 1);
+    assert.deepEqual(Object.keys(filesOf(report)).sort(), ['binary', 'ignored', 'links', 'read', 'tooLarge']);
   });
 });

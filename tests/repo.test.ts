@@ -164,7 +164,7 @@ describe('the directory reader', () => {
     assert.deepEqual(view.fileRecords().map((record) => record.file), expected);
     assert.deepEqual(view.list('a/*.txt'), ['a/B.txt', 'a/a.txt', 'a/root-only.txt', 'a/z.txt']);
     assert.deepEqual(view.list('**/secret.txt'), ['c/secret.txt']);
-    assert.deepEqual(view.skipped, { binary: 0, tooLarge: 0, links: 0 });
+    assert.deepEqual(view.skipped, { binary: 0, tooLarge: 0, links: 0, ignored: 10 });
     assert.equal(view.read('keep.log'), 'kept\n');
     assert.throws(() => view.read('debug.log'), /No such file/);
     assert.throws(() => view.read('../outside.txt'), /No such file/);
