@@ -2,7 +2,7 @@
 
 This register tracks every objective verification bar in Sneaky Pete, its acceptance identifier from [specs/sneaky-pete-spec.md](./specs/sneaky-pete-spec.md), the command that verifies it, and its honest current status: `checked`, `not built` or `not run`.
 
-**As of 2026-12-22, the foundation (`v0.1`) is built and its steps F.1 (index) and F.2 (history) are `checked`; steps 1.1 (graph-app generator), 1.2 (graph and `nextjs-supabase` adapter), 1.3 (defense depth), 1.4 (the family A rules), 1.5 (the family B rules) and 1.6 (sibling surprise) are `checked`; Milestone 2 step 2.1 (twin pairs for the remaining 37 entries), step 2.2 (the family C rules), step 2.3 (the family D rules), step 2.4 (the family E rules), step 2.5 (the family F rules), step 2.6 (the family G rules), step 2.7 (the family H rules), step 2.8 (the family I rules) and step 2.9 (the family J rules), step 2.10 (the mapping confirmation), step 2.11 (evidence fusion), step 2.12 (the reference tools), Milestone 3 step 3.1 (the scope gate), step 3.2 (signed reports) and step 3.3 (the request budget and stopping rule) are `checked`. `SP-ACC-001` through `SP-ACC-010`, `SP-ACC-012`, `SP-ACC-013` and `SP-ACC-014` are `checked`, and the other 10 bars are `not built`.** A command marked planned does not exist yet, or does not cover its bar yet. A bar moves to `checked` only when its command exists, has been run, and passed.
+**As of 2026-12-22, the foundation (`v0.1`) is built and its steps F.1 (index) and F.2 (history) are `checked`; steps 1.1 (graph-app generator), 1.2 (graph and `nextjs-supabase` adapter), 1.3 (defense depth), 1.4 (the family A rules), 1.5 (the family B rules) and 1.6 (sibling surprise) are `checked`; Milestone 2 step 2.1 (twin pairs for the remaining 37 entries), step 2.2 (the family C rules), step 2.3 (the family D rules), step 2.4 (the family E rules), step 2.5 (the family F rules), step 2.6 (the family G rules), step 2.7 (the family H rules), step 2.8 (the family I rules) and step 2.9 (the family J rules), step 2.10 (the mapping confirmation), step 2.11 (evidence fusion), step 2.12 (the reference tools), Milestone 3 step 3.1 (the scope gate), step 3.2 (signed reports), step 3.3 (the request budget and stopping rule), step 3.4 (the lane 1 canary proofs) and step 3.5 (the mutation score) are `checked`. `SP-ACC-001` through `SP-ACC-014` are `checked`, and the other 9 bars are `not built`.** A command marked planned does not exist yet, or does not cover its bar yet. A bar moves to `checked` only when its command exists, has been run, and passed.
 
 ---
 
@@ -20,7 +20,7 @@ This register tracks every objective verification bar in Sneaky Pete, its accept
 | `SP-ACC-008` | For each of the 49 entries with a lane 0 rule: recall of at least 0.90, zero findings on fixed twins, a published Wilson interval, and a confirmed CWE and OWASP mapping | Milestone 2 | `npm run verify` | `checked` |
 | `SP-ACC-009` | Evidence fusion scores a Brier score of at most 0.10 on held-out seeds 21 to 25 | Milestone 2 | `npm run verify` | `checked` |
 | `SP-ACC-010` | The calibration corpus is run through each reference tool from the origin document that reads a repository, and per-entry results are published beside Sneaky Pete's | Milestone 2 | `npm run verify` | `checked` |
-| `SP-ACC-011` | For every entry with a lane 1 proof: zero proofs on fixed twins and recall of at least 0.90 on vulnerable twins; the security mutation score is reproduced exactly on 50 seeded test suites | Milestone 3 | `sneaky-pete bench run` (planned) | `not built` |
+| `SP-ACC-011` | For every entry with a lane 1 proof: zero proofs on fixed twins and recall of at least 0.90 on vulnerable twins; the security mutation score is reproduced exactly on 50 seeded test suites | Milestone 3 | `npm run verify` | `checked` |
 | `SP-ACC-012` | The gate refuses every one of 1,000 seeded bad tokens with the expected refusal code and accepts every one of 100 valid tokens; `jurisdictions/se.json` validates against the pack schema | Milestone 3 | `npm run verify` | `checked` |
 | `SP-ACC-013` | For 100 seeded reports, changing any single byte of any evidence event makes verification fail at that event | Milestone 3 | `npm run verify` | `checked` |
 | `SP-ACC-014` | With the stopping rule on: at most 200 probes per check per route, total requests inside the token's budget, and recall within 0.02 of recall with the rule off; with a stop file present no run starts, and a running run sends nothing after its next gate check | Milestone 3 | `npm run verify` | `checked` |
@@ -43,7 +43,7 @@ This register tracks every objective verification bar in Sneaky Pete, its accept
 | Step | Result |
 | :--- | :--- |
 | Type check and build, with strict TypeScript | No error |
-| Tests | 425 of 425 passed, in twenty-one test files |
+| Tests | 433 of 433 passed, in twenty-three test files |
 | Compliance check | 15 rules, no violation |
 | README example | 25,732 bytes, same digest |
 
@@ -276,6 +276,12 @@ Trivy flagged 60 of 1,000 vulnerable twins and 60 of 1,000 fixed twins, all of t
 `src/gate/budget.ts` has `combinedBudget`, the smaller of the token's and the scope file's numbers for each field, and `RequestMeter`, a deterministic token bucket with a hard total. `src/gate/outbound.ts` is the single outbound request function: before every request it reads the stop callback, enforces at most 200 probes per check per route, and spends one unit of the combined budget. `src/gate/stopping.ts` implements P(new) = f1/n and `shouldStopProbing`: stop when it is below 0.05 after at least 10 probes, or at 200. `src/gate/killswitch.ts` now reads both stop-file places (`.sneaky-pete/STOP` and the scope file's `stopFile`) and gives a fresh reading for every request.
 
 `tests/request-budget.test.ts` covers the bucket (burst, refill, hard total), the probe cap, the stop-file recheck and the threshold. Its seeded probe suite has 200 routes: with the rule on it sends 3,100 requests with at most 21 probes on a route; with the rule off it sends 40,000 requests with at most 200. Recall is 100 of 100 both ways, so the difference is 0, and both runs stay inside the 40,000 budget.
+
+### The lane 1 canary proofs and the mutation score (3.4 and 3.5)
+
+`src/lane1/lane-one.ts` has the first three lane 1 proof rules: `SP-01` and `SP-35` return a `canary-write` proof, `SP-02` a `canary-read` proof. Canary ids are `sp-canary-` plus the first 32 hex characters of a SHA-256. They use a deterministic in-process local-copy harness: the twin's state and its two identities, A (owner) and B (intruder). SP-35's two claims both win in the vulnerable twin and only one in the fixed one; SP-01 lets B write A's object only in the vulnerable twin; SP-02 lets B read A's canary only there. Tests over seeds 1 to 20 count 20 of 20 proofs for each of the three rules and zero fixed-twin findings. This proof set is not yet wired into `scan --lane 1`; the gate exists, but `scan` still refuses lane 1.
+
+`src/bench/mutation-score.ts` has `seededMutationSuite(seed)` and `securityMutationScore`: killed compiled guard mutants divided by all compiled guard mutants, with the non-compiling ones counted apart. On the 50 seeded suites seeds 1 to 50 the score is reproduced exactly: 221 killed of 326 valid mutants, with 33 discarded.
 
 ---
 
