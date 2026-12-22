@@ -11,10 +11,16 @@ import {
   identifierWords,
   lineOfIndex,
   shannonEntropy,
-  splitLines,
 } from '../core/text.js';
 import type { RepositoryView } from '../core/types.js';
-import { type CheckOutcome, type Detection, type LaneZeroCheck, isGeneratedFile, selectFiles } from './check.js';
+import {
+  type CheckOutcome,
+  type Detection,
+  type LaneZeroCheck,
+  isGeneratedFile,
+  readCodeLines,
+  selectFiles,
+} from './check.js';
 
 const BEFORE = '(?<![A-Za-z0-9_])';
 const AFTER = '(?![A-Za-z0-9_])';
@@ -204,7 +210,7 @@ const FIX =
 export function findSecrets(file: string, content: string): RawHit[] {
   const hits: RawHit[] = [];
   const bare = allowsBareAssignment(file);
-  const lines = splitLines(content);
+  const lines = readCodeLines(file, content);
   lines.forEach((line, index) => {
     const lineNumber = index + 1;
     const keys = findProviderKeys(line).filter((key) => !isPlaceholder(key.value));

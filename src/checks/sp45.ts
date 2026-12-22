@@ -1,6 +1,6 @@
 // SP-45: a hidden instruction in an agent configuration file (specification, section 3).
 
-import { splitLines } from '../core/text.js';
+import { readCodeLines } from './check.js';
 import type { RepositoryView } from '../core/types.js';
 import {
   type CheckOutcome,
@@ -19,7 +19,7 @@ function run(view: RepositoryView): CheckOutcome {
   const selection = selectFiles(view, isCodeOrConfiguration);
   const detections: Detection[] = [];
   for (const { file, content } of selection.files) {
-    splitLines(content).forEach((line, index) => {
+    readCodeLines(file, content).forEach((line, index) => {
       if (!INSTRUCTION.test(line)) return;
       detections.push({
         detector: DETECTOR,

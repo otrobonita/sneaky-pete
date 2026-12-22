@@ -10,6 +10,7 @@ import { describe, it } from 'node:test';
 import { deflateSync } from 'node:zlib';
 import { findKeyExposures } from '../src/checks/key-usage.js';
 import { sp01 } from '../src/checks/sp01.js';
+import { sp11 } from '../src/checks/sp11.js';
 import { sp26 } from '../src/checks/sp26.js';
 import { PATTERNS } from '../src/checks/sp41.js';
 import { checkCompliance } from '../src/compliance/rules.js';
@@ -351,5 +352,14 @@ describe('review D9: SP-26 allow-list context', () => {
     ]);
     const outcome = sp26.run(new MemoryRepositoryView(files));
     assert.deepEqual(outcome.detections.map((detection) => detection.file), ['src/commented.ts', 'src/unrelated.ts']);
+  });
+});
+
+describe('review D9: line checks read code, not comments', () => {
+  it('does not report a jwt.decode call that is only in a comment', () => {
+    const view = new MemoryRepositoryView(
+      new Map([['src/config.ts', '// jwt.decode(token)\nexport const value = 1;\n']]),
+    );
+    assert.deepEqual(sp11.run(view).detections, []);
   });
 });

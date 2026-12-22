@@ -1,6 +1,6 @@
 // SP-39: a weak setting in a pipeline workflow (specification, section 3).
 
-import { splitLines } from '../core/text.js';
+import { readCodeLines } from './check.js';
 import type { RepositoryView } from '../core/types.js';
 import {
   type CheckOutcome,
@@ -24,7 +24,7 @@ function run(view: RepositoryView): CheckOutcome {
   const detections: Detection[] = [];
   for (const { file, content } of selection.files) {
     if (!file.endsWith('.yml') && !file.endsWith('.yaml')) continue;
-    splitLines(content).forEach((line, index) => {
+    readCodeLines(file, content).forEach((line, index) => {
       if (!WRITE_ALL.test(line)) return;
       detections.push({
         detector: DETECTOR,
