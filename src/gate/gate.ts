@@ -15,7 +15,7 @@ import type {
   ScopeToken,
 } from '../core/types.js';
 import { isEd25519PublicKey, verifyEd25519 } from './ed25519.js';
-import { packAllowsLane, validateJurisdictionPack } from './jurisdiction.js';
+import { isUnreviewedReviewer, packAllowsLane, validateJurisdictionPack } from './jurisdiction.js';
 
 export type GateStep =
   | 'kill-switch'
@@ -193,8 +193,21 @@ export function validateScopeToken(value: unknown): string[] {
   ) {
     problems.push('requestBudget must be { total, perSecond, burst }.');
   }
-  if (value['controlProof'] !== null && !isRecord(value['controlProof'])) {
-    problems.push('controlProof must be null or an object.');
+  if (value['controlProof'] !== null) {
+    const proof = value['controlProof'];
+    if (!isRecord(proof)) {
+      problems.push('controlProof must be null or an object.');
+    } else if (proof['kind'] === 'dns-txt') {
+      if (!nonEmptyString(proof['record']) || !nonEmptyString(proof['value'])) {
+        problems.push('a dns-txt controlProof needs record and value.');
+      }
+    } else if (proof['kind'] === 'well-known-file') {
+      if (!nonEmptyString(proof['url']) || !nonEmptyString(proof['value'])) {
+        problems.push('a well-known-file controlProof needs url and value.');
+      }
+    } else {
+      problems.push('controlProof kind must be dns-txt or well-known-file.');
+    }
   }
   if (!nonEmptyString(value['signature'])) problems.push('signature must be a non-empty string.');
   return problems;
@@ -586,7 +599,7 @@ export function verifyGate(input: GateInput): GateResult {
       if (!packAllowsLane(pack, lane)) {
         return fail(
           'authorization',
-          lane === 2 && pack.reviewedBy === 'unreviewed' ? 'pack-not-reviewed' : 'lane-not-allowed-by-pack',
+          lane === 2 && isUnreviewedReviewer(pack.reviewedBy) ? 'pack-not-reviewed' : 'lane-not-allowed-by-pack',
           `The jurisdiction pack does not allow lane ${String(lane)}.`,
         );
       }

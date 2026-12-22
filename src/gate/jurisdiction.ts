@@ -74,9 +74,14 @@ export function validateJurisdictionPack(pack: unknown): string[] {
   return validateSchema(JURISDICTION_PACK_SCHEMA, pack);
 }
 
+/** True for the literal unreviewed marker, including case and surrounding whitespace. */
+export function isUnreviewedReviewer(reviewedBy: string): boolean {
+  return reviewedBy.trim().toLowerCase() === 'unreviewed';
+}
+
 /** The literal rule of section 2.5: a pack marked unreviewed can never allow lane 2. */
 export function packAllowsLane(pack: { lanesAllowed: number[]; reviewedBy: string }, lane: number): boolean {
   if (!pack.lanesAllowed.includes(lane)) return false;
-  if (lane === 2 && pack.reviewedBy === 'unreviewed') return false;
+  if (lane === 2 && isUnreviewedReviewer(pack.reviewedBy)) return false;
   return true;
 }
