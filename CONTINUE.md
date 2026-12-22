@@ -271,7 +271,8 @@ extjsSupabase today; the four new adapters will be registered there. 	ests/graph
 **Milestone 4, step 4.6, Express adapter (2026-12-22):**
 
 - `src/graph/express.ts` detects an Express project from its package.json; it reads `app.<method>('/path', [guard,] handler)` route registrations as entries, named handler guards (`requireUser`, `requireOwner`, `requireTenant`) as guard nodes, and (reusing the nextjs SQL helpers) tables and row-level policies from migrations. `src/bench/express-apps.ts` generates 20 seeded apps with a manifest of routes, guards, data policies and tables; `tests/express-adapter.test.ts` recovers them all exactly, with kinds and locations.
-- Still missing for Express: sinks and the family A/B lane 0 twin recall. SP-ACC-017 and step 4.6 remain not built.
+- The Express adapter now also reads a data-access call per route as a sink (`sink:src/app.js:<line>`) with its operation, sink kind, tainted identifier flag and a flows-to edge from the entry; the manifest lists the sinks too.
+- Still missing for Express: the family A/B lane 0 twin recall. SP-ACC-017 and step 4.6 remain not built.
 ## Next Up
 
 1. **Scan applications, and let someone else read the findings.** The first scan read libraries, and the hand that wrote the patterns read its findings. The catalog is about applications that coding agents write. A few of the owner's own repositories are the next step: read every finding, and write down each flaw that is known to be there and was not found. Lane 0 reads and nothing else.
