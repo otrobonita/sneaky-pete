@@ -66,7 +66,7 @@ The catalog is the product. Each entry is a breach class that survives lint, typ
 | ID | Breach | Lanes | Evidence | CWE | OWASP |
 | :--- | :--- | :--- | :--- | :--- | :--- |
 | `SP-11` | Token not properly verified, or signed with a weak secret | 0, 1 | B | CWE-347 | A04 |
-| `SP-12` | Tokens that cannot be revoked or never expire | 0, 1 | B | CWE-613 | A07 |
+| `SP-12` | Tokens that cannot be revoked or never expire | 0, 1 | B | CWE-1463, CWE-1464 | A07 |
 | `SP-13` | Predictable reset tokens and identifiers | 0, 1 | C | CWE-338 | A04 |
 | `SP-14` | Weak password storage and misuse of cryptography | 0 | B | CWE-916 | A04 |
 | `SP-15` | Missing CSRF or OAuth state protection, open redirect | 0, 1, 2 | C | CWE-352 | A01 |

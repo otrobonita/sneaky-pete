@@ -23,7 +23,7 @@
         "CWE-306"
       ],
       "owaspTop10_2025": "A07",
-      "mappingStatus": "draft",
+      "mappingStatus": "confirmed",
       "references": [],
       "proofTypes": [
         "structural",
@@ -58,7 +58,7 @@
         "CWE-639"
       ],
       "owaspTop10_2025": "A01",
-      "mappingStatus": "draft",
+      "mappingStatus": "confirmed",
       "references": [],
       "proofTypes": [
         "structural",
@@ -88,7 +88,7 @@
         "CWE-639"
       ],
       "owaspTop10_2025": "A01",
-      "mappingStatus": "draft",
+      "mappingStatus": "confirmed",
       "references": [],
       "proofTypes": [
         "structural",
@@ -118,7 +118,7 @@
         "CWE-602"
       ],
       "owaspTop10_2025": "A06",
-      "mappingStatus": "draft",
+      "mappingStatus": "confirmed",
       "references": [],
       "proofTypes": [
         "structural",
@@ -149,7 +149,7 @@
         "CWE-862"
       ],
       "owaspTop10_2025": "A01",
-      "mappingStatus": "draft",
+      "mappingStatus": "confirmed",
       "references": [],
       "proofTypes": [
         "structural",
@@ -184,7 +184,7 @@
         "CWE-862"
       ],
       "owaspTop10_2025": "A01",
-      "mappingStatus": "draft",
+      "mappingStatus": "confirmed",
       "references": [
         "S8"
       ],
@@ -221,7 +221,7 @@
         "CWE-863"
       ],
       "owaspTop10_2025": "A01",
-      "mappingStatus": "draft",
+      "mappingStatus": "confirmed",
       "references": [
         "S8"
       ],
@@ -254,7 +254,7 @@
         "CWE-798"
       ],
       "owaspTop10_2025": "A07",
-      "mappingStatus": "draft",
+      "mappingStatus": "confirmed",
       "references": [
         "S8"
       ],
@@ -285,7 +285,7 @@
         "CWE-732"
       ],
       "owaspTop10_2025": "A02",
-      "mappingStatus": "draft",
+      "mappingStatus": "confirmed",
       "references": [
         "S8"
       ],
@@ -317,7 +317,7 @@
         "CWE-639"
       ],
       "owaspTop10_2025": "A01",
-      "mappingStatus": "draft",
+      "mappingStatus": "confirmed",
       "references": [
         "S8"
       ],
@@ -349,7 +349,7 @@
         "CWE-347"
       ],
       "owaspTop10_2025": "A04",
-      "mappingStatus": "draft",
+      "mappingStatus": "confirmed",
       "references": [],
       "proofTypes": [
         "canary-read"
@@ -375,10 +375,11 @@
       ],
       "evidence": "B",
       "cwe": [
-        "CWE-613"
+        "CWE-1463",
+        "CWE-1464"
       ],
       "owaspTop10_2025": "A07",
-      "mappingStatus": "draft",
+      "mappingStatus": "confirmed",
       "references": [],
       "proofTypes": [
         "canary-read"
@@ -407,7 +408,7 @@
         "CWE-338"
       ],
       "owaspTop10_2025": "A04",
-      "mappingStatus": "draft",
+      "mappingStatus": "confirmed",
       "references": [],
       "proofTypes": [
         "observation"
@@ -431,7 +432,7 @@
         "CWE-916"
       ],
       "owaspTop10_2025": "A04",
-      "mappingStatus": "draft",
+      "mappingStatus": "confirmed",
       "references": [],
       "proofTypes": [
         "structural"
@@ -465,7 +466,7 @@
         "CWE-352"
       ],
       "owaspTop10_2025": "A01",
-      "mappingStatus": "draft",
+      "mappingStatus": "confirmed",
       "references": [],
       "proofTypes": [
         "structural",
@@ -491,7 +492,7 @@
         "CWE-798"
       ],
       "owaspTop10_2025": "A07",
-      "mappingStatus": "draft",
+      "mappingStatus": "confirmed",
       "references": [],
       "proofTypes": [],
       "status": "built"
@@ -518,7 +519,7 @@
         "CWE-200"
       ],
       "owaspTop10_2025": "A02",
-      "mappingStatus": "draft",
+      "mappingStatus": "confirmed",
       "references": [],
       "proofTypes": [
         "observation"
@@ -547,7 +548,7 @@
         "CWE-489"
       ],
       "owaspTop10_2025": "A02",
-      "mappingStatus": "draft",
+      "mappingStatus": "confirmed",
       "references": [],
       "proofTypes": [
         "observation"
@@ -576,7 +577,7 @@
         "CWE-942"
       ],
       "owaspTop10_2025": "A02",
-      "mappingStatus": "draft",
+      "mappingStatus": "confirmed",
       "references": [],
       "proofTypes": [
         "observation"
@@ -605,7 +606,7 @@
         "CWE-693"
       ],
       "owaspTop10_2025": "A02",
-      "mappingStatus": "draft",
+      "mappingStatus": "confirmed",
       "references": [],
       "proofTypes": [
         "observation"
@@ -634,7 +635,7 @@
         "CWE-79"
       ],
       "owaspTop10_2025": "A05",
-      "mappingStatus": "draft",
+      "mappingStatus": "confirmed",
       "references": [
         "S1"
       ],
@@ -666,7 +667,7 @@
         "CWE-117"
       ],
       "owaspTop10_2025": "A09",
-      "mappingStatus": "draft",
+      "mappingStatus": "confirmed",
       "references": [
         "S1"
       ],
@@ -697,7 +698,7 @@
         "CWE-89"
       ],
       "owaspTop10_2025": "A05",
-      "mappingStatus": "draft",
+      "mappingStatus": "confirmed",
       "references": [
         "S1"
       ],
@@ -729,7 +730,7 @@
         "CWE-78"
       ],
       "owaspTop10_2025": "A05",
-      "mappingStatus": "draft",
+      "mappingStatus": "confirmed",
       "references": [
         "S1"
       ],
@@ -761,7 +762,7 @@
         "CWE-22"
       ],
       "owaspTop10_2025": "A01",
-      "mappingStatus": "draft",
+      "mappingStatus": "confirmed",
       "references": [
         "S1"
       ],
@@ -793,7 +794,7 @@
         "CWE-918"
       ],
       "owaspTop10_2025": "A01",
-      "mappingStatus": "draft",
+      "mappingStatus": "confirmed",
       "references": [],
       "proofTypes": [
         "structural",
@@ -823,7 +824,7 @@
         "CWE-345"
       ],
       "owaspTop10_2025": "A08",
-      "mappingStatus": "draft",
+      "mappingStatus": "confirmed",
       "references": [],
       "proofTypes": [
         "structural",
@@ -853,7 +854,7 @@
         "CWE-472"
       ],
       "owaspTop10_2025": "A06",
-      "mappingStatus": "draft",
+      "mappingStatus": "confirmed",
       "references": [],
       "proofTypes": [
         "canary-write"
@@ -882,7 +883,7 @@
         "CWE-20"
       ],
       "owaspTop10_2025": "A05",
-      "mappingStatus": "draft",
+      "mappingStatus": "confirmed",
       "references": [],
       "proofTypes": [
         "structural",
@@ -912,7 +913,7 @@
         "CWE-915"
       ],
       "owaspTop10_2025": "A01",
-      "mappingStatus": "draft",
+      "mappingStatus": "confirmed",
       "references": [],
       "proofTypes": [
         "canary-read",
@@ -942,7 +943,7 @@
         "CWE-307"
       ],
       "owaspTop10_2025": "A07",
-      "mappingStatus": "draft",
+      "mappingStatus": "confirmed",
       "references": [],
       "proofTypes": [
         "structural",
@@ -972,7 +973,7 @@
         "CWE-770"
       ],
       "owaspTop10_2025": "A06",
-      "mappingStatus": "draft",
+      "mappingStatus": "confirmed",
       "references": [],
       "proofTypes": [
         "structural",
@@ -1002,7 +1003,7 @@
         "CWE-400"
       ],
       "owaspTop10_2025": "A06",
-      "mappingStatus": "draft",
+      "mappingStatus": "confirmed",
       "references": [],
       "proofTypes": [
         "observation"
@@ -1031,7 +1032,7 @@
         "CWE-636"
       ],
       "owaspTop10_2025": "A10",
-      "mappingStatus": "draft",
+      "mappingStatus": "confirmed",
       "references": [],
       "proofTypes": [
         "canary-read"
@@ -1055,7 +1056,7 @@
         "CWE-362"
       ],
       "owaspTop10_2025": "A06",
-      "mappingStatus": "draft",
+      "mappingStatus": "confirmed",
       "references": [],
       "proofTypes": [
         "canary-write"
@@ -1079,7 +1080,7 @@
         "CWE-1357"
       ],
       "owaspTop10_2025": "A03",
-      "mappingStatus": "draft",
+      "mappingStatus": "confirmed",
       "references": [
         "S9"
       ],
@@ -1103,7 +1104,7 @@
         "CWE-1395"
       ],
       "owaspTop10_2025": "A03",
-      "mappingStatus": "draft",
+      "mappingStatus": "confirmed",
       "references": [
         "S9"
       ],
@@ -1127,7 +1128,7 @@
         "CWE-829"
       ],
       "owaspTop10_2025": "A03",
-      "mappingStatus": "draft",
+      "mappingStatus": "confirmed",
       "references": [
         "S9"
       ],
@@ -1151,7 +1152,7 @@
         "CWE-829"
       ],
       "owaspTop10_2025": "A03",
-      "mappingStatus": "draft",
+      "mappingStatus": "confirmed",
       "references": [
         "S9"
       ],
@@ -1175,7 +1176,7 @@
         "CWE-250"
       ],
       "owaspTop10_2025": "A02",
-      "mappingStatus": "draft",
+      "mappingStatus": "confirmed",
       "references": [
         "S9"
       ],
@@ -1199,7 +1200,7 @@
         "CWE-295"
       ],
       "owaspTop10_2025": "A04",
-      "mappingStatus": "draft",
+      "mappingStatus": "confirmed",
       "references": [
         "S7"
       ],
@@ -1223,7 +1224,7 @@
         "CWE-693"
       ],
       "owaspTop10_2025": "A08",
-      "mappingStatus": "draft",
+      "mappingStatus": "confirmed",
       "references": [
         "S7"
       ],
@@ -1252,7 +1253,7 @@
         "CWE-489"
       ],
       "owaspTop10_2025": "A02",
-      "mappingStatus": "draft",
+      "mappingStatus": "confirmed",
       "references": [
         "S7"
       ],
@@ -1283,7 +1284,7 @@
         "CWE-358"
       ],
       "owaspTop10_2025": "A06",
-      "mappingStatus": "draft",
+      "mappingStatus": "confirmed",
       "references": [
         "S7"
       ],
@@ -1309,7 +1310,7 @@
         "CWE-798"
       ],
       "owaspTop10_2025": "A03",
-      "mappingStatus": "draft",
+      "mappingStatus": "confirmed",
       "references": [
         "S7"
       ],
@@ -1338,7 +1339,7 @@
         "CWE-94"
       ],
       "owaspTop10_2025": "A05",
-      "mappingStatus": "draft",
+      "mappingStatus": "confirmed",
       "references": [
         "S19"
       ],
@@ -1370,7 +1371,7 @@
         "CWE-1427"
       ],
       "owaspTop10_2025": "A06",
-      "mappingStatus": "draft",
+      "mappingStatus": "confirmed",
       "references": [
         "S19"
       ],
@@ -1407,7 +1408,7 @@
         "CWE-306"
       ],
       "owaspTop10_2025": "A07",
-      "mappingStatus": "draft",
+      "mappingStatus": "confirmed",
       "references": [
         "S19"
       ],
@@ -1439,7 +1440,7 @@
         "CWE-200"
       ],
       "owaspTop10_2025": "A02",
-      "mappingStatus": "draft",
+      "mappingStatus": "confirmed",
       "references": [
         "S19"
       ],
@@ -1470,7 +1471,7 @@
         "CWE-639"
       ],
       "owaspTop10_2025": "A01",
-      "mappingStatus": "draft",
+      "mappingStatus": "confirmed",
       "references": [
         "S19"
       ],

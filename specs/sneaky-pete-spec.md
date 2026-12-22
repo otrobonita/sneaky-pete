@@ -2,7 +2,7 @@
 
 > **Scope:** A deterministic pen-test for codebases, built around a catalog of 50 breach classes that survive lint, types, tests and review. Three lanes (read the repository, test a disposable local copy, test a live target), proofs instead of guesses, and one command contract for people and bots.
 > **Domain boundary:** Static analysis over a security property graph, deterministic request probing, counted statistics, hashing and signatures. **No unseeded randomness, no network in lane 0.**
-> **Status:** The foundation (`v0.1`) is built. Section 1.2 says what it holds. Of the acceptance bars in section 12, `SP-ACC-001` through `SP-ACC-007` are `checked` and the other 16 are `not built`. The 200 graph apps, the graph, the `nextjs-supabase` adapter, defense depth, the guard checks for families A and B and sibling surprise are built for Milestone 1, and all fifty entries have twin pairs. The lane 0 rules for families C, D, E, F, G, H, I and J are built too: all 49 entries with a lane 0 rule have one (SP-35 has no lane 0 rule). Everything else in this document is specified and not built. Defaults marked *pending calibration* are starting values, not measured ones.
+> **Status:** The foundation (`v0.1`) is built. Section 1.2 says what it holds. Of the acceptance bars in section 12, `SP-ACC-001` through `SP-ACC-008` are `checked` and the other 15 are `not built`. The 200 graph apps, the graph, the `nextjs-supabase` adapter, defense depth, the guard checks for families A and B and sibling surprise are built for Milestone 1, and all fifty entries have twin pairs. The lane 0 rules for families C, D, E, F, G, H, I and J are built too: all 49 entries with a lane 0 rule have one (SP-35 has no lane 0 rule). Everything else in this document is specified and not built. Defaults marked *pending calibration* are starting values, not measured ones.
 
 This document is the canonical technical reference for [VISION.md](../VISION.md). Where the two disagree, this document is corrected first and the vision follows.
 
@@ -459,7 +459,7 @@ Lane 1 proofs in this family use a deterministic stub in place of the model prov
 
 ### 3.1 Mapping status
 
-The CWE and OWASP Top 10:2025 mappings in the vision are carried into `catalog/sneaky-pete-50.json` with `mappingStatus: 'draft'`. Each is confirmed against the official pages during Milestone 2, and the bar `SP-ACC-008` cannot pass while any mapping is `draft`.
+The CWE and OWASP Top 10:2025 mappings in the vision are carried into `catalog/sneaky-pete-50.json`. They were confirmed against the official pages on 2026-12-21; [docs/mapping-confirmation.md](../docs/mapping-confirmation.md) records the names and the change of SP-12 from the deprecated CWE-613 to CWE-1463 and CWE-1464. Every entry has `mappingStatus: 'confirmed'`.
 
 ### 3.2 The foundation rules in detail
 
@@ -1291,7 +1291,7 @@ Whether the owner counts as a manufacturer under the Cyber Resilience Act, with 
 
 ## 12. Acceptance Bars (`SP-ACC-001` through `SP-ACC-023`)
 
-The seven bars `SP-ACC-001` through `SP-ACC-007` are `checked`. The other 16 are `not built`. The live status is kept in [VERIFICATION.md](../VERIFICATION.md).
+The eight bars `SP-ACC-001` through `SP-ACC-008` are `checked`. The other 15 are `not built`. The live status is kept in [VERIFICATION.md](../VERIFICATION.md).
 
 | ID | Bar | Milestone |
 | :--- | :--- | :--- |
