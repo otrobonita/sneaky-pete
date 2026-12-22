@@ -221,4 +221,24 @@ describe('review D2: a guard name in a comment does not count', () => {
     assert.equal(outcome.detections.length, 1);
     assert.equal(outcome.detections[0]?.detail, 'POST /api/orders');
   });
+
+  it('does not count a requireUser call that happens after the sink', () => {
+    const route = [
+      "import { requireUser } from '@/lib/auth';",
+      '',
+      'export async function POST(request: Request) {',
+      "  const row = await db.from('orders').insert(request.body);",
+      '  await requireUser(request);',
+      '  return Response.json(row);',
+      '}',
+    ].join('\n');
+    const files = new Map([
+      ['package.json', '{"dependencies":{"next":"15.0.0"}}\n'],
+      ['lib/auth.ts', 'export async function requireUser() { return {}; }\n'],
+      ['app/api/orders/route.ts', route],
+    ]);
+    const outcome = sp01.run(new MemoryRepositoryView(files));
+    assert.equal(outcome.detections.length, 1);
+    assert.equal(outcome.detections[0]?.detail, 'POST /api/orders');
+  });
 });
