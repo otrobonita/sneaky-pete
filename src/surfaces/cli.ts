@@ -437,10 +437,19 @@ function reportVerify(io: CliIo, flags: Flags, rest: readonly string[]): number 
     throw new UsageError(`The file is not a Sneaky Pete report: ${path}`);
   }
   const report = candidate as RunReport;
-  const problems = verifyReport(report, flags.key === undefined ? {} : { publicKey: flags.key });
+  let problems: string[];
+  try {
+    problems = verifyReport(report, flags.key === undefined ? {} : { publicKey: flags.key });
+  } catch {
+    throw new UsageError(`The report is malformed: ${path}`);
+  }
   if (problems.length === 0) {
     io.stdout(flags.json === true ? canonicalize({ valid: true }) : 'Valid.\n');
     return EXIT.ok;
+  }
+  if (flags.json === true) {
+    io.stdout(canonicalize({ valid: false, problems }));
+    return EXIT.findings;
   }
   io.stderr(`${problems[0] ?? 'The report is not valid.'}\n`);
   return EXIT.findings;

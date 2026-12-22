@@ -197,4 +197,31 @@ describe('SP-ACC-013: the signed report and report verify', () => {
       removeFolder(folder);
     }
   });
+
+  it('reports a malformed report as an input error and returns JSON details for an invalid report', () => {
+    const folder = temporaryFolder();
+    try {
+      const report = scanTree(generateTwin('SP-16', 1).vulnerable, { seed: 1 });
+      const malformed = { ...report } as unknown as Record<string, unknown>;
+      delete malformed['findings'];
+      const malformedFile = join(folder, 'malformed.json');
+      writeFileSync(malformedFile, JSON.stringify(malformed), 'utf8');
+      const bad = cli(['report', 'verify', malformedFile], ROOT);
+      assert.equal(bad.code, 2);
+      assert.equal(bad.stdout, '');
+      assert.match(bad.stderr, /malformed/);
+
+      const broken = { ...report, evidenceRoot: '0'.repeat(64) };
+      const brokenFile = join(folder, 'broken.json');
+      writeFileSync(brokenFile, JSON.stringify(broken), 'utf8');
+      const failed = cli(['report', 'verify', brokenFile, '--json'], ROOT);
+      assert.equal(failed.code, 1);
+      const parsed = JSON.parse(failed.stdout) as { valid: boolean; problems: string[] };
+      assert.equal(parsed.valid, false);
+      assert.ok(parsed.problems.length > 0);
+      assert.equal(failed.stderr, '');
+    } finally {
+      removeFolder(folder);
+    }
+  });
 });

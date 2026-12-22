@@ -303,7 +303,7 @@ extjsSupabase today; the four new adapters will be registered there. 	ests/graph
 
 - Milestone 4 is closed: steps 4.1 to 4.7 are `checked`, and `SP-ACC-015`, `SP-ACC-016` and `SP-ACC-017` are `checked`. Of the 23 bars, 13 are `checked`, 4 `not run` and 6 `not built`.
 - The review findings outside the four withdrawn bars (B1 to B5, C, D2 to D12 and E) remain open and are recorded as such; the close does not claim they were fixed.
-- `npm run verify` passes with 508 tests in 37 test files. No tag or release was made.
+- `npm run verify` passes with 509 tests in 37 test files. No tag or release was made.
 
 **Milestone 2/3 evidence, SP-ACC-014 (2026-12-22):**
 
@@ -339,6 +339,11 @@ extjsSupabase today; the four new adapters will be registered there. 	ests/graph
 
 - The plain-language summary now says "1 was not" instead of "1 were not". `src/report/plain.ts`, `tests/report.test.ts` and the README examples follow the singular.
 - `src/gate/schema.ts` uses own-property checks for required fields and schema properties, so `constructor` or `toString` cannot pass as known fields. `tests/review-fixes.test.ts` has the inherited-property regression.
+
+**Review findings E, malformed report verify (2026-12-22):**
+
+- `report verify` now catches a structurally malformed report and exits 2 with an input-error message instead of an internal error (exit 4). With `--json`, a report that fails verification produces canonical `{ valid: false, problems }` on stdout rather than nothing; the console path still writes the first problem to stderr.
+- `tests/report-verify.test.ts` covers both: a report missing `findings` and a report with a changed `evidenceRoot`.
 
 ## Next Up
 
