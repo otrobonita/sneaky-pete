@@ -546,3 +546,56 @@ describe('the gate: strict timestamp validation', () => {
     if (!result.allowed) assert.equal(result.code, 'not-yet-valid');
   });
 });
+
+describe('the gate: whole-day and overnight windows', () => {
+  function scopeWith(windows: ScopeFile['windows']): ScopeFile {
+    return {
+      version: 'sneaky-pete.scope.v1',
+      service: 'shop',
+      environments: [],
+      excludedPaths: [],
+      budget: { total: 100, perSecond: 10, burst: 20 },
+      windows,
+      triggers: ['schedule'],
+      contacts: [],
+      stopFile: '.sneaky-pete/STOP',
+    };
+  }
+
+  function attempt(scope: ScopeFile, now: string) {
+    const token = signToken({
+      selfScheduled: true,
+      scopeFile: { digest: sha256OfCanonical(scope), environmentTags: [] },
+    });
+    return verifyGate(
+      gateInput({
+        now,
+        token,
+        scopeFile: scope,
+        request: { ...request, selfScheduled: true, impacts: ['canary-write'] },
+      }),
+    );
+  }
+
+  it('accepts a whole-day window, written 00:00 to 24:00 or as an equal pair', () => {
+    for (const window of [
+      { days: ['tue'], from: '00:00', to: '24:00', timeZone: 'Europe/Stockholm' },
+      { days: ['tue'], from: '00:00', to: '00:00', timeZone: 'Europe/Stockholm' },
+    ]) {
+      const scope = scopeWith([window]);
+      assert.deepEqual(validateScopeFile(scope), []);
+      const result = attempt(scope, NOW);
+      assert.equal(result.allowed, true, result.allowed ? '' : result.message);
+    }
+  });
+
+  it('lets an overnight window include the morning after an allowed start day', () => {
+    const scope = scopeWith([{ days: ['mon'], from: '22:00', to: '06:00', timeZone: 'Europe/Stockholm' }]);
+    const result = attempt(scope, '2026-12-22T02:00:00.000Z'); // Tuesday 03:00 in Stockholm
+    assert.equal(result.allowed, true, result.allowed ? '' : result.message);
+    const wrongStart = scopeWith([{ days: ['tue'], from: '22:00', to: '06:00', timeZone: 'Europe/Stockholm' }]);
+    const denied = attempt(wrongStart, '2026-12-22T02:00:00.000Z');
+    assert.equal(denied.allowed, false);
+    if (!denied.allowed) assert.equal(denied.code, 'outside-window');
+  });
+});
