@@ -1,15 +1,22 @@
-// The Express adapter (specification, section 4.3). Its first slice reads the routes of an
-// Express app: an `app.<method>('/path', handler)` registration is one entry. Guards and
-// sinks are added by later slices; the manifest-recovery test covers only what exists here.
+// The Express adapter (specification, section 4.3). Its current slice reads the routes and
+// their handler guards: an `app.<method>('/path', [guard,] handler)` registration is one
+// entry, and a named middleware argument is a handler guard. Sinks and data policies are
+// added by later slices.
 
 import { compareCodeUnits, splitLines } from '../core/text.js';
-import type { RepositoryView } from '../core/types.js';
-import { entryId } from './ids.js';
+import type { GuardKind, RepositoryView } from '../core/types.js';
+import { entryId, guardId } from './ids.js';
 import type { Graph, GraphNode, StackAdapter } from './types.js';
 
 export const EXPRESS = 'express';
 
 const ROUTE = /^\s*app\.(get|post|put|patch|delete)\(\s*['"]([^'"]+)['"]\s*,/;
+const GUARD_ARG = /^\s*(requireUser|requireOwner|requireTenant)\s*,/;
+const GUARD_KINDS: Record<string, GuardKind> = {
+  requireUser: 'authn',
+  requireOwner: 'ownership',
+  requireTenant: 'tenant',
+};
 
 function detectExpress(repo: RepositoryView): boolean {
   try {
@@ -23,6 +30,7 @@ function detectExpress(repo: RepositoryView): boolean {
 
 export function extractExpress(repo: RepositoryView): Graph {
   const nodes: GraphNode[] = [];
+  const guards = new Map<string, GraphNode>();
   for (const file of repo.list('**')) {
     if (!file.endsWith('.js')) continue;
     let content: string;
@@ -42,10 +50,25 @@ export function extractExpress(repo: RepositoryView): Graph {
         untrusted: true,
         location: { file, startLine: index + 1, endLine: index + 1 },
       });
+      const guard = GUARD_ARG.exec(line.slice(match[0].length));
+      const symbol = guard?.[1];
+      if (symbol !== undefined) {
+        const id = guardId(file, symbol);
+        if (!guards.has(id)) {
+          guards.set(id, {
+            id,
+            kind: 'guard',
+            guardKind: GUARD_KINDS[symbol] as GuardKind,
+            guardPlacement: 'handler',
+            location: { file, startLine: index + 1, endLine: index + 1 },
+          });
+        }
+      }
     });
   }
-  nodes.sort((a, b) => compareCodeUnits(a.id, b.id));
-  return { nodes, edges: [] };
+  const all = [...nodes, ...guards.values()];
+  all.sort((a, b) => compareCodeUnits(a.id, b.id));
+  return { nodes: all, edges: [] };
 }
 
 export const express: StackAdapter = {
