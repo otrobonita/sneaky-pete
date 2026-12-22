@@ -303,7 +303,7 @@ extjsSupabase today; the four new adapters will be registered there. 	ests/graph
 
 - Milestone 4 is closed: steps 4.1 to 4.7 are `checked`, and `SP-ACC-015`, `SP-ACC-016` and `SP-ACC-017` are `checked`. Of the 23 bars, 13 are `checked`, 4 `not run` and 6 `not built`.
 - The review findings outside the four withdrawn bars (B1 to B5, C, D2 to D12 and E) remain open and are recorded as such; the close does not claim they were fixed.
-- `npm run verify` passes with 540 tests in 37 test files. No tag or release was made.
+- `npm run verify` passes with 541 tests in 37 test files. No tag or release was made.
 
 **Milestone 2/3 evidence, SP-ACC-014 (2026-12-22):**
 
@@ -451,6 +451,10 @@ extjsSupabase today; the four new adapters will be registered there. 	ests/graph
 **Review findings E, GitHub workflow hardening (2026-12-22):**
 
 - Every workflow action reference is pinned to its full 40-character commit SHA (checkout, setup-node, upload-artifact, CodeQL init/analyze). dependency-audit checkout now sets `persist-credentials: false`. The verify scope job fetches full history and diffs against the event base (`pull_request.base.sha` or push `before`) instead of only HEAD^1, so a multi-commit push is classified over the whole change; an unknown base falls back to running the full matrix.
+
+**Review findings E, unpaired-surrogate file name on Windows (2026-12-22):**
+
+- `DirectoryRepositoryView` catches ENOENT from a directory-entry path Node cannot resolve back from its decoded name (a Windows name with an unpaired surrogate) and counts it as `skipped.invalidNames` instead of stopping the scan. `scanLaneZero` writes `files.invalidNames` and the plain report says left out because the file name could not be decoded. `tests/repo.test.ts` creates a real such file through PowerShell and scans it on Windows.
 
 ## Next Up
 

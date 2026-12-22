@@ -332,5 +332,6 @@ export interface RepositoryView {
     readonly tooLarge: number;
     readonly links: number;
     readonly ignored?: number;
+    readonly invalidNames?: number;
   };
 }

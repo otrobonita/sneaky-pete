@@ -55,6 +55,7 @@ export class DirectoryRepositoryView implements RepositoryReader {
   private readonly historyOpenNote: string | null;
   private trackedIgnored = 0;
   private ignored = 0;
+  private invalidNames = 0;
 
   constructor(root: string) {
     const gitDirectory = gitDirectoryOf(root);
@@ -90,7 +91,10 @@ export class DirectoryRepositoryView implements RepositoryReader {
     this.historyOpenNote = historyOpenNote;
     this.trackedDirectories = ancestorDirectories(this.tracked);
     this.walk(root, '', [], false, false);
-    this.skipped = this.ignored > 0 ? { ...this.counts, ignored: this.ignored } : { ...this.counts };
+    const skipped: SkippedFiles = { ...this.counts };
+    if (this.ignored > 0) skipped.ignored = this.ignored;
+    if (this.invalidNames > 0) skipped.invalidNames = this.invalidNames;
+    this.skipped = skipped;
     this.gitIndex = hasIndex ? { trackedIgnored: this.trackedIgnored, note } : null;
   }
 
@@ -133,7 +137,15 @@ export class DirectoryRepositoryView implements RepositoryReader {
           if (entry.name !== '.git') this.ignored += countFiles(join(directory, entry.name));
           continue;
         }
-        this.walk(join(directory, entry.name), path, rules, byRule, always);
+        try {
+          this.walk(join(directory, entry.name), path, rules, byRule, always);
+        } catch (error) {
+          if ((error as NodeJS.ErrnoException).code === 'ENOENT') {
+            this.invalidNames += 1;
+            continue;
+          }
+          throw error;
+        }
         continue;
       }
       if (!entry.isFile()) continue;
@@ -145,7 +157,17 @@ export class DirectoryRepositoryView implements RepositoryReader {
         continue;
       }
       const full = join(directory, entry.name);
-      if (statSync(full).size > MAX_FILE_BYTES) {
+      let size: number;
+      try {
+        size = statSync(full).size;
+      } catch (error) {
+        if ((error as NodeJS.ErrnoException).code === 'ENOENT') {
+          this.invalidNames += 1;
+          continue;
+        }
+        throw error;
+      }
+      if (size > MAX_FILE_BYTES) {
         this.counts.tooLarge++;
         continue;
       }

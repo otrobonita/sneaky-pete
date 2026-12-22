@@ -86,6 +86,10 @@ export function renderPlain(report: RunReport, catalog: Catalog): string {
     if (ignored > 0) {
       line(`Left out by ignore rules or a skipped folder: ${count(ignored, 'file', 'files')}.`);
     }
+    const invalidNames = Number(left['invalidNames'] ?? 0);
+    if (invalidNames > 0) {
+      line(`Left out because the file name could not be decoded: ${count(invalidNames, 'file', 'files')}.`);
+    }
     const trackedIgnored = Number(left['trackedIgnored'] ?? 0);
     if (trackedIgnored > 0) {
       line(
