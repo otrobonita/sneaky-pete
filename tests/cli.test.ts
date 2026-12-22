@@ -336,6 +336,15 @@ describe('the bench commands', () => {
     assert.equal(table.split('\n').filter((line) => /^SP-\d{2} /.test(line)).length, LANE_ZERO_CHECKS.length);
     assert.ok(table.includes('upper bound'));
   });
+
+  it('refuses a bench run --out path that is an existing directory as a usage error', () => {
+    const outDir = join(folder, 'matrix-dir');
+    mkdirSync(outDir, { recursive: true });
+    const result = cli(['bench', 'run', '--out', outDir]);
+    assert.equal(result.code, EXIT.usage);
+    assert.equal(result.stdout, '');
+    assert.match(result.stderr, /not a directory|file, not a directory/);
+  });
 });
 
 describe('the compliance command', () => {
