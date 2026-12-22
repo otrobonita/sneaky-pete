@@ -157,7 +157,7 @@ Lanes 1 and 2 were not run. Lane 1 is not wired into the scan command, and lane 
 | Group | Status on 2026-12-22 |
 | :--- | :--- |
 | A1 to A8, D1 | Addressed in pull request 43, per its description: 439 tests in 24 files. Merged, and not reviewed here |
-| B1 to B5 | Open. The statuses in `VERIFICATION.md` are unchanged. This is the owner's next decision |
-| C, D2 to D12, E | Open |
+| B1 to B5 | Open. `SP-ACC-008`, `SP-ACC-009`, `SP-ACC-011` and `SP-ACC-014` were withdrawn to `not run` after this review; the underlying requirements remain open |
+| C, D2 to D12, E | Open. The Milestone 4 close records them and does not claim they were fixed |
 
 Pull request 43 changes one behavior on purpose: a linked worktree's `.git` pointer leads outside its folder, so its history is no longer read.
