@@ -448,6 +448,10 @@ extjsSupabase today; the four new adapters will be registered there. 	ests/graph
 
 - `tests/scope-gate.test.ts` now pins that `environments: [null]`, an environment without `tags`, a window of `{}` and a `1e999` requestBudget number all return refusal codes without throwing. These cases were already refused by the validators; no production code changed in this step. Together with the lone-surrogate signature fix the gate-throws list is complete.
 
+**Review findings E, GitHub workflow hardening (2026-12-22):**
+
+- Every workflow action reference is pinned to its full 40-character commit SHA (checkout, setup-node, upload-artifact, CodeQL init/analyze). dependency-audit checkout now sets `persist-credentials: false`. The verify scope job fetches full history and diffs against the event base (`pull_request.base.sha` or push `before`) instead of only HEAD^1, so a multi-commit push is classified over the whole change; an unknown base falls back to running the full matrix.
+
 ## Next Up
 
 1. **Scan applications, and let someone else read the findings.** The first scan read libraries, and the hand that wrote the patterns read its findings. The catalog is about applications that coding agents write. A few of the owner's own repositories are the next step: read every finding, and write down each flaw that is known to be there and was not found. Lane 0 reads and nothing else.
