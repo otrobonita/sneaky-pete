@@ -321,10 +321,15 @@ extjsSupabase today; the four new adapters will be registered there. 	ests/graph
 - `src/bench/mutation-score.ts` no longer uses random killed booleans. Each seeded suite now selects assertions and applies operator behavior: remove, bypass and unwire let every caller through; reorder denies an anonymous caller but writes before the guard decides. `killed` is true only when at least one chosen assertion fails on that mutant; the 50 per-seed killed/valid scores are pinned in `tests/mutation-score.test.ts`.
 - SP-ACC-011 and the roadmap steps 3.4 and 3.5 are restored to `checked`; Milestone 3 is complete. Counts: 15 checked, 2 not run, 6 not built.
 
+**Milestone 2 evidence, SP-ACC-008 and SP-ACC-009 (2026-12-22):**
+
+- `generateM2Twin` now derives its identifier suffix from the full seed and appends seeded helper code (`twinValue<seed>` plus one or two `twinHelper<seed>_N` functions) to both trees, so seeds 1 to 25 differ beyond the old V0..V7 suffix. `tests/twins.test.ts` asserts every M2 seed gets those helpers and pins the new corpus digest.
+- `SP-ACC-008` and `SP-009` are restored to `checked`; with them the milestone 2 row is `checked`. Status: 17 checked, no `not run`, 6 not built.
+
 ## Next Up
 
 1. **Scan applications, and let someone else read the findings.** The first scan read libraries, and the hand that wrote the patterns read its findings. The catalog is about applications that coding agents write. A few of the owner's own repositories are the next step: read every finding, and write down each flaw that is known to be there and was not found. Lane 0 reads and nothing else.
-2. **Milestone 4 is closed**: steps 4.1 to 4.7 are `checked`. The next work is the open review findings (B1 to B5, C, D2 to D12 and E); Milestone 3 is complete; Milestone 2 is not: `SP-ACC-008` and `SP-ACC-009` are `not run` after the review.
+2. **Milestone 4 is closed**: steps 4.1 to 4.7 are `checked`. The next work is the open review findings (B1 to B5, C, D2 to D12 and E); Milestone 3 and Milestone 2 are complete; the next work is the open review findings.
 
 ## Waiting on the Owner
 

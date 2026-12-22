@@ -3,6 +3,7 @@
 // snippets are simple on purpose: the lane 0 rule for the entry arrives with its own step.
 
 import type { CatalogId, TwinManifest } from '../core/types.js';
+import { Prng } from '../core/prng.js';
 import { compareCodeUnits } from '../core/text.js';
 import type { TwinPair } from './twins.js';
 
@@ -468,7 +469,7 @@ export function generateM2Twin(catalogId: CatalogId, seed: number): TwinPair {
   if (entry === undefined) throw new RangeError(`No Milestone 2 twins exist for ${catalogId}.`);
   const variantIndex = (seed - 1) % VARIANTS.length;
   const variant = VARIANTS[variantIndex] ?? 'form-1';
-  const suffix = `V${String(variantIndex)}`;
+  const suffix = `S${String(seed)}`;
   const header = `// sneaky-pete twin ${catalogId} seed ${String(seed)} variant ${variant}`;
   const fill = (lines: readonly string[], tail: string): string[] => [
     header,
@@ -479,6 +480,17 @@ export function generateM2Twin(catalogId: CatalogId, seed: number): TwinPair {
   const vulnerableLines = fill(entry.vulnerable, `// ${catalogId} review: flaw present`);
   const fixedLines = fill(entry.fixed, `// ${catalogId} review: fixed`);
   const line = firstDifference(vulnerableLines, fixedLines) + 1;
+  // Every seed gets its own harmless helper and constants, so two seeds share more than a
+  // header and an identifier suffix. The seeded flaw stays where the manifest says.
+  const prng = new Prng(`sneaky-pete.m2-twin.v2:${catalogId}:${String(seed)}`);
+  const extra = [`export const twinValue${String(seed)} = ${String(prng.int(1_000_000))};`];
+  for (let index = 0; index < 1 + prng.int(2); index += 1) {
+    extra.push(
+      `export function twinHelper${String(seed)}_${String(index)}(value: number): number { return value + ${String(prng.int(100))}; }`,
+    );
+  }
+  vulnerableLines.push('', ...extra);
+  fixedLines.push('', ...extra);
 
   const common: [string, string][] = [
     [
