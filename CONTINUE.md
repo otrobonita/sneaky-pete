@@ -303,7 +303,7 @@ extjsSupabase today; the four new adapters will be registered there. 	ests/graph
 
 - Milestone 4 is closed: steps 4.1 to 4.7 are `checked`, and `SP-ACC-015`, `SP-ACC-016` and `SP-ACC-017` are `checked`. Of the 23 bars, 13 are `checked`, 4 `not run` and 6 `not built`.
 - The review findings outside the four withdrawn bars (B1 to B5, C, D2 to D12 and E) remain open and are recorded as such; the close does not claim they were fixed.
-- `npm run verify` passes with 542 tests in 37 test files. No tag or release was made.
+- `npm run verify` passes with 545 tests in 37 test files. No tag or release was made.
 
 **Milestone 2/3 evidence, SP-ACC-014 (2026-12-22):**
 
@@ -459,6 +459,10 @@ extjsSupabase today; the four new adapters will be registered there. 	ests/graph
 **Review finding D5, route.js and route groups (2026-12-22):**
 
 - `routePatternOf` now accepts route.js, route.jsx, route.mjs, route.cjs, route.ts and route.tsx, and removes Next.js route groups such as `(shop)` from the URL pattern. `tests/review-fixes.test.ts` puts app/(shop)/orders/route.js at entry:GET /orders. Still open from D5: arrow-function exports, return types with braces, and regex literals with quotes in handler bodies.
+
+**Review finding D5, remaining handler parsing (2026-12-22):**
+
+- `functionBlocks` now finds the function body after a return type containing object braces or generics and also reads `export const GET = async (...) => { ... }` arrow handlers (including single-parameter arrows). `findMatching` skips regex literals, so a quote inside `/["']/` does not end the scan. `tests/review-fixes.test.ts` adds the three regressions; D5 is complete with the route.js/route-group fix in #103.
 
 ## Next Up
 
