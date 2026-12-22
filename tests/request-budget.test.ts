@@ -249,4 +249,14 @@ describe('SP-ACC-014: the request budget, the stopping rule and the kill switch'
     assert.equal(blocked.sent, false);
     if (!blocked.sent) assert.equal(blocked.refusal, 'probe-limit');
   });
+
+  it('refills to exactly one token at the boundary despite floating-point accumulation', () => {
+    const meter = new RequestMeter({ total: 100, perSecond: 100, burst: 1 }, 0);
+    meter.spend(0);
+    for (let ms = 1; ms < 10; ms += 1) assert.equal(meter.canSpend(ms), false, `before boundary ${String(ms)}`);
+    assert.equal(meter.canSpend(10), true);
+    meter.spend(10);
+    for (let ms = 11; ms < 20; ms += 1) assert.equal(meter.canSpend(ms), false, `second boundary ${String(ms)}`);
+    assert.equal(meter.canSpend(20), true);
+  });
 });

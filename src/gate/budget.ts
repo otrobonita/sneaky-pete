@@ -51,6 +51,10 @@ export class RequestMeter {
     if (nowMs < this.lastMs) throw new RangeError('Time cannot go backwards for a request meter.');
     const elapsed = (nowMs - this.lastMs) / 1000;
     this.tokens = Math.min(this.budget.burst, this.tokens + elapsed * this.budget.perSecond);
+    // At an exact boundary such as 100 per second over 10 ms, repeated additions can leave
+    // 0.9999999999999999 tokens. Snap a value within a tiny tolerance of a whole number.
+    const whole = Math.round(this.tokens);
+    if (Math.abs(this.tokens - whole) < 1e-9) this.tokens = whole;
     this.lastMs = nowMs;
   }
 
