@@ -33,7 +33,7 @@
 - **`src/surfaces/`.** The command line.
 - **`src/compliance/`.** The 15 rules of the compliance check, including the document checks that were run by hand before.
 - **`tests/`.** Fifteen test files and their shared helpers.
-- **License.** The MIT License in [LICENSE.md](./LICENSE.md), with a notice in [LEGAL.md](./LEGAL.md) (2026-12-19).
+- **License.** The GNU Affero General Public License, version 3 (AGPL-3.0) in [LICENSE.md](./LICENSE.md), with a notice in [LEGAL.md](./LEGAL.md) (2026-12-23). It was the MIT License from 2026-12-19 until then.
 
 **After the build, the same day:**
 
@@ -559,7 +559,7 @@ extjsSupabase today; the four new adapters will be registered there. 	ests/graph
 
 - **The bigger plan.** The owner said a larger plan for the project would follow.
 - **Decisions:**
-  - The terms for contributions, and whether the engine moves to Apache-2.0, which [docs/open-by-heart.md](./docs/open-by-heart.md) recommends. The license itself is decided: MIT.
+  - The terms for contributions. The license itself is decided: AGPL-3.0, and not the Apache-2.0 that [docs/open-by-heart.md](./docs/open-by-heart.md) recommends.
   - A trademark clearance search for Sneaky Pete before any public launch.
   - Names in patterns. The rule followed in the code: a key format, a detector and a message get a neutral name, and a pattern holds the name of a tool, a command or a key prefix only where it cannot match without it. The owner has not confirmed this rule.
   - Which names stay in the cleaned documents. Open standards, laws, public bodies and foundations are named, and the name history names the package registries and the code host. Each file says at its top what it keeps. The owner has not confirmed that line.

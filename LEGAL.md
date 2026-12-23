@@ -2,19 +2,23 @@
 
 This notice says how the license applies and what it leaves to you. It is not legal advice, and no lawyer has reviewed it.
 
-Last changed: 2026-12-19.
+Last changed: 2026-12-23.
 
 ---
 
 ## License
 
-Sneaky Pete is released under the MIT License. The full text is in [LICENSE.md](./LICENSE.md).
+Sneaky Pete is released under the GNU Affero General Public License, version 3 (AGPL-3.0), and no later version. The full text is in [LICENSE.md](./LICENSE.md).
 
 Copyright (c) 2026 Jesper Karlsson.
 
-`LICENSE.md` holds the standard MIT text and nothing else, and it is the only license. This notice adds no condition to it and takes none away.
+`LICENSE.md` holds the standard AGPL-3.0 text and nothing else, and it is the only license. This notice adds no condition to it and takes none away.
 
 - The license covers the software and the documentation in this repository.
+- You may use, change and share Sneaky Pete, also commercially. If you share it, changed or not, or let others use a changed version over a network, you must offer them its source code under the same license.
+- The license does not require anyone to send changes back to this repository. It requires that the people who receive or use a changed version can get its source.
+- Running Sneaky Pete on your own code does not place that code under the license.
+- Versions published before 2026-12-23 were released under the MIT License. That permission still holds for those versions.
 - Text quoted from other sources, and the names and trademarks of others, remain theirs.
 - The license grants no right to the name Sneaky Pete. The name has not been through a trademark clearance search.
 

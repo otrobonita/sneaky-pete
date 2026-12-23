@@ -27,7 +27,7 @@ Pete doesn't claim to replace other pen-tests. He goes after current attack tech
 - [VERIFICATION.md](./VERIFICATION.md) — The verification register: every acceptance bar, the command that checks it, its honest current status, and what is not verified.
 - [CONTINUE.md](./CONTINUE.md) — The handover note: what is done, what comes next, and what is waiting on a decision.
 - [AGENTS.md](./AGENTS.md) — The working rules for coding agents and contributors: commands, project rules, safety, and how commits and pull requests are made.
-- [LICENSE.md](./LICENSE.md) and [LEGAL.md](./LEGAL.md) — The MIT License, and a notice on what the license leaves to you: permission to test, the law where you are, and what a report is and is not.
+- [LICENSE.md](./LICENSE.md) and [LEGAL.md](./LEGAL.md) — The GNU Affero General Public License, version 3 (AGPL-3.0), and a notice on what the license leaves to you: permission to test, the law where you are, and what a report is and is not.
 - [SECURITY.md](./SECURITY.md) — How to report a flaw in Sneaky Pete itself, privately.
 - [docs/baseline-references-benchmark.md](./docs/baseline-references-benchmark.md) — The origin document (Swedish): the idea of an accessible baseline pen-test, the legal questions to investigate, and the reference tools Sneaky Pete is compared against.
 - [docs/actors-overview.md](./docs/actors-overview.md) — Who is behind well-known breaches: organized groups, brokers, state actors, opportunists, social manipulators and insiders, how each works, and how much of it a classic pen-test catches. Victim companies and products are described, not named; attacker group names are kept.
@@ -233,7 +233,7 @@ Today:
 ```text
 Sneaky Pete/
   README.md  VISION.md  VERIFICATION.md  CONTINUE.md
-  LICENSE.md  LEGAL.md           the MIT License, and a notice on permission and local law
+  LICENSE.md  LEGAL.md           the AGPL-3.0, and a notice on permission and local law
   SECURITY.md                    how to report a flaw in Sneaky Pete itself
   docs/                          the origin document and five research reports
   docs/assets/logo.jpg           the first logo, no longer shown
@@ -261,6 +261,6 @@ The layout of the parts that are planned is in [specs/sneaky-pete-spec.md](./spe
 
 ## License
 
-Sneaky Pete is released under the MIT License. The text is in [LICENSE.md](./LICENSE.md). [LEGAL.md](./LEGAL.md) says what the license leaves to you: test only with the system owner's permission, and follow the law where you are.
+Sneaky Pete is released under the GNU Affero General Public License, version 3 (AGPL-3.0). The text is in [LICENSE.md](./LICENSE.md). You may use, change and share it. If you share it, changed or not, or let others use a changed version over a network, you must offer them its source code under the same license. [LEGAL.md](./LEGAL.md) says what the license leaves to you: test only with the system owner's permission, and follow the law where you are.
 
 Copyright (c) 2026 Jesper Karlsson
