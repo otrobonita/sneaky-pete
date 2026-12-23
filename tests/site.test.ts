@@ -81,6 +81,8 @@ describe('the public documentation site', () => {
     assert.match(home, /class="hero-media"/);
     assert.match(home, /<video controls preload="none"[^>]+poster="assets\/biography-poster\.webp"/);
 
+    assert.doesNotMatch(readFileSync(siteFile('assets/site.css'), 'utf8'), /box-shadow\s*:/);
+
     const film = html('film.html');
     assert.ok(film.includes(filmUrl));
     assert.match(film, /<video id="biography-film" controls preload="metadata"[^>]+poster="assets\/biography-poster\.webp"/);
