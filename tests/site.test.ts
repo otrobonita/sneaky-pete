@@ -61,6 +61,12 @@ describe('the public documentation site', () => {
     assert.ok(existsSync(siteFile('assets/site.css')));
   });
 
+  it('keeps the code block readable on the prose page with a stronger selector than inline code', () => {
+    const css = readFileSync(siteFile('assets/site.css'), 'utf8');
+    assert.match(css, /\.prose pre code,\s*\npre code \{\s*\n\s*padding: 0;[\s\S]*?background: transparent;[\s\S]*?color: inherit;/);
+    assert.match(html('evidence.html'), /<pre><code>git clone/);
+  });
+
   it('provides the supplied logo, real poster frame and video-ready hero and film page', () => {
     const logo = readFileSync(siteFile('assets/logo.webp'));
     assert.ok(logo.length > 10_000);
