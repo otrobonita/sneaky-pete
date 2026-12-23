@@ -386,7 +386,6 @@ p {
   border: 1px solid var(--ink);
   border-radius: 22px;
   background: var(--paper-deep);
-  box-shadow: 18px 18px 0 var(--ink);
 }
 
 .media-frame video {
@@ -400,7 +399,6 @@ p {
 .media-frame--light {
   border-color: var(--night-line);
   background: var(--night-lift);
-  box-shadow: none;
 }
 
 .media-caption {
@@ -450,10 +448,6 @@ p {
 
   .hero-media {
     max-width: 720px;
-  }
-
-  .media-frame {
-    box-shadow: 10px 10px 0 var(--ink);
   }
 }
 
@@ -899,7 +893,6 @@ blockquote {
   border: 1px solid var(--ink);
   border-radius: var(--radius);
   background: var(--night);
-  box-shadow: 10px 10px 0 var(--ink);
 }
 
 .film-stage video {
