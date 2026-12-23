@@ -73,7 +73,7 @@ export function sarifLog(report: RunReport, catalog: Catalog): Record<string, Js
     return result;
   });
   const run: Record<string, JsonValue> = {
-    tool: { driver: { name: 'sneaky-pete', version: '0.4.0', rules } },
+    tool: { driver: { name: 'sneaky-pete', version: '0.5.0', rules } },
     results,
     properties: {
       runId: report.run.runId,
