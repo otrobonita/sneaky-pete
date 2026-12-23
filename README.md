@@ -22,6 +22,7 @@ Pete doesn't claim to replace other pen-tests. He goes after current attack tech
 
 ## Key Documentation
 
+- [Sneaky Pete website](https://otrobonita.github.io/sneaky-pete/) — The public introduction for decision-makers: how it works, the 50 checks, the film, the podcast and the evidence. The source is in [`site/`](./site/README.md).
 - [VISION.md](./VISION.md) — The problem, the catalog of 50 breach classes, the three lanes, the core subsystems, the formulas, the roadmap and the sources.
 - [specs/sneaky-pete-spec.md](./specs/sneaky-pete-spec.md) — The canonical technical specification: data contracts, one rule per catalog entry, the security property graph, the scope gate, the proof oracles, self-scheduled runs, the command contract, and the acceptance bars `SP-ACC-001` through `SP-ACC-023`.
 - [VERIFICATION.md](./VERIFICATION.md) — The verification register: every acceptance bar, the command that checks it, its honest current status, and what is not verified.
@@ -237,6 +238,7 @@ Sneaky Pete/
   SECURITY.md                    how to report a flaw in Sneaky Pete itself
   docs/                          the origin document and five research reports
   docs/assets/logo.jpg           the first logo, no longer shown
+  site/                          static public site for decision-makers, published with GitHub Pages
   pete-character/                Pete as a character: three badges, the character sheets and a portrait
   specs/sneaky-pete-spec.md      the technical specification
   catalog/sneaky-pete-50.json    the 50 catalog entries

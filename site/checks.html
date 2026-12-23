@@ -1,0 +1,237 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>The Sneaky Pete 50 — the breach classes we look for</title>
+  <meta name="description" content="Browse the 50 breach classes in the Sneaky Pete catalog: unguarded routes, data-layer mistakes, identity flaws, secrets, injection, trust boundaries and AI-specific risks.">
+  <meta name="theme-color" content="#181914">
+  <link rel="icon" type="image/webp" href="assets/logo.webp">
+  <link rel="stylesheet" href="assets/site.css">
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to content</a>
+  <header class="site-header">
+    <div class="wrap header-inner">
+      <a class="brand" href="index.html" aria-label="Sneaky Pete home">
+        <img src="assets/logo.webp" alt="" width="48" height="48">
+        <span>Sneaky Pete</span>
+      </a>
+      <nav class="site-nav" aria-label="Primary">
+        <a href="how-it-works.html">How it works</a>
+        <a href="checks.html" aria-current="page">The 50 checks</a>
+        <a href="film.html">Film</a>
+        <a href="podcast.html">Podcast</a>
+        <a href="evidence.html">Evidence</a>
+        <a class="nav-github" href="https://github.com/otrobonita/sneaky-pete">Source <span aria-hidden="true">↗</span></a>
+      </nav>
+    </div>
+  </header>
+
+  <main id="main">
+    <section class="page-hero">
+      <div class="wrap">
+        <p class="breadcrumb"><a href="index.html">Home</a> / The 50 checks</p>
+        <p class="eyebrow">One catalog, ten families</p>
+        <h1>The Sneaky Pete 50.</h1>
+        <p class="lede">Fifty recurring ways software gets breached, especially when AI writes the first draft. One open catalog. One check per entry. Every finding tells you what it is — and what it is not.</p>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="wrap">
+        <div class="section-intro">
+          <div>
+            <p class="kicker">What the catalog covers</p>
+            <h2>From the route with no auth to the tool with no approval.</h2>
+          </div>
+          <div>
+            <p class="lede">The list is not a claim to rank every real-world vulnerability. It is a practical baseline drawn from repeated breach patterns in AI-assisted codebases.</p>
+            <p>All 50 entries are present in the catalog for v0.5.0. The 49 repository-reading rules run in lane 0; <strong>SP-35</strong> (race conditions on state changes) has no lane 0 rule and is reported as not tested by a repository scan.</p>
+          </div>
+        </div>
+
+        <div class="family-list">
+    <details class="family" open>
+      <summary>
+        <span class="family-letter">A</span>
+        <span class="family-name">Unguarded routes</span>
+        <span class="family-count">5 entries</span>
+      </summary>
+      <ul class="checks">
+        <li><span class="id">SP-01</span><span>State-changing route with no authentication</span></li>
+        <li><span class="id">SP-02</span><span>Object read without an owner check</span></li>
+        <li><span class="id">SP-03</span><span>Object update or delete without an owner check</span></li>
+        <li><span class="id">SP-04</span><span>Role check that exists only in the client</span></li>
+        <li><span class="id">SP-05</span><span>Guard defined but not wired, wired in the wrong order, or enforced only at the edge</span></li>
+      </ul>
+    </details>
+    <details class="family" open>
+      <summary>
+        <span class="family-letter">B</span>
+        <span class="family-name">Data layer and tenancy</span>
+        <span class="family-count">5 entries</span>
+      </summary>
+      <ul class="checks">
+        <li><span class="id">SP-06</span><span>Row-level security switched off on a table with user data</span></li>
+        <li><span class="id">SP-07</span><span>Row-level security on, but the policy allows everyone</span></li>
+        <li><span class="id">SP-08</span><span>Privileged database key reachable from client code</span></li>
+        <li><span class="id">SP-09</span><span>Open storage bucket or open database rules</span></li>
+        <li><span class="id">SP-10</span><span>Query without a tenant filter</span></li>
+      </ul>
+    </details>
+    <details class="family" open>
+      <summary>
+        <span class="family-letter">C</span>
+        <span class="family-name">Identity and sessions</span>
+        <span class="family-count">5 entries</span>
+      </summary>
+      <ul class="checks">
+        <li><span class="id">SP-11</span><span>Token not properly verified, or signed with a weak secret</span></li>
+        <li><span class="id">SP-12</span><span>Tokens that cannot be revoked or never expire</span></li>
+        <li><span class="id">SP-13</span><span>Predictable reset tokens and identifiers</span></li>
+        <li><span class="id">SP-14</span><span>Weak password storage and misuse of cryptography</span></li>
+        <li><span class="id">SP-15</span><span>Missing CSRF or OAuth state protection, open redirect</span></li>
+      </ul>
+    </details>
+    <details class="family" open>
+      <summary>
+        <span class="family-letter">D</span>
+        <span class="family-name">Secrets and configuration</span>
+        <span class="family-count">5 entries</span>
+      </summary>
+      <ul class="checks">
+        <li><span class="id">SP-16</span><span>Secret in source or in git history</span></li>
+        <li><span class="id">SP-17</span><span>Secret shipped to the browser</span></li>
+        <li><span class="id">SP-18</span><span>Development defaults left on in production</span></li>
+        <li><span class="id">SP-19</span><span>Permissive CORS combined with credentials</span></li>
+        <li><span class="id">SP-20</span><span>Missing security headers and cookie flags</span></li>
+      </ul>
+    </details>
+    <details class="family" open>
+      <summary>
+        <span class="family-letter">E</span>
+        <span class="family-name">Injection and unsafe output</span>
+        <span class="family-count">5 entries</span>
+      </summary>
+      <ul class="checks">
+        <li><span class="id">SP-21</span><span>Cross-site scripting</span></li>
+        <li><span class="id">SP-22</span><span>Log injection, secrets in logs, no security logging</span></li>
+        <li><span class="id">SP-23</span><span>SQL or NoSQL injection through raw-query escape hatches</span></li>
+        <li><span class="id">SP-24</span><span>Code-execution sinks: shell, eval, unsafe deserialization</span></li>
+        <li><span class="id">SP-25</span><span>Path traversal and unrestricted upload</span></li>
+      </ul>
+    </details>
+    <details class="family" open>
+      <summary>
+        <span class="family-letter">F</span>
+        <span class="family-name">Trust boundary</span>
+        <span class="family-count">5 entries</span>
+      </summary>
+      <ul class="checks">
+        <li><span class="id">SP-26</span><span>Server-side request forgery</span></li>
+        <li><span class="id">SP-27</span><span>Webhook accepted without a signature check</span></li>
+        <li><span class="id">SP-28</span><span>Server trusts values the client computed</span></li>
+        <li><span class="id">SP-29</span><span>Types checked at compile time only, no validation at runtime</span></li>
+        <li><span class="id">SP-30</span><span>Privileged fields writable by the caller, or returned to the caller</span></li>
+      </ul>
+    </details>
+    <details class="family" open>
+      <summary>
+        <span class="family-letter">G</span>
+        <span class="family-name">Resources and failure handling</span>
+        <span class="family-count">5 entries</span>
+      </summary>
+      <ul class="checks">
+        <li><span class="id">SP-31</span><span>No brute-force limit on login and reset</span></li>
+        <li><span class="id">SP-32</span><span>No quota on costly operations</span></li>
+        <li><span class="id">SP-33</span><span>Unbounded inputs</span></li>
+        <li><span class="id">SP-34</span><span>Errors that fail open</span></li>
+        <li><span class="id">SP-35</span><span>Race conditions on state changes</span></li>
+      </ul>
+    </details>
+    <details class="family" open>
+      <summary>
+        <span class="family-letter">H</span>
+        <span class="family-name">Supply chain and delivery</span>
+        <span class="family-count">5 entries</span>
+      </summary>
+      <ul class="checks">
+        <li><span class="id">SP-36</span><span>Hallucinated or look-alike package</span></li>
+        <li><span class="id">SP-37</span><span>Known-exploited dependency that the code can reach</span></li>
+        <li><span class="id">SP-38</span><span>Unpinned dependencies and install scripts</span></li>
+        <li><span class="id">SP-39</span><span>Weak settings in pipeline workflows</span></li>
+        <li><span class="id">SP-40</span><span>Unsafe container and infrastructure defaults</span></li>
+      </ul>
+    </details>
+    <details class="family" open>
+      <summary>
+        <span class="family-letter">I</span>
+        <span class="family-name">Agent residue</span>
+        <span class="family-count">5 entries</span>
+      </summary>
+      <ul class="checks">
+        <li><span class="id">SP-41</span><span>Verification switched off and left off</span></li>
+        <li><span class="id">SP-42</span><span>Quality gates that cannot fail</span></li>
+        <li><span class="id">SP-43</span><span>Test or debug backdoors reachable in production</span></li>
+        <li><span class="id">SP-44</span><span>Placeholder security that always says yes</span></li>
+        <li><span class="id">SP-45</span><span>Secrets or hidden instructions in agent configuration files</span></li>
+      </ul>
+    </details>
+    <details class="family" open>
+      <summary>
+        <span class="family-letter">J</span>
+        <span class="family-name">AI features inside the app</span>
+        <span class="family-count">5 entries</span>
+      </summary>
+      <ul class="checks">
+        <li><span class="id">SP-46</span><span>Model output sent to a dangerous sink</span></li>
+        <li><span class="id">SP-47</span><span>Untrusted content driving tools that have side effects</span></li>
+        <li><span class="id">SP-48</span><span>MCP server or tool endpoint without authentication</span></li>
+        <li><span class="id">SP-49</span><span>Model key or system prompt exposed to the client</span></li>
+        <li><span class="id">SP-50</span><span>Retrieval store without per-user isolation</span></li>
+      </ul>
+    </details>
+        </div>
+
+        <div class="callout" style="margin-top:2.5rem;">
+          <p><strong>Read the full entries.</strong> The <a href="https://github.com/otrobonita/sneaky-pete/blob/main/VISION.md">product vision</a> describes every family and its sources, while the <a href="https://github.com/otrobonita/sneaky-pete/blob/main/specs/sneaky-pete-spec.md">technical specification</a> gives the exact rule for each check.</p>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="wrap">
+      <div class="footer-grid">
+        <div>
+          <a class="footer-brand" href="index.html"><img src="assets/logo.webp" alt="" width="58" height="58"><span>Sneaky Pete</span></a>
+          <p>A first security snoop for software written with AI: fifty checks, three lanes, and honest limits.</p>
+        </div>
+        <div>
+          <h2>Explore</h2>
+          <ul>
+            <li><a href="how-it-works.html">How it works</a></li>
+            <li><a href="checks.html">The 50 checks</a></li>
+            <li><a href="film.html">Film</a></li>
+            <li><a href="podcast.html">Podcast</a></li>
+          </ul>
+        </div>
+        <div>
+          <h2>Read</h2>
+          <ul>
+            <li><a href="evidence.html">Evidence</a></li>
+            <li><a href="https://github.com/otrobonita/sneaky-pete/blob/main/VERIFICATION.md">Verification register</a></li>
+            <li><a href="https://github.com/otrobonita/sneaky-pete/blob/main/specs/sneaky-pete-spec.md">Technical specification</a></li>
+            <li><a href="https://github.com/otrobonita/sneaky-pete">Source code</a></li>
+          </ul>
+        </div>
+      </div>
+      <div class="footer-bottom">
+        <span>Use Sneaky Pete only on systems you own or have permission to test.</span>
+        <span>Open source · AGPL-3.0 license · v0.5.0</span>
+      </div>
+    </div>
+  </footer>
+</body>
+</html>
