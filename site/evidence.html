@@ -1,0 +1,182 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Evidence — how Sneaky Pete is checked</title>
+  <meta name="description" content="Sneaky Pete's claims are tied to executable acceptance bars, deterministic reports and a public verification register.">
+  <meta name="theme-color" content="#181914">
+  <link rel="icon" type="image/webp" href="assets/logo.webp">
+  <link rel="stylesheet" href="assets/site.css">
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to content</a>
+  <header class="site-header">
+    <div class="wrap header-inner">
+      <a class="brand" href="index.html" aria-label="Sneaky Pete home">
+        <img src="assets/logo.webp" alt="" width="48" height="48">
+        <span>Sneaky Pete</span>
+      </a>
+      <nav class="site-nav" aria-label="Primary">
+        <a href="how-it-works.html">How it works</a>
+        <a href="checks.html">The 50 checks</a>
+        <a href="film.html">Film</a>
+        <a href="podcast.html">Podcast</a>
+        <a href="evidence.html" aria-current="page">Evidence</a>
+        <a class="nav-github" href="https://github.com/otrobonita/sneaky-pete">Source <span aria-hidden="true">↗</span></a>
+      </nav>
+    </div>
+  </header>
+
+  <main id="main">
+    <section class="page-hero">
+      <div class="wrap">
+        <p class="breadcrumb"><a href="index.html">Home</a> / Evidence</p>
+        <p class="eyebrow">Claim, command, result</p>
+        <h1>Show the work.</h1>
+        <p class="lede">Sneaky Pete says what it checks, what it found and what it could not test. The same standard applies to Pete itself: every acceptance bar names the command that checks it.</p>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="wrap">
+        <dl class="stats" style="border-top:1px solid var(--line); color: var(--ink);">
+          <div class="stat" style="border-color: var(--line);">
+            <dt style="color: var(--brass);">23/23</dt>
+            <dd style="color: var(--muted);">acceptance bars checked in the public verification register.</dd>
+          </div>
+          <div class="stat" style="border-color: var(--line);">
+            <dt style="color: var(--brass);">570</dt>
+            <dd style="color: var(--muted);">tests in the v0.5.0 verification run, in 37 test files.</dd>
+          </div>
+          <div class="stat" style="border-color: var(--line);">
+            <dt style="color: var(--brass);">15</dt>
+            <dd style="color: var(--muted);">compliance rules check the repository against its own promises.</dd>
+          </div>
+          <div class="stat" style="border-color: var(--line);">
+            <dt style="color: var(--brass);">0</dt>
+            <dd style="color: var(--muted);">runtime dependencies in the engine.</dd>
+          </div>
+        </dl>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="wrap">
+        <div class="section-intro">
+          <div>
+            <p class="kicker">The register</p>
+            <h2>Every promise has a place in the repository.</h2>
+          </div>
+          <div>
+            <p class="lede">The documentation is part of the system. Start with the register, then follow a claim to its evidence.</p>
+          </div>
+        </div>
+
+        <ul class="feature-list">
+          <li>
+            <strong><a href="https://github.com/otrobonita/sneaky-pete/blob/main/VERIFICATION.md">Verification register</a></strong>
+            <span>All 23 acceptance bars, their current status, the command that verifies each one, and the limits of what that means.</span>
+          </li>
+          <li>
+            <strong><a href="https://github.com/otrobonita/sneaky-pete/blob/main/specs/sneaky-pete-spec.md">Technical specification</a></strong>
+            <span>The authoritative contract: data types, scope rules, the graph, proof oracles, formulas, commands and acceptance bars.</span>
+          </li>
+          <li>
+            <strong><a href="https://github.com/otrobonita/sneaky-pete/blob/main/VISION.md">Product vision</a></strong>
+            <span>The problem, the full catalog of 50 classes, the three lanes, the roadmap and the sources behind the design.</span>
+          </li>
+          <li>
+            <strong><a href="https://github.com/otrobonita/sneaky-pete/blob/main/README.md">README and release notes</a></strong>
+            <span>What runs today, how to try it on a generated example, exit codes, report semantics and the roadmap.</span>
+          </li>
+          <li>
+            <strong><a href="https://github.com/otrobonita/sneaky-pete/blob/main/LEGAL.md">Legal and safety notice</a></strong>
+            <span>Authorized testing only. What the license leaves to the user, and what a report is and is not.</span>
+          </li>
+        </ul>
+      </div>
+    </section>
+
+    <section class="section section--dark">
+      <div class="wrap">
+        <div class="section-intro">
+          <div>
+            <p class="kicker">What we do not claim</p>
+            <h2>Honest status is a feature.</h2>
+          </div>
+          <div>
+            <p class="lede">A security tool earns trust by being precise about the edges of its knowledge. These limits are written into the product, not hidden in a footnote.</p>
+          </div>
+        </div>
+        <div class="card-grid">
+          <article class="card">
+            <span class="number">Not a certification</span>
+            <h3>Pete does not replace a pen-test.</h3>
+            <p>A scan gives a baseline and a list of fixes to inspect. It does not certify the system as secure.</p>
+          </article>
+          <article class="card">
+            <span class="number">Not every match is proof</span>
+            <h3>Probable is labelled probable.</h3>
+            <p>In this release most lane 0 findings are probable pattern matches. Proof requires the oracle and is reported as such.</p>
+          </article>
+          <article class="card">
+            <span class="number">Not a clean bill of health</span>
+            <h3>What was not tested stays visible.</h3>
+            <p>Coverage rows, skipped files, stale content and exhausted budgets are part of the report, not a footnote.</p>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="wrap prose narrow">
+        <p class="kicker">Reproduce it locally</p>
+        <h2>Run the checks yourself.</h2>
+        <p>The engine needs Node.js 22 or later and has no runtime dependencies.</p>
+        <pre><code>git clone https://github.com/otrobonita/sneaky-pete.git
+cd sneaky-pete
+npm ci
+npm run verify</code></pre>
+        <p>The verify command type-checks, builds, runs the tests, runs the compliance check and compares the README example report byte for byte. After it, the command line is at <code>dist/src/surfaces/bin.js</code>; the package exposes it as <code>sneaky-pete</code>.</p>
+        <div class="callout">
+          <p><strong>Not independently reviewed here.</strong> The register records what has and has not been verified. A public release should still be reviewed through the release-integrity steps in the specification.</p>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="wrap">
+      <div class="footer-grid">
+        <div>
+          <a class="footer-brand" href="index.html"><img src="assets/logo.webp" alt="" width="58" height="58"><span>Sneaky Pete</span></a>
+          <p>A first security snoop for software written with AI: fifty checks, three lanes, and honest limits.</p>
+        </div>
+        <div>
+          <h2>Explore</h2>
+          <ul>
+            <li><a href="how-it-works.html">How it works</a></li>
+            <li><a href="checks.html">The 50 checks</a></li>
+            <li><a href="film.html">Film</a></li>
+            <li><a href="podcast.html">Podcast</a></li>
+          </ul>
+        </div>
+        <div>
+          <h2>Read</h2>
+          <ul>
+            <li><a href="evidence.html">Evidence</a></li>
+            <li><a href="https://github.com/otrobonita/sneaky-pete/blob/main/VERIFICATION.md">Verification register</a></li>
+            <li><a href="https://github.com/otrobonita/sneaky-pete/blob/main/specs/sneaky-pete-spec.md">Technical specification</a></li>
+            <li><a href="https://github.com/otrobonita/sneaky-pete">Source code</a></li>
+          </ul>
+        </div>
+      </div>
+      <div class="footer-bottom">
+        <span>Use Sneaky Pete only on systems you own or have permission to test.</span>
+        <span>Open source · MIT license · v0.5.0</span>
+      </div>
+    </div>
+  </footer>
+</body>
+</html>

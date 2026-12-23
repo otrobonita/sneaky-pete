@@ -1,0 +1,246 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Sneaky Pete — your first security snoop</title>
+  <meta name="description" content="Sneaky Pete is an open-source baseline security review for AI-written code: fifty checks, three lanes, and evidence you can inspect.">
+  <meta name="theme-color" content="#181914">
+  <link rel="icon" type="image/webp" href="assets/logo.webp">
+  <link rel="stylesheet" href="assets/site.css">
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to content</a>
+  <header class="site-header">
+    <div class="wrap header-inner">
+      <a class="brand" href="index.html" aria-label="Sneaky Pete home">
+        <img src="assets/logo.webp" alt="" width="48" height="48">
+        <span>Sneaky Pete</span>
+      </a>
+      <nav class="site-nav" aria-label="Primary">
+        <a href="how-it-works.html">How it works</a>
+        <a href="checks.html">The 50 checks</a>
+        <a href="film.html">Film</a>
+        <a href="podcast.html">Podcast</a>
+        <a href="evidence.html">Evidence</a>
+        <a class="nav-github" href="https://github.com/otrobonita/sneaky-pete">Source <span aria-hidden="true">↗</span></a>
+      </nav>
+    </div>
+  </header>
+
+  <main id="main">
+    <section class="hero" id="top">
+      <div class="wrap hero-grid">
+        <div>
+          <p class="eyebrow">Open-source security review for AI-written code</p>
+          <h1>Your code passed review. <em>What did it miss?</em></h1>
+          <p class="lede">Sneaky Pete looks for the missing guards and quiet defaults that let AI-written software fail — then shows you the evidence behind every finding.</p>
+          <div class="actions">
+            <a class="button" href="film.html">Watch the film <span aria-hidden="true">↗</span></a>
+            <a class="button button--quiet" href="how-it-works.html">How it works</a>
+          </div>
+          <ul class="credential-row" aria-label="At a glance">
+            <li>Open source</li>
+            <li>49 repository checks</li>
+            <li>23/23 acceptance bars checked</li>
+          </ul>
+        </div>
+
+        <aside class="hero-media" aria-label="The biography of Sneaky Pete — film">
+          <div class="media-frame">
+            <video controls preload="none" playsinline poster="assets/biography-poster.webp" aria-label="The biography of Sneaky Pete, film trailer">
+              <source src="https://cdn-media.otrobonita.com/videos/the-biography-of-sneaky-pete_small.mp4" type="video/mp4">
+              <track kind="captions" src="media/the-biography-of-sneaky-pete.en.vtt" srclang="en" label="English (in preparation)">
+              Your browser cannot play this film. <a href="https://cdn-media.otrobonita.com/videos/the-biography-of-sneaky-pete_small.mp4">Download the film.</a>
+            </video>
+          </div>
+          <div class="media-caption">
+            <strong>The biography of Sneaky Pete</strong>
+            <span>4 min 5 sec</span>
+          </div>
+        </aside>
+      </div>
+    </section>
+
+    <section class="section" id="why">
+      <div class="wrap">
+        <div class="section-intro">
+          <div>
+            <p class="kicker">Why Pete exists</p>
+            <h2>A green pipeline is not a clean bill of health.</h2>
+          </div>
+          <div>
+            <p class="lede">AI makes the first draft fast. It also produces code that compiles, passes tests, and feels finished — while a missing authentication check or an exposed key waits on a path nobody reviewed.</p>
+            <p class="lede">Sneaky Pete goes after those gaps first. It is a baseline security check for teams that want a clearer view before the expensive engagement, without pretending that a scan replaces one.</p>
+          </div>
+        </div>
+
+        <div class="card-grid">
+          <article class="card">
+            <span class="number">01 / Find the gap</span>
+            <h3>The bug is the path nobody checked.</h3>
+            <p>Tests exercise the happy path. Linters look at lines. Pete reads routes, guards and data policies together and looks for the guard that is missing on one way through.</p>
+          </article>
+          <article class="card">
+            <span class="number">02 / Prove the claim</span>
+            <h3>Readable evidence beats a score.</h3>
+            <p>Reports are deterministic and hash-chained. Each finding carries its location, the checks that ran and what the result does — and does not — prove.</p>
+          </article>
+          <article class="card">
+            <span class="number">03 / Know the limit</span>
+            <h3>It tells you what it did not test.</h3>
+            <p>Coverage is part of every report. If a check could not run, or a finding is only probable, the report says so in plain language.</p>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="wrap">
+        <div class="section-intro">
+          <div>
+            <p class="kicker">How it works</p>
+            <h2>From permission to a report you can inspect.</h2>
+          </div>
+          <div>
+            <p class="lede">Pete is designed around a simple rule: a security result is only useful if you can see how it was reached.</p>
+          </div>
+        </div>
+        <ol class="steps">
+          <li class="step">
+            <span class="number">01</span>
+            <h3>Scope</h3>
+            <p>A person signs the scope. Nothing starts outside it, and the kill switch stays in the operator's hands.</p>
+          </li>
+          <li class="step">
+            <span class="number">02</span>
+            <h3>Read</h3>
+            <p>Pete models entries, guards, data policies and sinks from the repository before any check runs.</p>
+          </li>
+          <li class="step">
+            <span class="number">03</span>
+            <h3>Prove</h3>
+            <p>Patterns raise the signal. Proof and calibrated probability keep a probable finding from sounding certain.</p>
+          </li>
+          <li class="step">
+            <span class="number">04</span>
+            <h3>Report</h3>
+            <p>The verdict comes first. Then the coverage, the fix order, the evidence and what the run never tested.</p>
+          </li>
+        </ol>
+        <div class="actions">
+          <a class="button button--quiet" href="how-it-works.html">Read the method</a>
+        </div>
+      </div>
+    </section>
+
+    <section class="section section--dark" aria-labelledby="numbers-title">
+      <div class="wrap">
+        <p class="kicker" id="numbers-title">The shape of the coverage</p>
+        <dl class="stats">
+          <div class="stat">
+            <dt>50</dt>
+            <dd>breach classes in one open catalog — from unguarded routes to unsafe model output.</dd>
+          </div>
+          <div class="stat">
+            <dt>3</dt>
+            <dd>lanes: read the repository, test a disposable local copy, or touch a signed live target.</dd>
+          </div>
+          <div class="stat">
+            <dt>23/23</dt>
+            <dd>acceptance bars checked by executable tests in the verification register.</dd>
+          </div>
+          <div class="stat">
+            <dt>0</dt>
+            <dd>runtime dependencies. The engine is small enough to read and keep.</dd>
+          </div>
+        </dl>
+      </div>
+    </section>
+
+    <section class="section section--dark" aria-labelledby="stories-title">
+      <div class="wrap">
+        <p class="kicker">Stories</p>
+        <h2 id="stories-title">Meet the person behind the tool.</h2>
+        <p class="lede" style="max-width: 58ch;">A film about the journey behind Sneaky Pete, and a podcast episode about the vulnerabilities AI-assisted code leaves behind. Both are made for the people deciding how their teams should review code.</p>
+
+        <div class="story-grid">
+          <article class="story">
+            <a class="story__media" href="film.html" aria-label="Watch The biography of Sneaky Pete">
+              <img src="assets/biography-poster.webp" alt="A man pictured in a stark room in a still from The biography of Sneaky Pete" width="832" height="480" loading="lazy">
+            </a>
+            <div class="story__body">
+              <h3>The biography of Sneaky Pete</h3>
+              <p>A short film. See how Pete got here, and why the first look before the expensive test matters.</p>
+              <a class="button button--light" href="film.html">Watch the film <span aria-hidden="true">↗</span></a>
+            </div>
+          </article>
+
+          <article class="story story--podcast">
+            <div class="podcast-cover">
+              <img src="assets/logo.webp" alt="" width="160" height="160" loading="lazy">
+            </div>
+            <div class="story__body">
+              <h3>Sneaky Pete catches AI code vulnerabilities</h3>
+              <p>A podcast episode about the code review gap, what Pete looks for, and where a human pen-test still belongs.</p>
+              <a class="button button--light" href="podcast.html">Listen to the episode <span aria-hidden="true">↗</span></a>
+            </div>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" aria-labelledby="scrutiny-title">
+      <div class="wrap">
+        <div class="section-intro">
+          <div>
+            <p class="kicker">Built for scrutiny</p>
+            <h2 id="scrutiny-title">The claims are written down and testable.</h2>
+          </div>
+          <div>
+            <p class="lede">Sneaky Pete is not a black box with a risk score. Its catalog, rules, formulas and coverage are public, and the verification register names the command behind every acceptance bar.</p>
+            <div class="actions">
+              <a class="button" href="evidence.html">See the evidence</a>
+              <a class="button button--quiet" href="https://github.com/otrobonita/sneaky-pete/blob/main/README.md">Read the README <span aria-hidden="true">↗</span></a>
+            </div>
+          </div>
+        </div>
+        <blockquote>“A clean report says nothing about the entries that were not tested.” — Sneaky Pete's report</blockquote>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="wrap">
+      <div class="footer-grid">
+        <div>
+          <a class="footer-brand" href="index.html"><img src="assets/logo.webp" alt="" width="58" height="58"><span>Sneaky Pete</span></a>
+          <p>A first security snoop for software written with AI: fifty checks, three lanes, and honest limits.</p>
+        </div>
+        <div>
+          <h2>Explore</h2>
+          <ul>
+            <li><a href="how-it-works.html">How it works</a></li>
+            <li><a href="checks.html">The 50 checks</a></li>
+            <li><a href="film.html">Film</a></li>
+            <li><a href="podcast.html">Podcast</a></li>
+          </ul>
+        </div>
+        <div>
+          <h2>Read</h2>
+          <ul>
+            <li><a href="evidence.html">Evidence</a></li>
+            <li><a href="https://github.com/otrobonita/sneaky-pete/blob/main/VERIFICATION.md">Verification register</a></li>
+            <li><a href="https://github.com/otrobonita/sneaky-pete/blob/main/specs/sneaky-pete-spec.md">Technical specification</a></li>
+            <li><a href="https://github.com/otrobonita/sneaky-pete">Source code</a></li>
+          </ul>
+        </div>
+      </div>
+      <div class="footer-bottom">
+        <span>Use Sneaky Pete only on systems you own or have permission to test.</span>
+        <span>Open source · MIT license · v0.5.0</span>
+      </div>
+    </div>
+  </footer>
+</body>
+</html>

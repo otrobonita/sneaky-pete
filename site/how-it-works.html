@@ -1,0 +1,226 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>How Sneaky Pete works — a baseline security review you can inspect</title>
+  <meta name="description" content="How Sneaky Pete finds and proves missing security guards in AI-written code: three lanes, one scope gate, and a report that leads with the verdict.">
+  <meta name="theme-color" content="#181914">
+  <link rel="icon" type="image/webp" href="assets/logo.webp">
+  <link rel="stylesheet" href="assets/site.css">
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to content</a>
+  <header class="site-header">
+    <div class="wrap header-inner">
+      <a class="brand" href="index.html" aria-label="Sneaky Pete home">
+        <img src="assets/logo.webp" alt="" width="48" height="48">
+        <span>Sneaky Pete</span>
+      </a>
+      <nav class="site-nav" aria-label="Primary">
+        <a href="how-it-works.html" aria-current="page">How it works</a>
+        <a href="checks.html">The 50 checks</a>
+        <a href="film.html">Film</a>
+        <a href="podcast.html">Podcast</a>
+        <a href="evidence.html">Evidence</a>
+        <a class="nav-github" href="https://github.com/otrobonita/sneaky-pete">Source <span aria-hidden="true">↗</span></a>
+      </nav>
+    </div>
+  </header>
+
+  <main id="main">
+    <section class="page-hero">
+      <div class="wrap">
+        <p class="breadcrumb"><a href="index.html">Home</a> / How it works</p>
+        <p class="eyebrow">A baseline check, not a black box</p>
+        <h1>A second pair of eyes for the paths review misses.</h1>
+        <p class="lede">Sneaky Pete reads the repository the way an attacker would look for an opening: what can be reached, what guard stands in front of it, and what happens when that guard is absent.</p>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="wrap">
+        <div class="section-intro">
+          <div>
+            <p class="kicker">What it looks for</p>
+            <h2>The bug is often what did not happen.</h2>
+          </div>
+          <div>
+            <p class="lede">A linter sees a line. A test sees a path you wrote a test for. Pete asks a different question: for this route, this query, this file or this tool, is there a guard on <em>every</em> way in?</p>
+            <p>That covers missing authentication, owner and tenant checks, permissive data policies, secrets in client code, unsafe output sinks, broken trust boundaries, missing limits and errors that fail open.</p>
+          </div>
+        </div>
+
+        <div class="pillars">
+          <div class="pillar">
+            <strong>50 classes</strong>
+            <p>One open catalog of recurring breach patterns in AI-written applications, from routes to agent configuration.</p>
+          </div>
+          <div class="pillar">
+            <strong>49 repository checks</strong>
+            <p>Lane 0 rules read the repository only: no network, no target code, no changes. One class, SP-35, has no lane 0 rule.</p>
+          </div>
+          <div class="pillar">
+            <strong>Evidence first</strong>
+            <p>Every finding has a location, a check, a probability and the limits of what the check proves.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="wrap">
+        <div class="section-intro">
+          <div>
+            <p class="kicker">Three lanes, one gate</p>
+            <h2>Start with the safest scan. Go deeper only when the scope says so.</h2>
+          </div>
+          <div>
+            <p class="lede">The scope gate decides which lanes may run. Active testing never starts without a permission token signed by a registered person.</p>
+          </div>
+        </div>
+
+        <div class="card-grid">
+          <article class="card">
+            <span class="number">Lane 0 / Read</span>
+            <h3>The repository, untouched.</h3>
+            <p>Static checks read source, configuration and git history. No code from the target is executed and no request is sent.</p>
+          </article>
+          <article class="card">
+            <span class="number">Lane 1 / Local copy</span>
+            <h3>A disposable copy. Synthetic data.</h3>
+            <p>Deeper checks run against a local copy on loopback, with canaries planted by Pete and removed at the end.</p>
+          </article>
+          <article class="card">
+            <span class="number">Lane 2 / Live</span>
+            <h3>A signed scope, a reviewed jurisdiction pack.</h3>
+            <p>Live checks send read requests and write only to objects Pete created. A reviewed jurisdiction pack and a control proof are required.</p>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="wrap">
+        <div class="section-intro">
+          <div>
+            <p class="kicker">From event to answer</p>
+            <h2>Designed to run again when the code changes.</h2>
+          </div>
+          <div>
+            <p class="lede">A commit, a dependency change, a deploy or a new environment can select a tier of checks. The planner uses only the scope, token and windows the owner signed.</p>
+          </div>
+        </div>
+        <ol class="steps">
+          <li class="step">
+            <span class="number">01</span>
+            <h3>Scope</h3>
+            <p>The service, hosts, lanes, time windows and budgets are written down in a scope file. A person signs a standing token.</p>
+          </li>
+          <li class="step">
+            <span class="number">02</span>
+            <h3>Read</h3>
+            <p>Pete builds a model of entries, guards, sinks and data policies. Rules run one at a time through the same read-only view.</p>
+          </li>
+          <li class="step">
+            <span class="number">03</span>
+            <h3>Prove or estimate</h3>
+            <p>A proof makes a finding proven. Otherwise the report gives a calibrated probability, an indicator, or says the check could not run.</p>
+          </li>
+          <li class="step">
+            <span class="number">04</span>
+            <h3>Report</h3>
+            <p>The verdict, coverage, minimum fix set, findings by family and a plain-language explanation are written with a hash-chained evidence log.</p>
+          </li>
+        </ol>
+      </div>
+    </section>
+
+    <section class="section section--dark">
+      <div class="wrap">
+        <div class="section-intro">
+          <div>
+            <p class="kicker">What the report does</p>
+            <h2>It leads with the answer — and keeps the caveats visible.</h2>
+          </div>
+          <div>
+            <p class="lede">Every report has seven sections, in the same order. The first line says what was found and what was not tested. Nothing critical is buried.</p>
+          </div>
+        </div>
+        <ol class="steps">
+          <li class="step">
+            <span class="number">01</span>
+            <h3>Verdict</h3>
+            <p>How many findings, the first fix, and the size of the blind spot.</p>
+          </li>
+          <li class="step">
+            <span class="number">02</span>
+            <h3>Coverage</h3>
+            <p>What was tested, what was not, and why. A clean result is never called a clean bill of health.</p>
+          </li>
+          <li class="step">
+            <span class="number">03</span>
+            <h3>Fix first</h3>
+            <p>The smallest set of fixes that closes the most attack paths.</p>
+          </li>
+          <li class="step">
+            <span class="number">04</span>
+            <h3>Evidence</h3>
+            <p>The content digest, the event chain and how to verify the report yourself.</p>
+          </li>
+        </ol>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="wrap prose narrow">
+        <p class="kicker">The limits, stated plainly</p>
+        <h2>What Pete does not claim.</h2>
+        <ul>
+          <li>It does not replace a human pen-test and does not grant a certification.</li>
+          <li>Most lane 0 findings are probable patterns, not proof. The report keeps that distinction visible.</li>
+          <li>It reports what was not tested. A report on one repository can leave stack-specific checks with no applicable files.</li>
+          <li>It runs only where the owner has permission. A scope token is an authorization mechanism, not legal advice.</li>
+        </ul>
+        <div class="actions">
+          <a class="button" href="evidence.html">See how the claims are checked</a>
+          <a class="button button--quiet" href="checks.html">Browse the 50 checks</a>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="wrap">
+      <div class="footer-grid">
+        <div>
+          <a class="footer-brand" href="index.html"><img src="assets/logo.webp" alt="" width="58" height="58"><span>Sneaky Pete</span></a>
+          <p>A first security snoop for software written with AI: fifty checks, three lanes, and honest limits.</p>
+        </div>
+        <div>
+          <h2>Explore</h2>
+          <ul>
+            <li><a href="how-it-works.html">How it works</a></li>
+            <li><a href="checks.html">The 50 checks</a></li>
+            <li><a href="film.html">Film</a></li>
+            <li><a href="podcast.html">Podcast</a></li>
+          </ul>
+        </div>
+        <div>
+          <h2>Read</h2>
+          <ul>
+            <li><a href="evidence.html">Evidence</a></li>
+            <li><a href="https://github.com/otrobonita/sneaky-pete/blob/main/VERIFICATION.md">Verification register</a></li>
+            <li><a href="https://github.com/otrobonita/sneaky-pete/blob/main/specs/sneaky-pete-spec.md">Technical specification</a></li>
+            <li><a href="https://github.com/otrobonita/sneaky-pete">Source code</a></li>
+          </ul>
+        </div>
+      </div>
+      <div class="footer-bottom">
+        <span>Use Sneaky Pete only on systems you own or have permission to test.</span>
+        <span>Open source · MIT license · v0.5.0</span>
+      </div>
+    </div>
+  </footer>
+</body>
+</html>
