@@ -13,7 +13,7 @@ Working rules for coding agents in this repository. Read this file before acting
 | [VISION.md](./VISION.md) | The product vision, the catalog of 50, the formulas and the look-back trail (section 10) |
 | [VERIFICATION.md](./VERIFICATION.md) | Every acceptance bar, its command and its honest status, and what is not verified |
 | [CONTINUE.md](./CONTINUE.md) | The handover state: what is done, what is next, what waits on the owner |
-| [LICENSE.md](./LICENSE.md), [LEGAL.md](./LEGAL.md) | The MIT License, and what it leaves to the user |
+| [LICENSE.md](./LICENSE.md), [LEGAL.md](./LEGAL.md) | The GNU Affero General Public License, version 3 (AGPL-3.0), and what it leaves to the user |
 | [SECURITY.md](./SECURITY.md) | How to report a flaw in Pete itself |
 
 Start a session by reading `CONTINUE.md`, then the README's roadmap.
