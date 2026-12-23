@@ -17,6 +17,7 @@ import { privateKeyFromSeed, signEd25519 } from '../gate/ed25519.js';
 import { STOP_FILE, stopFilePresent } from '../gate/killswitch.js';
 import { DirectoryRepositoryView } from '../repo/directory-view.js';
 import { readHeadCommit } from '../repo/git.js';
+import { verifyHypothesis } from '../report/hypothesis.js';
 import { verifyReport } from '../report/ledger.js';
 import { renderPlain } from '../report/plain.js';
 import { StaleContentError, scanLaneZero } from '../report/scan.js';
@@ -42,6 +43,7 @@ export const COMMANDS: readonly string[] = [
   'bench run',
   'compliance',
   'report verify',
+  'verify-hypothesis',
 ];
 
 const USAGE = `sneaky-pete <command> [flags]
@@ -54,13 +56,15 @@ Commands
   bench run                Count the recall matrix on the twin pairs
   compliance [path]        Check a Sneaky Pete repository against its own rules
   report verify <file>     Check a report's evidence chain and its signature
+  verify-hypothesis <path> Run one lane 0 check for --entry and --subject
 
 Flags
   --json                   Write canonical JSON to standard output and nothing else
   --lane <n>               scan: the lane to run. Only lane 0 runs in this version
   --seed <n>               scan: the seed to record (default 0). bench generate: the twin's seed
   --now <time>             scan: the time to record, such as 2026-12-19T10:00:00Z
-  --entry <id>             bench generate: the catalog entry
+  --entry <id>             bench generate: the catalog entry. verify-hypothesis: the entry
+  --subject <text>         verify-hypothesis: the subject, such as a detector's subject
   --out <path>             bench generate: the folder. bench run: the file for the matrix
   --signing-key <file>     scan: sign the report with the Ed25519 seed in this file
   --key <base64url>        report verify: the signer's public key for a signed report
@@ -85,6 +89,7 @@ const OPTIONS = {
   seed: { type: 'string' },
   now: { type: 'string' },
   entry: { type: 'string' },
+  subject: { type: 'string' },
   out: { type: 'string' },
   'signing-key': { type: 'string' },
   key: { type: 'string' },
@@ -98,6 +103,7 @@ interface Flags {
   seed?: string | undefined;
   now?: string | undefined;
   entry?: string | undefined;
+  subject?: string | undefined;
   out?: string | undefined;
   'signing-key'?: string | undefined;
   key?: string | undefined;
@@ -459,6 +465,33 @@ function reportVerify(io: CliIo, flags: Flags, rest: readonly string[]): number 
   return EXIT.findings;
 }
 
+function verifyHypothesisCommand(io: CliIo, flags: Flags, rest: readonly string[]): number {
+  onlyFlags(flags, 'verify-hypothesis', ['json', 'entry', 'lane', 'subject']);
+  noMoreArguments(rest, 'verify-hypothesis', 1);
+  const entryText = flags.entry;
+  if (entryText === undefined) throw new UsageError('"verify-hypothesis" needs --entry.');
+  const subject = flags.subject;
+  if (subject === undefined) throw new UsageError('"verify-hypothesis" needs --subject.');
+  const lanes = lanesOf(flags);
+  const [lane] = lanes;
+  if (lane === undefined || lanes.length !== 1) throw new UsageError('"verify-hypothesis" takes exactly one --lane.');
+  const catalog = loadCatalog(io.contentRoot);
+  const entry = catalog.entries.find((candidate) => candidate.id === entryText.toUpperCase());
+  if (entry === undefined) throw new UsageError(`No catalog entry is called ${entryText}. They run from SP-01 to SP-50.`);
+  const root = directoryAt(io, rest[0]);
+  if (stopFilePresent(root)) {
+    throw new RefusedError(`The stop file ${STOP_FILE} exists in this repository. No run starts while it is there.`);
+  }
+  const verdict = verifyHypothesis(
+    { catalogId: entry.id, lane, subject, location: null },
+    readRepository(root),
+  );
+  io.stdout(flags.json === true ? canonicalize(verdict) : `${verdict.verdict}: ${verdict.reason}\n`);
+  if (verdict.verdict === 'proven') return EXIT.findings;
+  if (verdict.verdict === 'refuted') return EXIT.ok;
+  return EXIT.usage;
+}
+
 // ---- entry point ----
 
 function dispatch(argv: readonly string[], io: CliIo): number {
@@ -499,6 +532,8 @@ function dispatch(argv: readonly string[], io: CliIo): number {
     case 'report':
       if (second === 'verify') return reportVerify(io, flags, rest);
       throw new UsageError('"report" needs "verify".');
+    case 'verify-hypothesis':
+      return verifyHypothesisCommand(io, flags, afterCommand);
     default:
       throw new UsageError(`Unknown command: ${command}`);
   }

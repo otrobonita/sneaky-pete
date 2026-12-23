@@ -30,7 +30,7 @@ This register tracks every objective verification bar in Sneaky Pete, its accept
 | `SP-ACC-015` | The minimum fix set matches exhaustive search in size on 200 seeded attack-path graphs, and the greedy choice closes at least `(1 − 1/e)` of the best weight for every budget | Milestone 4 | `npm run verify` | `checked` |
 | `SP-ACC-016` | The estimated-miss interval contains the true seeded count in at least 90% of 200 runs; SARIF validates against the 2.1.0 schema; every report has full coverage rows; exploitation probability reproduces reference values for 50 vulnerabilities; stale content fails closed unless an unexpired, reasoned override is given, and every report states its content age | Milestone 4 | `npm run verify` | `checked` |
 | `SP-ACC-017` | Each new adapter (Express, FastAPI, Django, one older stack) passes `SP-ACC-003` and `SP-ACC-006` on its own seeded apps | Milestone 4 | `npm run verify` | `checked` |
-| `SP-ACC-018` | The CLI, the HTTP gateway and the MCP adapter return byte-identical output for every command; `verify-hypothesis` answers `proven` on every vulnerable twin and `refuted` on every fixed twin | Milestone 5 | Planned surface parity suite | `not built` |
+| `SP-ACC-018` | The CLI, the HTTP gateway and the MCP adapter return byte-identical output for every command; `verify-hypothesis` answers `proven` on every vulnerable twin and `refuted` on every fixed twin | Milestone 5 | `npm run verify` | `checked` |
 | `SP-ACC-019` | In 1,000 seeded attempts, no bot identity starts lane 1 or lane 2 without a token signed by a registered person | Milestone 5 | `npm run verify` | `checked` |
 | `SP-ACC-020` | Against an instrumented live fixture, lane 2 makes zero writes to objects it did not create, removes every canary it planted, and stays inside the request budget | Milestone 5 | Planned live lane suite | `not built` |
 | `SP-ACC-021` | Lane 2 refuses to start for every target country with no jurisdiction pack, and for every pack marked `unreviewed` | Milestone 5 | `npm run verify` | `checked` |
@@ -46,7 +46,7 @@ This register tracks every objective verification bar in Sneaky Pete, its accept
 | Step | Result |
 | :--- | :--- |
 | Type check and build, with strict TypeScript | No error |
-| Tests | 565 of 565 passed, in thirty-seven test files |
+| Tests | 567 of 567 passed, in thirty-seven test files |
 | Compliance check | 15 rules, no violation |
 | README example | 26,074 bytes, same digest |
 
@@ -318,9 +318,9 @@ Trivy flagged 60 of 1,000 vulnerable twins and 60 of 1,000 fixed twins, all of t
 `tests/express-adapter.test.ts`, `tests/fastapi-adapter.test.ts`, `tests/django-adapter.test.ts` and `tests/rails-adapter.test.ts` recover every route, guard, sink, data policy and table in the 20 manifests of each stack. `tests/express-adapter.test.ts`, `tests/fastapi-twins.test.ts`, `tests/django-twins.test.ts` and `tests/rails-twins.test.ts` run SP-01 to SP-10 on each stack's own seeded twins: the planted flaw is found and the fixed twin has no finding. `SP-ACC-017` is `checked`.
 ### The Milestone 4 close (4.7)
 
-As of 2026-12-23, Milestone 4 steps 4.1 to 4.7 are `checked`, and the three Milestone 4 bars `SP-ACC-015`, `SP-ACC-016` and `SP-ACC-017` are `checked`. Milestone 5 bars `SP-ACC-019`, `SP-ACC-021`, `SP-ACC-022` and `SP-ACC-023` are `checked`. Of the 23 acceptance bars, 21 are `checked`, none is `not run` and 2 are `not built`. The four bars withdrawn after the review (`SP-ACC-008`, `SP-ACC-009`, `SP-ACC-011`, `SP-ACC-014`) were restored after their tests were made able to fail.
+As of 2026-12-23, Milestone 4 steps 4.1 to 4.7 are `checked`, and the three Milestone 4 bars `SP-ACC-015`, `SP-ACC-016` and `SP-ACC-017` are `checked`. Milestone 5 bars `SP-ACC-018`, `SP-ACC-019`, `SP-ACC-021`, `SP-ACC-022` and `SP-ACC-023` are `checked`. Of the 23 acceptance bars, 22 are `checked`, none is `not run` and only `SP-ACC-020` is `not built`. The four bars withdrawn after the review (`SP-ACC-008`, `SP-ACC-009`, `SP-ACC-011`, `SP-ACC-014`) were restored after their tests were made able to fail.
 
-The review findings outside those four bars (B1 to B5, C, D2 to D12 and E) remain open. This close records them; it does not claim they were fixed. `npm run verify` passes with 565 tests in 37 test files.
+The review findings outside those four bars (B1 to B5, C, D2 to D12 and E) remain open. This close records them; it does not claim they were fixed. `npm run verify` passes with 567 tests in 37 test files.
 ### Review corrections (2026-12-22)
 
 The Milestone 3 review found fail-open edges in the trust core and the readers. Fixed here:

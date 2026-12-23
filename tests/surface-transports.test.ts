@@ -51,6 +51,10 @@ describe('SP-ACC-018: transport parity for every command', () => {
         { command: 'bench run', argv: ['--json'] },
         { command: 'compliance', argv: ['--json'] },
         { command: 'report verify', argv: [reportFile, '--json'] },
+        {
+          command: 'verify-hypothesis',
+          argv: ['--entry', 'SP-16', '--lane', '0', '--subject', twin.manifest.subject, twinDir, '--json'],
+        },
       ];
       assert.deepEqual(cases.map((entry) => entry.command).sort(), [...COMMANDS].sort());
 
