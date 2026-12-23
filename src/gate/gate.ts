@@ -364,7 +364,7 @@ function minutesOf(text: string): number | null {
   return hours * 60 + minutes;
 }
 
-function inWindow(
+export function inWindow(
   now: Date,
   window: { days: string[]; from: string; to: string; timeZone: string },
 ): boolean {
