@@ -91,7 +91,7 @@ describe('usage', () => {
     assert.equal(help.code, EXIT.ok);
     for (const command of COMMANDS) assert.ok(help.stdout.includes(command.split(' ')[0] ?? ''), command);
     assert.ok(help.stdout.includes('Exit codes'));
-    assert.deepEqual(cli(['--version']), { code: EXIT.ok, stdout: 'sneaky-pete 0.4.0\n', stderr: '' });
+    assert.deepEqual(cli(['--version']), { code: EXIT.ok, stdout: 'sneaky-pete 0.5.0\n', stderr: '' });
   });
 
   it('answers a usage error with exit 2, the reason on standard error and nothing on standard output', () => {
