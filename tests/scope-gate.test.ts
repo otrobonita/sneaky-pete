@@ -2,7 +2,7 @@
 // seeded valid tokens, and the Swedish jurisdiction pack validates against the pack schema.
 
 import assert from 'node:assert/strict';
-import { readFileSync } from 'node:fs';
+import { readdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { describe, it } from 'node:test';
 import { canonicalize } from '../src/core/canonical.js';
@@ -728,5 +728,52 @@ describe('SP-ACC-019: bots cannot start lane 1 or lane 2 without a person-signed
     // A person-signed token can still authorize a bot for a lane.
     const personSigned = signToken({ issuedTo: { kind: 'bot', id: 'bot' }, signedBy: { id: 'alice', publicKey: personPublic } });
     assert.equal(verifyGate(gateInput({ token: personSigned })).allowed, true);
+  });
+});
+
+describe('SP-ACC-021: lane 2 refuses missing and unreviewed jurisdiction packs', () => {
+  const alpha2 = 'AD,AE,AF,AG,AI,AL,AM,AO,AQ,AR,AS,AT,AU,AW,AX,AZ,BA,BB,BD,BE,BF,BG,BH,BI,BJ,BL,BM,BN,BO,BQ,BR,BS,BT,BV,BW,BY,BZ,CA,CC,CD,CF,CG,CH,CI,CK,CL,CM,CN,CO,CR,CU,CV,CW,CX,CY,CZ,DE,DJ,DK,DM,DO,DZ,EC,EE,EG,EH,ER,ES,ET,FI,FJ,FK,FM,FO,FR,GA,GB,GD,GE,GF,GG,GH,GI,GL,GM,GN,GP,GQ,GR,GS,GT,GU,GW,GY,HK,HM,HN,HR,HT,HU,ID,IE,IL,IM,IN,IO,IQ,IR,IS,IT,JE,JM,JO,JP,KE,KG,KH,KI,KM,KN,KP,KR,KW,KY,KZ,LA,LB,LC,LI,LK,LR,LS,LT,LU,LV,LY,MA,MC,MD,ME,MF,MG,MH,MK,ML,MM,MN,MO,MP,MQ,MR,MS,MT,MU,MV,MW,MX,MY,MZ,NA,NC,NE,NF,NG,NI,NL,NO,NP,NR,NU,NZ,OM,PA,PE,PF,PG,PH,PK,PL,PM,PN,PR,PS,PT,PW,PY,QA,RE,RO,RS,RU,RW,SA,SB,SC,SD,SE,SG,SH,SI,SJ,SK,SL,SM,SN,SO,SR,SS,ST,SV,SX,SY,SZ,TC,TD,TF,TG,TH,TJ,TK,TL,TM,TN,TO,TR,TT,TV,TW,TZ,UA,UG,UM,US,UY,UZ,VA,VC,VE,VG,VI,VN,VU,WF,WS,YE,YT,ZA,ZM,ZW'.split(',');
+  const packedCountries = new Set(
+    readdirSync(join(ROOT, 'jurisdictions'))
+      .filter((file) => file.endsWith('.json') && file !== 'pack.schema.json')
+      .map((file) => (JSON.parse(readFileSync(join(ROOT, 'jurisdictions', file), 'utf8')) as JurisdictionPack).country),
+  );
+  const laneTwo: GateRequest = { ...request, lanes: [2] };
+
+  it('tests the complete assigned alpha-2 set and the installed pack countries', () => {
+    assert.equal(alpha2.length, 249);
+    assert.equal(new Set(alpha2).size, 249);
+    assert.ok(packedCountries.has('SE'));
+    assert.ok(alpha2.some((country) => !packedCountries.has(country)));
+  });
+
+  it('refuses lane 2 for every assigned country without an installed jurisdiction pack', () => {
+    for (const country of alpha2.filter((code) => !packedCountries.has(code))) {
+      const token = signToken({ lanes: [0, 1, 2], country });
+      const result = verifyGate(gateInput({ token, jurisdiction: null, request: laneTwo }));
+      assert.equal(result.allowed, false, country);
+      if (!result.allowed) assert.equal(result.code, 'no-jurisdiction-pack', country);
+    }
+  });
+
+  it('refuses lane 2 for every country with an unreviewed pack, whatever the case or spacing', () => {
+    for (const country of alpha2) {
+      for (const reviewedBy of ['unreviewed', ' UNREVIEWED ', 'Unreviewed']) {
+        const pack: JurisdictionPack = { ...sePack, country, lanesAllowed: [0, 1, 2], reviewedBy };
+        const token = signToken({ lanes: [0, 1, 2], country });
+        const result = verifyGate(gateInput({ token, jurisdiction: pack, request: laneTwo }));
+        assert.equal(result.allowed, false, `${country} ${reviewedBy}`);
+        if (!result.allowed) assert.equal(result.code, 'pack-not-reviewed', `${country} ${reviewedBy}`);
+      }
+    }
+    for (const file of readdirSync(join(ROOT, 'jurisdictions'))) {
+      if (!file.endsWith('.json') || file === 'pack.schema.json') continue;
+      const pack = JSON.parse(readFileSync(join(ROOT, 'jurisdictions', file), 'utf8')) as JurisdictionPack;
+      if (pack.reviewedBy.trim().toLowerCase() !== 'unreviewed') continue;
+      const token = signToken({ lanes: [0, 1, 2], country: pack.country });
+      const result = verifyGate(gateInput({ token, jurisdiction: pack, request: laneTwo }));
+      assert.equal(result.allowed, false, file);
+      if (!result.allowed) assert.equal(result.code, 'pack-not-reviewed', file);
+    }
   });
 });
