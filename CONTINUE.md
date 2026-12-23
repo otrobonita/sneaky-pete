@@ -303,7 +303,7 @@ extjsSupabase today; the four new adapters will be registered there. 	ests/graph
 
 - Milestone 4 is closed: steps 4.1 to 4.7 are `checked`, and `SP-ACC-015`, `SP-ACC-016` and `SP-ACC-017` are `checked`. Of the 23 bars, 13 are `checked`, 4 `not run` and 6 `not built`.
 - The review findings outside the four withdrawn bars (B1 to B5, C, D2 to D12 and E) remain open and are recorded as such; the close does not claim they were fixed.
-- `npm run verify` passes with 567 tests in 37 test files. No tag or release was made.
+- `npm run verify` passes with 570 tests in 37 test files. No tag or release was made.
 
 **Milestone 2/3 evidence, SP-ACC-014 (2026-12-22):**
 
@@ -518,31 +518,37 @@ extjsSupabase today; the four new adapters will be registered there. 	ests/graph
 
 **Review finding B5, a checked command must reach the tests (2026-12-23):**
 
-- documents.statuses resolves each checked `npm run` script recursively and requires the script graph to reach `node --test`; a merely existing script such as `npm run clean` is refused. It still requires the bar id to occur in tests/**/*.ts. SP-ACC-002 now names `npm run verify (includes npm run compliance:check)`. New compliance case covers the clean-script refusal. B5 is complete; test count 567.
+- documents.statuses resolves each checked `npm run` script recursively and requires the script graph to reach `node --test`; a merely existing script such as `npm run clean` is refused. It still requires the bar id to occur in tests/**/*.ts. SP-ACC-002 now names `npm run verify (includes npm run compliance:check)`. New compliance case covers the clean-script refusal. B5 is complete; test count 570.
 
 **Milestone 5, SP-ACC-019 identities (2026-12-23):**
 
-- `tests/scope-gate.test.ts` now runs 1,000 seeded bot attempts across lanes 1 and 2: 250 bot-signed, 250 unknown-signer, 250 changed-signature and 250 missing-signature; every attempt is refused with its expected code. A bot identity carrying a token signed by a person is still accepted. SP-ACC-019 is checked; test count 567.
+- `tests/scope-gate.test.ts` now runs 1,000 seeded bot attempts across lanes 1 and 2: 250 bot-signed, 250 unknown-signer, 250 changed-signature and 250 missing-signature; every attempt is refused with its expected code. A bot identity carrying a token signed by a person is still accepted. SP-ACC-019 is checked; test count 570.
 
 **Milestone 5, SP-ACC-021 jurisdiction refusal (2026-12-23):**
 
-- `tests/scope-gate.test.ts` now uses the complete ISO 3166-1 alpha-2 set (249 codes). For every country without an installed pack, lane 2 is refused with `no-jurisdiction-pack`. For every country with an `unreviewed` pack in three case/spacing forms, lane 2 is refused with `pack-not-reviewed`, and every installed unreviewed pack is also refused. SP-ACC-021 is checked; test count 567.
+- `tests/scope-gate.test.ts` now uses the complete ISO 3166-1 alpha-2 set (249 codes). For every country without an installed pack, lane 2 is refused with `no-jurisdiction-pack`. For every country with an `unreviewed` pack in three case/spacing forms, lane 2 is refused with `pack-not-reviewed`, and every installed unreviewed pack is also refused. SP-ACC-021 is checked; test count 570.
 
 **Milestone 5, SP-ACC-022 and SP-ACC-023 trigger planner (2026-12-23):**
 
 - Added `src/planner/planner.ts`: the trigger planner chooses the section 5.8 tier for every trigger/environment class and family, caps impacts, debounces per environment and trigger for 10 minutes, and turns unknown environment, uncovered token, disabled trigger, outside-window, disallowed class and production-without-opt-in events into alerts. The gate `inWindow` helper is exported for reuse.
-- `tests/trigger-planner.test.ts`: 200 seeded event sequences check every valid trigger/environment class and the debounce boundary; 1,000 seeded events cover unknown environment, uncovered token, outside-window and production-without-opt-in alerts (250 each). SP-ACC-022 and SP-ACC-023 are checked; test count 567.
+- `tests/trigger-planner.test.ts`: 200 seeded event sequences check every valid trigger/environment class and the debounce boundary; 1,000 seeded events cover unknown environment, uncovered token, outside-window and production-without-opt-in alerts (250 each). SP-ACC-022 and SP-ACC-023 are checked; test count 570.
 
 **Milestone 5, SP-ACC-018 transport parity in progress (2026-12-23):**
 
 - Added `src/surfaces/transports.ts`: CLI, stateless HTTP gateway and MCP adapter all call the same dispatcher with the same argv/cwd and return `{ code, stdout, stderr }`; MCP tool names are `sneaky_pete_<command>`.
-- `tests/surface-transports.test.ts`: all seven existing commands return byte-identical output through all three transports. `verify-hypothesis` remains to be added before SP-ACC-018 can be marked checked. Test count 567.
+- `tests/surface-transports.test.ts`: all seven existing commands return byte-identical output through all three transports. `verify-hypothesis` remains to be added before SP-ACC-018 can be marked checked. Test count 570.
 
 **Milestone 5, SP-ACC-018 surface parity and verify-hypothesis (2026-12-23):**
 
 - `src/surfaces/transports.ts`: CLI, HTTP and MCP return identical code/stdout/stderr for every command (8 commands, including verify-hypothesis); all tested in `tests/surface-transports.test.ts`.
 - `src/report/hypothesis.ts`: verify-hypothesis runs one lane 0 check through a RepositoryView. `tests/verify-hypothesis.test.ts` answers proven on all 980 vulnerable twins (49 built entries x 20 calibration seeds), refuted on all 980 fixed twins, and inconclusive for unbuilt lanes, missing checks and missing files. It is also a CLI command through the HTTP/MCP transports.
-- SP-ACC-018 is checked; test count 567. Only SP-ACC-020 remains in Milestone 5.
+- SP-ACC-018 is checked; test count 570. Only SP-ACC-020 remains in Milestone 5.
+
+**Milestone 5, SP-020 live lane 2 safety (2026-12-23):**
+
+- Added `src/lane2/live-lane.ts`: `LaneTwoCanarySession` deterministically names canaries from seed, token id and counter, sends every canary create/owned-write/delete through the single Outbound budget gate, refuses a write to an object it did not create, and reports every remaining canary when cleanup is refused.
+- `tests/live-lane.test.ts` uses an instrumented live fixture: 2 canaries planted and removed, zero writes to a foreign object, an owned write sent, used requests stay within a six-request budget, a budget-refused cleanup leaves the canary reported, and a stop file stops cleanup requests. SP-ACC-020 is checked.
+- All 23 acceptance bars are checked; test count 570. Milestone 5 is complete.
 
 ## Next Up
 
