@@ -8,6 +8,7 @@ import { describe, it } from 'node:test';
 import { canonicalize } from '../src/core/canonical.js';
 import { FAMILY_IDS } from '../src/core/catalog.js';
 import { sha256Hex, sha256OfCanonical } from '../src/core/hash.js';
+import { Prng } from '../src/core/prng.js';
 import { privateKeyFromSeed, publicKeyOf, signEd25519 } from '../src/gate/ed25519.js';
 import {
   type GateInput,
@@ -679,5 +680,53 @@ describe('the gate: malformed scope inputs are refusals, not throws', () => {
     });
     assert.equal(result?.allowed, false);
     if (result !== undefined && !result.allowed) assert.equal(result.code, 'malformed-token');
+  });
+});
+
+describe('SP-ACC-019: bots cannot start lane 1 or lane 2 without a person-signed token', () => {
+  it('refuses all 1,000 seeded bot attempts on lanes 1 and 2', () => {
+    const prng = new Prng('tests.m5-identities');
+    const expectedCounts: Record<string, number> = {};
+    for (let seed = 1; seed <= 1000; seed += 1) {
+      const lane = seed % 2 === 0 ? 2 : 1;
+      const kind = (seed - 1) % 4;
+      const tokenId = `bot-attempt-${String(seed)}-${String(prng.int(1_000_000))}`;
+      let token: ScopeToken;
+      let expected: string;
+      if (kind === 0) {
+        expected = 'signer-is-bot';
+        token = signToken({ tokenId, issuedTo: { kind: 'bot', id: 'bot' }, signedBy: { id: 'bot', publicKey: botPublic }, lanes: [0, 1, 2] }, botKey);
+      } else if (kind === 1) {
+        expected = 'unknown-signer';
+        token = signToken(
+          {
+            tokenId,
+            issuedTo: { kind: 'bot', id: 'bot' },
+            signedBy: { id: 'stranger', publicKey: publicKeyOf(strangerKey) },
+            lanes: [0, 1, 2],
+          },
+          strangerKey,
+        );
+      } else if (kind === 2) {
+        expected = 'bad-signature';
+        token = { ...signToken({ tokenId, issuedTo: { kind: 'bot', id: 'bot' }, lanes: [0, 1, 2] }, botKey), tokenId: `${tokenId}-changed` };
+      } else {
+        expected = 'malformed-token';
+        token = { ...signToken({ tokenId, lanes: [0, 1, 2] }), signature: '' };
+      }
+      const result = verifyGate(gateInput({ token, request: { ...request, lanes: [lane] } }));
+      assert.equal(result.allowed, false, `seed ${String(seed)} (${expected}) was accepted`);
+      if (!result.allowed) assert.equal(result.code, expected, `seed ${String(seed)}`);
+      expectedCounts[expected] = (expectedCounts[expected] ?? 0) + 1;
+    }
+    assert.deepEqual(expectedCounts, {
+      'signer-is-bot': 250,
+      'unknown-signer': 250,
+      'bad-signature': 250,
+      'malformed-token': 250,
+    });
+    // A person-signed token can still authorize a bot for a lane.
+    const personSigned = signToken({ issuedTo: { kind: 'bot', id: 'bot' }, signedBy: { id: 'alice', publicKey: personPublic } });
+    assert.equal(verifyGate(gateInput({ token: personSigned })).allowed, true);
   });
 });
