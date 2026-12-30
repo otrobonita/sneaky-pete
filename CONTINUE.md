@@ -560,6 +560,14 @@ extjsSupabase today; the four new adapters will be registered there. 	ests/graph
 
 - The prose inline-code background rule had higher specificity than the pre code reset, so the install commands in evidence.html appeared as pale text on a pale per-line chip inside the dark pre block. Added `.prose pre code` to the transparent/inherit reset so the commands are visible again. `tests/site.test.ts` pins the stronger selector. Test count 576 in 42 test files.
 
+**Film page: draft note, captions, transcript and credits (2026-12-30):**
+
+- The film on the public site is marked as preproduction. The page has English captions, a timecoded transcript, credits and an invitation to open a pull request. The front page says "Draft" too.
+- The captions and the transcript follow draft v01. A new cut on the media domain needs new times in both.
+- The credits name the tools the film was made with, by the owner's decision. The stills and the shots are not in the repository.
+- Open before the film leaves draft: real uniforms, a national emblem, brands and posters are visible in some shots.
+- `tests/site.test.ts` checks the draft note, the credits, the cue order and that every caption is in the transcript. Test count 578 in 42 test files.
+
 ## Next Up
 
 1. **Scan applications, and let someone else read the findings.** The first scan read libraries, and the hand that wrote the patterns read its findings. The catalog is about applications that coding agents write. A few of the owner's own repositories are the next step: read every finding, and write down each flaw that is known to be there and was not found. Lane 0 reads and nothing else.
