@@ -130,19 +130,6 @@ describe('the public documentation site', () => {
     assert.ok(end <= 245.2);
   });
 
-  it('shares the film workflow without a local path, and lists every model file it loads', () => {
-    const name = 'the-biography-of-sneaky-pete.workflow.json';
-    const text = readFileSync(siteFile(`media/${name}`), 'utf8');
-    const workflow = JSON.parse(text) as { nodes: unknown[] };
-    assert.ok(workflow.nodes.length > 0);
-    assert.doesNotMatch(text, /[A-Za-z]:[\\/]|\/(?:home|Users)\//);
-    assert.ok(html('film.html').includes(`media/${name}`));
-    const guide = readFileSync(siteFile('media/README.md'), 'utf8');
-    const models = [...new Set(text.match(/[\w.-]+\.safetensors/g) ?? [])];
-    assert.equal(models.length, 11);
-    for (const model of models) assert.ok(guide.includes(`\`${model}\``), model);
-  });
-
   it('lists all 50 catalog entries on the checks page', () => {
     const catalog = JSON.parse(readFileSync(join(ROOT, 'catalog/sneaky-pete-50.json'), 'utf8')) as {
       entries: { id: string; title: string }[];

@@ -23,7 +23,7 @@ The expected project URL is `https://otrobonita.github.io/sneaky-pete/`.
 - `index.html` — decision-maker landing page with the hero film slot.
 - `how-it-works.html` — problem, the three lanes and how to read a report.
 - `checks.html` — all 50 entries, generated from `catalog/sneaky-pete-50.json`.
-- `film.html` — the draft film with poster, WebVTT captions, transcript link, the workflow file, an invitation to contribute and credits.
+- `film.html` — the draft film with poster, WebVTT captions, transcript link, an invitation to contribute and credits.
 - `film-transcript.html` — the timecoded film transcript.
 - `podcast.html` — the podcast episode with an audio player and download link.
 - `podcast-transcript.html` — podcast transcript page, ready for the text.

@@ -564,9 +564,9 @@ extjsSupabase today; the four new adapters will be registered there. 	ests/graph
 
 - The film on the public site is marked as preproduction. The page has English captions, a timecoded transcript, credits and an invitation to open a pull request. The front page says "Draft" too.
 - The captions and the transcript follow draft v01. A new cut on the media domain needs new times in both.
-- The credits name the tools the film was made with, by the owner's decision. The ComfyUI workflow is in `site/media/`, with a guide in its README. The stills, the voice recordings and the shots are not in the repository.
+- The credits name the tools the film was made with, by the owner's decision. The stills, the shots and the workflow are not in this repository, by the owner's decision.
 - Open before the film leaves draft: real uniforms, a national emblem, brands and posters are visible in some shots.
-- `tests/site.test.ts` checks the draft note, the credits, the cue order that every caption is in the transcript, and that the guide lists every model file the workflow loads and that it holds no local path. Test count 579 in 42 test files.
+- `tests/site.test.ts` checks the draft note, the credits, the cue order and that every caption is in the transcript. Test count 578 in 42 test files.
 
 ## Next Up
 
