@@ -117,7 +117,7 @@ describe('the public documentation site', () => {
     const cues = [...vtt.matchAll(/^(\d\d):(\d\d):(\d\d\.\d{3}) --> (\d\d):(\d\d):(\d\d\.\d{3})\n((?:.+\n?)+)/gm)];
     assert.equal(cues.length, vtt.split(' --> ').length - 1);
     assert.ok(cues.length > 40);
-    const transcript = html('film-transcript.html').replace(/<[^>]+>/g, '').replace(/\s+/g, ' ');
+    const transcript = [...html('film-transcript.html').matchAll(/>([^<]+)/g)].map((part) => part[1]).join('').replace(/\s+/g, ' ');
     let end = 0;
     for (const cue of cues) {
       const text = (cue[7] ?? '').trim().replace(/\s+/g, ' ');
