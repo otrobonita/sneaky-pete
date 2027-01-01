@@ -90,20 +90,44 @@ describe('the public documentation site', () => {
     assert.ok(film.includes('film-transcript.html'));
   });
 
-  it('embeds the podcast directly and gives captions and transcripts clear placeholder homes', () => {
+  it('embeds the podcast directly and keeps a clear placeholder home for its transcript', () => {
     const podcast = html('podcast.html');
     assert.ok(podcast.includes(podcastUrl));
     assert.match(podcast, /<audio controls preload="metadata"/);
     assert.ok(podcast.includes('podcast-transcript.html'));
-    for (const transcript of ['film-transcript.html', 'podcast-transcript.html']) {
-      const text = html(transcript);
-      assert.match(text, /class="placeholder-note"/);
-      assert.match(text, /Transcript in preparation/);
-      assert.match(text, /class="transcript-placeholder"/);
-    }
+    const text = html('podcast-transcript.html');
+    assert.match(text, /class="placeholder-note"/);
+    assert.match(text, /Transcript in preparation/);
+    assert.match(text, /class="transcript-placeholder"/);
+  });
+
+  it('marks the film as a draft and credits it', () => {
+    const film = html('film.html');
+    assert.match(film, /Note: preproduction\./);
+    assert.match(film, /<h2 id="credits">Credits<\/h2>/);
+    assert.match(film, /make a pull request/);
+    assert.match(film, /Pete is a fictional character/);
+    assert.match(html('index.html'), /Draft · 4 min 5 sec/);
+  });
+
+  it('has film captions in order, inside the running time, with the same words as the transcript', () => {
     const vtt = readFileSync(siteFile('media/the-biography-of-sneaky-pete.en.vtt'), 'utf8');
     assert.match(vtt, /^WEBVTT\n/);
-    assert.match(vtt, /Captions for "The biography of Sneaky Pete" are being prepared/);
+    const seconds = (h = '', m = '', s = ''): number => Number(h) * 3600 + Number(m) * 60 + Number(s);
+    const cues = [...vtt.matchAll(/^(\d\d):(\d\d):(\d\d\.\d{3}) --> (\d\d):(\d\d):(\d\d\.\d{3})\n((?:.+\n?)+)/gm)];
+    assert.equal(cues.length, vtt.split(' --> ').length - 1);
+    assert.ok(cues.length > 40);
+    const transcript = [...html('film-transcript.html').matchAll(/>([^<]+)/g)].map((part) => part[1]).join('').replace(/\s+/g, ' ');
+    let end = 0;
+    for (const cue of cues) {
+      const text = (cue[7] ?? '').trim().replace(/\s+/g, ' ');
+      const start = seconds(cue[1], cue[2], cue[3]);
+      assert.ok(start >= end, text);
+      end = seconds(cue[4], cue[5], cue[6]);
+      assert.ok(end > start, text);
+      assert.ok(transcript.includes(text), text);
+    }
+    assert.ok(end <= 245.2);
   });
 
   it('lists all 50 catalog entries on the checks page', () => {

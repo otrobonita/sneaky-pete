@@ -39,6 +39,9 @@
         <p class="eyebrow">The story · 4 min 5 sec</p>
         <h1>The biography of Sneaky Pete.</h1>
         <p class="lede">Meet the person behind the tool. A short film about the road to a first security snoop — and why an honest look before the real test matters.</p>
+        <div class="callout">
+          <p><strong>Note: preproduction.</strong> We are still working on the film at storyboard level. This is a draft, and pictures, voice and edit will change.</p>
+        </div>
       </div>
     </section>
 
@@ -47,7 +50,7 @@
         <div class="film-stage" data-media-slot="film">
           <video id="biography-film" controls preload="metadata" playsinline poster="assets/biography-poster.webp" width="1280" height="720" aria-label="The biography of Sneaky Pete, full film">
             <source src="https://cdn-media.otrobonita.com/videos/the-biography-of-sneaky-pete_small.mp4" type="video/mp4">
-            <track kind="captions" src="media/the-biography-of-sneaky-pete.en.vtt" srclang="en" label="English (in preparation)" default>
+            <track kind="captions" src="media/the-biography-of-sneaky-pete.en.vtt" srclang="en" label="English" default>
             Your browser cannot play this film. <a href="https://cdn-media.otrobonita.com/videos/the-biography-of-sneaky-pete_small.mp4">Download the MP4.</a>
           </video>
         </div>
@@ -67,7 +70,7 @@
           </div>
           <div>
             <dt>Version</dt>
-            <dd>Short film, v01</dd>
+            <dd>Draft v01, preproduction</dd>
           </div>
         </dl>
 
@@ -76,10 +79,21 @@
           <a class="button button--quiet" href="https://cdn-media.otrobonita.com/videos/the-biography-of-sneaky-pete_small.mp4">Download the film <span aria-hidden="true">↗</span></a>
         </div>
 
-        <p class="placeholder-note"><span aria-hidden="true">CC</span> Captions and transcript are being prepared.</p>
+        <div class="prose">
+          <h2>Dig in, it is open source</h2>
+          <p>Sneaky Pete is an open-source project, and the film is something we work on when we get the time. You are free to dig into the movie and make a pull request: fix a caption, sharpen a line in the transcript, or suggest a better scene.</p>
+          <p>The captions, the transcript and this page are in the <a href="https://github.com/otrobonita/sneaky-pete/tree/main/site"><code>site</code> folder</a>. The still images, the shots and the workflow that made them are not in this repository. <a href="https://github.com/otrobonita/sneaky-pete/issues">Open an issue</a> if you want to work on those.</p>
 
-        <div class="callout">
-          <p><strong>Captions are wired into the player.</strong> The English WebVTT track is loaded from this site, so the subtitle work can be added without touching the film page. The transcript has its own stable page and will be published there.</p>
+          <h2 id="credits">Credits</h2>
+          <ul>
+            <li><strong>Story, direction and edit:</strong> Otrobonita</li>
+            <li><strong>Still images:</strong> Gemini image generation</li>
+            <li><strong>Pete's voice:</strong> <a href="https://huggingface.co/openbmb/VoxCPM2">VoxCPM2</a>, a synthetic voice that is not a copy of a real person's</li>
+            <li><strong>Animated stills:</strong> <a href="https://huggingface.co/Wan-AI/Wan2.2-I2V-A14B">Wan 2.2</a> image-to-video, with a speed-up adapter</li>
+            <li><strong>Shots where Pete speaks to the camera:</strong> <a href="https://huggingface.co/MeiGen-AI/InfiniteTalk">InfiniteTalk</a> on <a href="https://huggingface.co/Wan-AI/Wan2.1-I2V-14B-480P">Wan 2.1</a>, with a speed-up adapter</li>
+            <li><strong>Workflow:</strong> <a href="https://github.com/comfyanonymous/ComfyUI">ComfyUI</a>, run on one local GPU</li>
+          </ul>
+          <p>Pete is a fictional character, and so is his story. The pictures and the voice are made with generative AI. No face is meant to show a real person.</p>
         </div>
       </div>
     </section>
